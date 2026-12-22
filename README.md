@@ -41,4 +41,4 @@ Designed to breathe new life into older Windows machines, it combines a C# WinFo
 
 ##  Installation
 
-1. Download and install Prayas TV using the provided
+1. Download and install Prayas TV using the provided installer 
