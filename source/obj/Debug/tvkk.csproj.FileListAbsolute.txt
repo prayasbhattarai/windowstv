@@ -1,0 +1,38 @@
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.AssemblyReference.cache
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.GeneratedMSBuildEditorConfig.editorconfig
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.AssemblyInfoInputs.cache
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.AssemblyInfo.cs
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.CoreCompileInputs.cache
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.CopyComplete
+d:\app feature addition\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+d:\app feature addition\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+d:\app feature addition\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+d:\app feature addition\project phase 3\tvkkv4.1.exe
+d:\app feature addition\project phase 3\source\obj\Debug\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Debug\refint\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Debug\tvkkv4.1.pdb
+d:\app feature addition\project phase 3\tvkkv4.1.deps.json
+d:\app feature addition\project phase 3\source\obj\Debug\tvkk.genruntimeconfig.cache
+d:\app feature addition\project phase 3\tvkkv4.1.runtimeconfig.json
+d:\app feature addition\project phase 3\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Debug\ref\tvkkv4.1.dll
+d:\app feature addition\project phase 3\tvkkv4.1.pdb
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.AssemblyReference.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.GeneratedMSBuildEditorConfig.editorconfig
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.AssemblyInfoInputs.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.AssemblyInfo.cs
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.CoreCompileInputs.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.csproj.CopyComplete
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.exe
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\refint\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkkv4.1.pdb
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.deps.json
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\tvkk.genruntimeconfig.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.runtimeconfig.json
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Debug\ref\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.pdb

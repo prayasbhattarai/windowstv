@@ -1,0 +1,474 @@
+{
+  "ScanDate": "2026-12-21 15:55:16",
+  "MachineName": "DESKTOP-9V8CAJ2",
+  "UserName": "prayasexe",
+  "Count": 93,
+  "CachedAt": "0001-01-01T00:00:00",
+  "Programs": [
+    {
+      "Name": "VacuumTube",
+      "ExePath": "D:\\project phase 3\\youtubeTV]\\adblockedyt\\VacuumTube.exe",
+      "IconPath": "D:\\project phase 3\\youtubeTV]\\adblockedyt\\VacuumTube.exe"
+    },
+    {
+      "Name": "Playnite",
+      "ExePath": "D:\\project phase 3\\game mode\\Playnite\\Playnite.FullscreenApp.exe",
+      "IconPath": "D:\\project phase 3\\game mode\\Playnite\\Playnite.FullscreenApp.exe"
+    },
+    {
+      "Name": "Antigravity 2.42.0",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe"
+    },
+    {
+      "Name": "Brave",
+      "ExePath": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+      "IconPath": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+    },
+    {
+      "Name": "Calculator",
+      "ExePath": "C:\\Windows\\system32\\win32calc.exe",
+      "IconPath": "C:\\Windows\\system32\\win32calc.exe"
+    },
+    {
+      "Name": "Camera",
+      "ExePath": "shell:AppsFolder\\Microsoft.WindowsCamera_8wekyb3d8bbwe!App",
+      "IconPath": "shell:AppsFolder\\Microsoft.WindowsCamera_8wekyb3d8bbwe!App"
+    },
+    {
+      "Name": "Character Map",
+      "ExePath": "C:\\Windows\\system32\\charmap.exe",
+      "IconPath": "C:\\Windows\\system32\\charmap.exe"
+    },
+    {
+      "Name": "Claude",
+      "ExePath": "shell:AppsFolder\\Claude_pzs8sxrjxfjjc!Claude",
+      "IconPath": "shell:AppsFolder\\Claude_pzs8sxrjxfjjc!Claude"
+    },
+    {
+      "Name": "Command Palette",
+      "ExePath": "shell:AppsFolder\\Microsoft.CommandPalette_8wekyb3d8bbwe!App",
+      "IconPath": "shell:AppsFolder\\Microsoft.CommandPalette_8wekyb3d8bbwe!App"
+    },
+    {
+      "Name": "Command Prompt",
+      "ExePath": "C:\\Windows\\system32\\cmd.exe",
+      "IconPath": "C:\\Windows\\system32\\cmd.exe"
+    },
+    {
+      "Name": "Core Temp 1.21",
+      "ExePath": "C:\\Program Files\\Core Temp\\Core Temp.exe",
+      "IconPath": "C:\\Program Files\\Core Temp\\Core Temp.exe"
+    },
+    {
+      "Name": "Desktop Overlay Host",
+      "ExePath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\DesktopOverlayHost.exe",
+      "IconPath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\DesktopOverlayHost.exe"
+    },
+    {
+      "Name": "dfrgui",
+      "ExePath": "C:\\Windows\\system32\\dfrgui.exe",
+      "IconPath": "C:\\Windows\\system32\\dfrgui.exe"
+    },
+    {
+      "Name": "Disk Cleanup",
+      "ExePath": "C:\\Windows\\system32\\cleanmgr.exe",
+      "IconPath": "C:\\Windows\\system32\\cleanmgr.exe"
+    },
+    {
+      "Name": "Embarcadero Dev-C\u002B\u002B",
+      "ExePath": "C:\\Program Files (x86)\\Embarcadero\\Dev-Cpp\\devcpp.exe",
+      "IconPath": "C:\\Program Files (x86)\\Embarcadero\\Dev-Cpp\\devcpp.exe"
+    },
+    {
+      "Name": "Epic Games Launcher",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\Epic Games\\Launcher\\EpicGamesLauncher.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\Epic Games\\Launcher\\EpicGamesLauncher.exe"
+    },
+    {
+      "Name": "Excel",
+      "ExePath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+      "IconPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE"
+    },
+    {
+      "Name": "Game Bar",
+      "ExePath": "shell:AppsFolder\\Microsoft.XboxGamingOverlay_8wekyb3d8bbwe!App",
+      "IconPath": "shell:AppsFolder\\Microsoft.XboxGamingOverlay_8wekyb3d8bbwe!App"
+    },
+    {
+      "Name": "GitHub Desktop",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\GitHubDesktop\\GitHubDesktop.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\GitHubDesktop\\app.ico"
+    },
+    {
+      "Name": "Google Chrome",
+      "ExePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "IconPath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    },
+    {
+      "Name": "Hill Climb Racing",
+      "ExePath": "shell:AppsFolder\\FINGERSOFT.HILLCLIMBRACING_r6rtpscs7gwyg!App",
+      "IconPath": "shell:AppsFolder\\FINGERSOFT.HILLCLIMBRACING_r6rtpscs7gwyg!App"
+    },
+    {
+      "Name": "Honeygain",
+      "ExePath": "C:\\Program Files (x86)\\Honeygain\\Honeygain.exe",
+      "IconPath": "C:\\Program Files (x86)\\Honeygain\\Honeygain.exe"
+    },
+    {
+      "Name": "Immersive Control Panel",
+      "ExePath": "C:\\Windows\\System32\\Control.exe",
+      "IconPath": "C:\\Windows\\System32\\Control.exe"
+    },
+    {
+      "Name": "Internet Explorer",
+      "ExePath": "C:\\Program Files\\Internet Explorer\\iexplore.exe",
+      "IconPath": "C:\\Program Files\\Internet Explorer\\iexplore.exe"
+    },
+    {
+      "Name": "iSCSI Initiator",
+      "ExePath": "C:\\Windows\\system32\\iscsicpl.exe",
+      "IconPath": "C:\\Windows\\system32\\iscsicpl.exe"
+    },
+    {
+      "Name": "Magnify",
+      "ExePath": "C:\\Windows\\system32\\magnify.exe",
+      "IconPath": "C:\\Windows\\system32\\magnify.exe"
+    },
+    {
+      "Name": "Math Input Panel",
+      "ExePath": "C:\\Program Files\\Common Files\\Microsoft Shared\\Ink\\mip.exe",
+      "IconPath": "C:\\Program Files\\Common Files\\Microsoft Shared\\Ink\\mip.exe"
+    },
+    {
+      "Name": "Memory Diagnostics Tool",
+      "ExePath": "C:\\Windows\\system32\\MdSched.exe",
+      "IconPath": "C:\\Windows\\system32\\MdSched.exe"
+    },
+    {
+      "Name": "Microsoft .NET SDK 10.0.404 (x64)",
+      "ExePath": "C:\\ProgramData\\Package Cache\\{33934C8C-C37C-415F-9FF0-1D285BBA5DC6}\\dotnet-sdk-10.0.404-win-x64.exe",
+      "IconPath": "C:\\ProgramData\\Package Cache\\{33934C8C-C37C-415F-9FF0-1D285BBA5DC6}\\dotnet-sdk-10.0.404-win-x64.exe"
+    },
+    {
+      "Name": "Microsoft Edge",
+      "ExePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\159.0.4402.72\\msedge.exe",
+      "IconPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\159.0.4402.72\\msedge.exe"
+    },
+    {
+      "Name": "Microsoft Edge",
+      "ExePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "IconPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+    {
+      "Name": "Microsoft Edge WebView2 Runtime",
+      "ExePath": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\159.0.4402.72\\msedgewebview2.exe",
+      "IconPath": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\159.0.4402.72\\msedgewebview2.exe"
+    },
+    {
+      "Name": "Microsoft Office Home and Business 2024 - en-us",
+      "ExePath": "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeClickToRun.exe",
+      "IconPath": "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeClickToRun.exe"
+    },
+    {
+      "Name": "Microsoft Store",
+      "ExePath": "shell:AppsFolder\\Microsoft.WindowsStore_8wekyb3d8bbwe!App",
+      "IconPath": "shell:AppsFolder\\Microsoft.WindowsStore_8wekyb3d8bbwe!App"
+    },
+    {
+      "Name": "Microsoft Visual C\u002B\u002B v14 Redistributable (x64) - 14.52.37029",
+      "ExePath": "C:\\ProgramData\\Package Cache\\{be2c4202-8de2-4274-95c7-ef71b2bfdcad}\\VC_redist.x64.exe",
+      "IconPath": "C:\\ProgramData\\Package Cache\\{be2c4202-8de2-4274-95c7-ef71b2bfdcad}\\VC_redist.x64.exe"
+    },
+    {
+      "Name": "Microsoft Visual C\u002B\u002B v14 Redistributable (x86) - 14.50.35719",
+      "ExePath": "C:\\ProgramData\\Package Cache\\{0e4ccf1b-d073-4cfe-8a24-e86185719b56}\\VC_redist.x86.exe",
+      "IconPath": "C:\\ProgramData\\Package Cache\\{0e4ccf1b-d073-4cfe-8a24-e86185719b56}\\VC_redist.x86.exe"
+    },
+    {
+      "Name": "Microsoft Visual Studio Code (User)",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+    },
+    {
+      "Name": "Microsoft Windows Desktop Runtime - 6.0.36 (x64)",
+      "ExePath": "C:\\ProgramData\\Package Cache\\{0532b8f2-12d7-43de-95fc-7b87006758a8}\\windowsdesktop-runtime-6.0.36-win-x64.exe",
+      "IconPath": "C:\\ProgramData\\Package Cache\\{0532b8f2-12d7-43de-95fc-7b87006758a8}\\windowsdesktop-runtime-6.0.36-win-x64.exe"
+    },
+    {
+      "Name": "Microsoft Windows Desktop Runtime 10.0.15 (x64)",
+      "ExePath": "C:\\ProgramData\\Package Cache\\{B198B6E8-FF66-4131-ACFF-BEAEAF82FF84}\\windowsdesktop-runtime-10.0.15-win-x64.exe",
+      "IconPath": "C:\\ProgramData\\Package Cache\\{B198B6E8-FF66-4131-ACFF-BEAEAF82FF84}\\windowsdesktop-runtime-10.0.15-win-x64.exe"
+    },
+    {
+      "Name": "MSI Afterburner",
+      "ExePath": "C:\\Program Files (x86)\\MSI Afterburner\\MSIAfterburner.exe",
+      "IconPath": "C:\\Program Files (x86)\\MSI Afterburner\\MSIAfterburner.exe"
+    },
+    {
+      "Name": "MSI Afterburner 4.6.6",
+      "ExePath": "C:\\Program Files (x86)\\MSI Afterburner\\uninstall.exe",
+      "IconPath": "C:\\Program Files (x86)\\MSI Afterburner\\uninstall.exe"
+    },
+    {
+      "Name": "Narrator",
+      "ExePath": "C:\\Windows\\system32\\narrator.exe",
+      "IconPath": "C:\\Windows\\system32\\narrator.exe"
+    },
+    {
+      "Name": "Notepad",
+      "ExePath": "C:\\Windows\\system32\\notepad.exe",
+      "IconPath": "C:\\Windows\\system32\\notepad.exe"
+    },
+    {
+      "Name": "NVIDIA App",
+      "ExePath": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\CEF\\NVIDIA App.exe",
+      "IconPath": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\CEF\\NVIDIA App.exe"
+    },
+    {
+      "Name": "NVIDIA Control Panel",
+      "ExePath": "shell:AppsFolder\\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel",
+      "IconPath": "shell:AppsFolder\\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel"
+    },
+    {
+      "Name": "NVIDIA FrameView SDK 1.5.11504.36206172",
+      "ExePath": "C:\\Program Files\\NVIDIA Corporation\\FrameViewSDK\\nvfvsdksvc_x64.exe",
+      "IconPath": "C:\\Program Files\\NVIDIA Corporation\\Installer2\\InstallerCore\\NVI2.dll"
+    },
+    {
+      "Name": "Obsidian",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe"
+    },
+    {
+      "Name": "ODBC Data Sources (32-bit)",
+      "ExePath": "C:\\Windows\\syswow64\\odbcad32.exe",
+      "IconPath": "C:\\Windows\\syswow64\\odbcad32.exe"
+    },
+    {
+      "Name": "ODBC Data Sources (64-bit)",
+      "ExePath": "C:\\Windows\\system32\\odbcad32.exe",
+      "IconPath": "C:\\Windows\\system32\\odbcad32.exe"
+    },
+    {
+      "Name": "Office Language Preferences",
+      "ExePath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\SETLANG.EXE",
+      "IconPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\SETLANG.EXE"
+    },
+    {
+      "Name": "On-Screen Keyboard",
+      "ExePath": "C:\\Windows\\system32\\osk.exe",
+      "IconPath": "C:\\Windows\\system32\\osk.exe"
+    },
+    {
+      "Name": "OneNote",
+      "ExePath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\ONENOTE.EXE",
+      "IconPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\ONENOTE.EXE"
+    },
+    {
+      "Name": "Paint",
+      "ExePath": "C:\\Windows\\system32\\mspaint.exe",
+      "IconPath": "C:\\Windows\\system32\\mspaint.exe"
+    },
+    {
+      "Name": "PowerPoint",
+      "ExePath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\POWERPNT.EXE",
+      "IconPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\POWERPNT.EXE"
+    },
+    {
+      "Name": "PowerToys (Preview)",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\PowerToys\\PowerToys.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\PowerToys\\PowerToys.exe"
+    },
+    {
+      "Name": "PowerToys (Preview) x64",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Local\\Package Cache\\{76DECA5B-1B1F-4440-B345-EB1D947D0445}\\PowerToysUserSetup-0.102.3101.0-x64.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Local\\Package Cache\\{76DECA5B-1B1F-4440-B345-EB1D947D0445}\\PowerToysUserSetup-0.102.3101.0-x64.exe"
+    },
+    {
+      "Name": "Prayas TV",
+      "ExePath": "C:\\Prayas TV\\tvkkv4.1.exe",
+      "IconPath": "C:\\Prayas TV\\tvkkv4.1.exe"
+    },
+    {
+      "Name": "Quick Assist",
+      "ExePath": "C:\\Windows\\system32\\quickassist.exe",
+      "IconPath": "C:\\Windows\\system32\\quickassist.exe"
+    },
+    {
+      "Name": "Realtek HD Audio Manager",
+      "ExePath": "C:\\Program Files\\Realtek\\Audio\\HDA\\RAVCpl64.exe",
+      "IconPath": "C:\\Program Files\\Realtek\\Audio\\HDA\\RAVCpl64.exe"
+    },
+    {
+      "Name": "RecoveryDrive",
+      "ExePath": "C:\\Windows\\system32\\RecoveryDrive.exe",
+      "IconPath": "C:\\Windows\\system32\\RecoveryDrive.exe"
+    },
+    {
+      "Name": "Registry Editor",
+      "ExePath": "C:\\Windows\\regedit.exe",
+      "IconPath": "C:\\Windows\\regedit.exe"
+    },
+    {
+      "Name": "Remote Desktop Connection",
+      "ExePath": "C:\\Windows\\system32\\mstsc.exe",
+      "IconPath": "C:\\Windows\\system32\\mstsc.exe"
+    },
+    {
+      "Name": "Resource Monitor",
+      "ExePath": "C:\\Windows\\system32\\perfmon.exe",
+      "IconPath": "C:\\Windows\\system32\\perfmon.exe"
+    },
+    {
+      "Name": "Riot Client",
+      "ExePath": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
+      "IconPath": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe"
+    },
+    {
+      "Name": "Riot Client ",
+      "ExePath": "C:/Riot Games/Riot Client\\RiotClientServices.exe",
+      "IconPath": "C:/Riot Games/Riot Client/Resources/icon.ico"
+    },
+    {
+      "Name": "RivaTuner Statistics Server",
+      "ExePath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\RTSS.exe",
+      "IconPath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\RTSS.exe"
+    },
+    {
+      "Name": "RivaTuner Statistics Server 7.3.7",
+      "ExePath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\uninstall.exe",
+      "IconPath": "C:\\Program Files (x86)\\RivaTuner Statistics Server\\uninstall.exe"
+    },
+    {
+      "Name": "Roblox",
+      "ExePath": "shell:AppsFolder\\ROBLOXCorporation.RobloxGDK_55nm5eh3cm0pr!Game",
+      "IconPath": "shell:AppsFolder\\ROBLOXCorporation.RobloxGDK_55nm5eh3cm0pr!Game"
+    },
+    {
+      "Name": "Settings",
+      "ExePath": "shell:AppsFolder\\windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel",
+      "IconPath": "shell:AppsFolder\\windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+    },
+    {
+      "Name": "Shell Swapper",
+      "ExePath": "C:\\Prayas TV\\ShellSwapper.exe",
+      "IconPath": "C:\\Prayas TV\\ShellSwapper.exe"
+    },
+    {
+      "Name": "Snipping Tool",
+      "ExePath": "C:\\Windows\\system32\\SnippingTool.exe",
+      "IconPath": "C:\\Windows\\system32\\SnippingTool.exe"
+    },
+    {
+      "Name": "SoundWire Server version 2.5",
+      "ExePath": "C:\\Program Files (x86)\\SoundWire Server\\SoundWireServer.exe",
+      "IconPath": "C:\\Program Files (x86)\\SoundWire Server\\SoundWireServer.exe"
+    },
+    {
+      "Name": "Speech Recognition",
+      "ExePath": "C:\\Windows\\Speech\\Common\\sapisvr.exe",
+      "IconPath": "C:\\Windows\\Speech\\Common\\sapisvr.exe"
+    },
+    {
+      "Name": "Steam",
+      "ExePath": "C:\\Program Files (x86)\\Steam\\uninstall.exe",
+      "IconPath": "C:\\Program Files (x86)\\Steam\\uninstall.exe"
+    },
+    {
+      "Name": "Steam",
+      "ExePath": "C:\\Program Files (x86)\\Steam\\Steam.exe",
+      "IconPath": "C:\\Program Files (x86)\\Steam\\Steam.exe"
+    },
+    {
+      "Name": "Steps Recorder",
+      "ExePath": "C:\\Windows\\system32\\psr.exe",
+      "IconPath": "C:\\Windows\\system32\\psr.exe"
+    },
+    {
+      "Name": "Stumble Guys",
+      "ExePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stumble Guys\\Stumble Guys.exe",
+      "IconPath": "C:\\Program Files (x86)\\Steam\\steam\\games\\8aa1f4d9871e03ff531fb580497b1ee53320304b.ico"
+    },
+    {
+      "Name": "System Configuration",
+      "ExePath": "C:\\Windows\\system32\\msconfig.exe",
+      "IconPath": "C:\\Windows\\system32\\msconfig.exe"
+    },
+    {
+      "Name": "System Information",
+      "ExePath": "C:\\Windows\\system32\\msinfo32.exe",
+      "IconPath": "C:\\Windows\\system32\\msinfo32.exe"
+    },
+    {
+      "Name": "Task Manager",
+      "ExePath": "C:\\Windows\\system32\\taskmgr.exe",
+      "IconPath": "C:\\Windows\\system32\\taskmgr.exe"
+    },
+    {
+      "Name": "TLauncher",
+      "ExePath": "C:\\Users\\prayasexe\\AppData\\Roaming\\.minecraft\\TLauncher.exe",
+      "IconPath": "C:\\Users\\prayasexe\\AppData\\Roaming\\.minecraft\\libraries\\tlicon.ico"
+    },
+    {
+      "Name": "WhatsApp",
+      "ExePath": "shell:AppsFolder\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App",
+      "IconPath": "shell:AppsFolder\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App"
+    },
+    {
+      "Name": "Windows Backup",
+      "ExePath": "shell:AppsFolder\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy!WindowsBackup",
+      "IconPath": "shell:AppsFolder\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy!WindowsBackup"
+    },
+    {
+      "Name": "Windows Fax and Scan",
+      "ExePath": "C:\\Windows\\system32\\WFS.exe",
+      "IconPath": "C:\\Windows\\system32\\WFS.exe"
+    },
+    {
+      "Name": "Windows Media Player",
+      "ExePath": "C:\\Program Files (x86)\\Windows Media Player\\wmplayer.exe",
+      "IconPath": "C:\\Program Files (x86)\\Windows Media Player\\wmplayer.exe"
+    },
+    {
+      "Name": "Windows PowerShell",
+      "ExePath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "IconPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+    },
+    {
+      "Name": "Windows PowerShell (x86)",
+      "ExePath": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "IconPath": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe"
+    },
+    {
+      "Name": "Windows PowerShell ISE",
+      "ExePath": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe",
+      "IconPath": "C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe"
+    },
+    {
+      "Name": "Windows PowerShell ISE (x86)",
+      "ExePath": "C:\\Windows\\syswow64\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe",
+      "IconPath": "C:\\Windows\\syswow64\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe"
+    },
+    {
+      "Name": "Windows Security",
+      "ExePath": "shell:AppsFolder\\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy!SecHealthUI",
+      "IconPath": "shell:AppsFolder\\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy!SecHealthUI"
+    },
+    {
+      "Name": "WinRAR 7.23 (64-bit)",
+      "ExePath": "C:\\Program Files\\WinRAR\\WinRAR.exe",
+      "IconPath": "C:\\Program Files\\WinRAR\\WinRAR.exe"
+    },
+    {
+      "Name": "Word",
+      "ExePath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "IconPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE"
+    },
+    {
+      "Name": "Wordpad",
+      "ExePath": "C:\\Program Files\\Windows NT\\Accessories\\wordpad.exe",
+      "IconPath": "C:\\Program Files\\Windows NT\\Accessories\\wordpad.exe"
+    }
+  ]
+}

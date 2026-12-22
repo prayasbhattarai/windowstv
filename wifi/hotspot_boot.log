@@ -1,0 +1,459 @@
+[2026-12-03 19:33:35] Boot hotspot watcher started.
+[2026-12-03 19:33:37] Retry pending: FAIL::
+[2026-12-03 19:33:41] Hotspot active: ALREADY_ON
+[2026-12-03 19:42:34] Boot hotspot watcher started.
+[2026-12-03 19:42:39] Retry pending: FAIL::
+[2026-12-03 19:42:43] Hotspot active: ALREADY_ON
+[2026-12-03 19:52:26] Boot hotspot watcher started.
+[2026-12-03 19:52:36] Retry pending: FAIL::
+[2026-12-03 19:52:47] Hotspot active: ALREADY_ON
+[2026-12-03 19:57:40] Boot hotspot watcher started.
+[2026-12-03 19:57:41] Retry pending: FAIL::
+[2026-12-03 19:57:44] Hotspot active: ALREADY_ON
+[2026-12-03 20:09:19] Boot hotspot watcher started.
+[2026-12-03 20:09:20] Retry pending: FAIL::
+[2026-12-03 20:15:18] Boot hotspot watcher started.
+[2026-12-03 20:15:20] Retry pending: FAIL::
+[2026-12-03 20:15:23] Hotspot active: ALREADY_ON
+[2026-12-03 21:27:34] Boot hotspot watcher started.
+[2026-12-03 21:27:36] Retry pending: FAIL::
+[2026-12-03 21:27:40] Hotspot active: ALREADY_ON
+[2026-12-03 21:46:03] Boot hotspot watcher started.
+[2026-12-03 21:46:06] Retry pending: FAIL::
+[2026-12-03 21:46:10] Hotspot active: ALREADY_ON
+[2026-12-03 22:09:41] Boot hotspot watcher started.
+[2026-12-03 22:09:43] Retry pending: FAIL::
+[2026-12-03 22:17:01] Boot hotspot watcher started.
+[2026-12-03 22:17:03] Retry pending: FAIL::
+[2026-12-03 22:18:52] Boot hotspot watcher started.
+[2026-12-03 22:18:53] Hotspot active: ALREADY_ON
+[2026-12-03 22:25:03] Boot hotspot watcher started.
+[2026-12-03 22:25:05] Retry pending: FAIL::
+[2026-12-03 22:25:09] Hotspot active: ALREADY_ON
+[2026-12-03 22:31:20] Boot hotspot watcher started.
+[2026-12-03 22:31:21] Hotspot active: ALREADY_ON
+[2026-12-03 22:40:41] Boot hotspot watcher started.
+[2026-12-03 22:40:43] Retry pending: FAIL::
+[2026-12-03 22:40:47] Hotspot active: ALREADY_ON
+[2026-12-03 23:02:02] Boot hotspot watcher started.
+[2026-12-03 23:02:04] Retry pending: FAIL::
+[2026-12-03 23:02:07] Hotspot active: ALREADY_ON
+[2026-12-03 23:02:26] Boot hotspot watcher started.
+[2026-12-03 23:02:26] Hotspot active: ALREADY_ON
+[2026-12-03 23:06:17] Boot hotspot watcher started.
+[2026-12-03 23:06:18] Hotspot active: ALREADY_ON
+[2026-12-03 23:06:53] Boot hotspot watcher started.
+[2026-12-03 23:06:54] Hotspot active: ALREADY_ON
+[2026-12-03 23:07:41] Boot hotspot watcher started.
+[2026-12-03 23:07:43] Retry pending: FAIL::
+[2026-12-03 23:07:47] Hotspot active: ALREADY_ON
+[2026-12-03 23:10:24] Boot hotspot watcher started.
+[2026-12-03 23:10:26] Hotspot active: ALREADY_ON
+[2026-12-04 08:40:26] Boot hotspot watcher started.
+[2026-12-04 08:40:29] Retry pending: FAIL::
+[2026-12-04 08:40:33] Hotspot active: ALREADY_ON
+[2026-12-04 13:34:38] Boot hotspot watcher started.
+[2026-12-04 13:34:43] Retry pending: FAIL::
+[2026-12-04 13:34:48] Hotspot active: ALREADY_ON
+[2026-12-04 13:38:39] Boot hotspot watcher started.
+[2026-12-04 13:40:41] Timed out after 120s waiting to enable mobile hotspot.
+[2026-12-04 14:04:56] Boot hotspot watcher started.
+[2026-12-04 14:04:58] Retry pending: FAIL::
+[2026-12-04 14:08:17] Boot hotspot watcher started.
+[2026-12-04 14:08:19] Hotspot active: ALREADY_ON
+[2026-12-04 14:11:21] Boot hotspot watcher started.
+[2026-12-04 14:11:25] Retry pending: FAIL::
+[2026-12-04 14:13:22] Boot hotspot watcher started.
+[2026-12-04 14:13:24] Hotspot active: ALREADY_ON
+[2026-12-04 14:36:50] Boot hotspot watcher started.
+[2026-12-04 14:36:54] Retry pending: FAIL::
+[2026-12-04 14:36:57] Hotspot active: ALREADY_ON
+[2026-12-04 15:00:59] Boot hotspot watcher started.
+[2026-12-04 15:01:02] Retry pending: FAIL::
+[2026-12-04 15:01:05] Hotspot active: ALREADY_ON
+[2026-12-04 15:33:34] Boot hotspot watcher started.
+[2026-12-04 15:33:34] Hotspot active: ALREADY_ON
+[2026-12-04 15:39:37] Boot hotspot watcher started.
+[2026-12-04 15:39:39] Hotspot active: ALREADY_ON
+[2026-12-04 15:49:15] Boot hotspot watcher started.
+[2026-12-04 15:49:18] Retry pending: FAIL::
+[2026-12-04 15:49:22] Hotspot active: ALREADY_ON
+[2026-12-04 15:49:39] Boot hotspot watcher started.
+[2026-12-04 15:49:40] Hotspot active: ALREADY_ON
+[2026-12-04 15:55:28] Boot hotspot watcher started.
+[2026-12-04 15:55:32] Retry pending: FAIL::
+[2026-12-04 15:55:37] Hotspot active: ALREADY_ON
+[2026-12-04 15:57:16] Boot hotspot watcher started.
+[2026-12-04 15:57:21] Retry pending: FAIL::
+[2026-12-04 15:57:26] Hotspot active: ALREADY_ON
+[2026-12-04 18:45:36] Boot hotspot watcher started.
+[2026-12-04 18:45:38] Retry pending: FAIL::
+[2026-12-04 18:45:41] Hotspot active: ALREADY_ON
+[2026-12-04 19:00:19] Boot hotspot watcher started.
+[2026-12-04 19:02:22] Timed out after 120s waiting to enable mobile hotspot.
+[2026-12-04 19:05:26] Boot hotspot watcher started.
+[2026-12-04 19:05:27] Hotspot active: ALREADY_ON
+[2026-12-04 19:07:21] Boot hotspot watcher started.
+[2026-12-04 19:07:26] Retry pending: FAIL::
+[2026-12-04 19:07:30] Hotspot active: ALREADY_ON
+[2026-12-04 20:58:03] Boot hotspot watcher started.
+[2026-12-04 20:58:06] Retry pending: FAIL::
+[2026-12-04 20:58:10] Hotspot active: ALREADY_ON
+[2026-12-04 21:18:08] Boot hotspot watcher started.
+[2026-12-04 21:18:09] Retry pending: FAIL::
+[2026-12-04 22:50:27] Boot hotspot watcher started.
+[2026-12-04 22:50:29] Retry pending: FAIL::
+[2026-12-04 22:50:33] Hotspot active: ALREADY_ON
+[2026-12-04 22:58:53] Boot hotspot watcher started.
+[2026-12-04 22:58:56] Retry pending: FAIL::
+[2026-12-04 22:58:59] Hotspot active: ALREADY_ON
+[2026-12-04 23:01:55] Boot hotspot watcher started.
+[2026-12-04 23:01:56] Hotspot active: ALREADY_ON
+[2026-12-04 23:04:40] Boot hotspot watcher started.
+[2026-12-04 23:04:41] Hotspot active: ALREADY_ON
+[2026-12-04 23:16:41] Boot hotspot watcher started.
+[2026-12-04 23:16:43] Retry pending: FAIL::
+[2026-12-04 23:16:46] Hotspot active: ALREADY_ON
+[2026-12-04 23:19:30] Boot hotspot watcher started.
+[2026-12-04 23:19:31] Hotspot active: ALREADY_ON
+[2026-12-04 23:25:02] Boot hotspot watcher started.
+[2026-12-04 23:25:03] Hotspot active: ALREADY_ON
+[2026-12-04 23:33:16] Boot hotspot watcher started.
+[2026-12-04 23:33:17] Hotspot active: ALREADY_ON
+[2026-12-04 23:35:31] Boot hotspot watcher started.
+[2026-12-04 23:35:36] Retry pending: FAIL::
+[2026-12-04 23:35:41] Hotspot active: ALREADY_ON
+[2026-12-04 23:38:09] Boot hotspot watcher started.
+[2026-12-04 23:38:14] Retry pending: FAIL::
+[2026-12-04 23:38:19] Hotspot active: ALREADY_ON
+[2026-12-05 09:33:41] Boot hotspot watcher started.
+[2026-12-05 09:33:47] Retry pending: FAIL::
+[2026-12-05 09:33:53] Hotspot active: ALREADY_ON
+[2026-12-05 09:45:21] Boot hotspot watcher started.
+[2026-12-05 09:45:26] Retry pending: FAIL::
+[2026-12-05 09:45:29] Hotspot active: ALREADY_ON
+[2026-12-05 09:56:02] Boot hotspot watcher started.
+[2026-12-05 09:56:04] Retry pending: FAIL::
+[2026-12-05 09:56:08] Hotspot active: ALREADY_ON
+[2026-12-05 09:57:01] Boot hotspot watcher started.
+[2026-12-05 09:57:02] Hotspot active: ALREADY_ON
+[2026-12-05 09:58:00] Boot hotspot watcher started.
+[2026-12-05 09:58:01] Hotspot active: ALREADY_ON
+[2026-12-05 10:04:06] Boot hotspot watcher started.
+[2026-12-05 10:04:08] Retry pending: FAIL::
+[2026-12-05 10:04:12] Hotspot active: ALREADY_ON
+[2026-12-05 10:10:19] Boot hotspot watcher started.
+[2026-12-05 10:10:20] Hotspot active: ALREADY_ON
+[2026-12-05 10:11:00] Boot hotspot watcher started.
+[2026-12-05 10:11:03] Retry pending: FAIL::
+[2026-12-05 10:11:07] Retry pending: FAIL::
+[2026-12-05 10:11:10] Retry pending: FAIL::
+[2026-12-05 10:11:15] Retry pending: FAIL::
+[2026-12-05 10:11:19] Retry pending: FAIL::
+[2026-12-05 10:11:36] Retry pending: FAIL::
+[2026-12-05 10:13:02] Timed out after 120s waiting to enable mobile hotspot.
+[2026-12-05 10:20:18] Boot hotspot watcher started.
+[2026-12-05 10:20:20] Retry pending: FAIL::
+[2026-12-05 10:20:23] Hotspot active: ALREADY_ON
+[2026-12-05 10:27:24] Boot hotspot watcher started.
+[2026-12-05 10:27:25] Hotspot active: ALREADY_ON
+[2026-12-05 10:32:54] Boot hotspot watcher started.
+[2026-12-05 10:32:55] Hotspot active: ALREADY_ON
+[2026-12-05 10:34:24] Boot hotspot watcher started.
+[2026-12-05 10:34:35] Retry pending: FAIL::
+[2026-12-05 10:34:38] Hotspot active: ALREADY_ON
+[2026-12-05 14:33:12] Boot hotspot watcher started.
+[2026-12-05 14:33:15] Retry pending: FAIL::
+[2026-12-05 14:33:19] Hotspot active: ALREADY_ON
+[2026-12-05 14:38:22] Boot hotspot watcher started.
+[2026-12-05 14:38:24] Retry pending: FAIL::
+[2026-12-05 14:38:29] Hotspot active: ALREADY_ON
+[2026-12-05 14:51:13] Boot hotspot watcher started.
+[2026-12-05 14:51:16] Retry pending: FAIL::
+[2026-12-05 14:51:21] Hotspot active: ALREADY_ON
+[2026-12-05 14:53:09] Boot hotspot watcher started.
+[2026-12-05 14:53:11] Retry pending: FAIL::
+[2026-12-05 14:53:15] Hotspot active: ALREADY_ON
+[2026-12-05 15:38:51] Boot hotspot watcher started.
+[2026-12-05 15:38:55] Retry pending: FAIL::
+[2026-12-05 15:38:59] Hotspot active: ALREADY_ON
+[2026-12-05 17:07:14] Boot hotspot watcher started.
+[2026-12-05 17:07:17] Retry pending: FAIL::
+[2026-12-05 17:07:21] Hotspot active: ALREADY_ON
+[2026-12-05 17:21:13] Boot hotspot watcher started.
+[2026-12-05 17:21:15] Retry pending: FAIL::
+[2026-12-05 17:21:18] Hotspot active: ALREADY_ON
+[2026-12-05 17:35:52] Boot hotspot watcher started.
+[2026-12-05 17:35:55] Retry pending: FAIL::
+[2026-12-05 17:35:58] Hotspot active: ALREADY_ON
+[2026-12-05 17:50:59] Boot hotspot watcher started.
+[2026-12-05 17:51:01] Retry pending: FAIL::
+[2026-12-05 17:51:06] Hotspot active: ALREADY_ON
+[2026-12-05 18:01:05] Boot hotspot watcher started.
+[2026-12-05 18:01:06] Hotspot active: ALREADY_ON
+[2026-12-05 20:43:28] Boot hotspot watcher started.
+[2026-12-05 20:43:31] Retry pending: FAIL::
+[2026-12-05 20:43:35] Hotspot active: ALREADY_ON
+[2026-12-05 21:14:49] Boot hotspot watcher started.
+[2026-12-05 21:15:01] Retry pending: FAIL::
+[2026-12-05 21:15:12] Retry pending: FAIL::
+[2026-12-05 21:15:16] Hotspot active: ALREADY_ON
+[2026-12-05 21:35:21] Boot hotspot watcher started.
+[2026-12-05 21:35:24] Retry pending: FAIL::
+[2026-12-05 21:35:28] Hotspot active: ALREADY_ON
+[2026-12-05 21:37:49] Boot hotspot watcher started.
+[2026-12-05 21:37:50] Hotspot active: ALREADY_ON
+[2026-12-05 22:00:13] Boot hotspot watcher started.
+[2026-12-05 22:00:14] Hotspot active: ALREADY_ON
+[2026-12-06 11:42:26] Boot hotspot watcher started.
+[2026-12-06 11:42:31] Retry pending: FAIL::
+[2026-12-06 11:42:37] Hotspot active: ALREADY_ON
+[2026-12-06 20:02:20] Boot hotspot watcher started.
+[2026-12-06 20:02:23] Retry pending: FAIL::
+[2026-12-06 20:02:27] Hotspot active: ALREADY_ON
+[2026-12-06 20:17:16] Boot hotspot watcher started.
+[2026-12-06 20:17:17] Hotspot active: ALREADY_ON
+[2026-12-06 22:36:38] Boot hotspot watcher started.
+[2026-12-06 22:36:40] Retry pending: FAIL::
+[2026-12-06 22:36:45] Hotspot active: ALREADY_ON
+[2026-12-06 23:04:28] Boot hotspot watcher started.
+[2026-12-06 23:04:32] Retry pending: FAIL::
+[2026-12-06 23:04:36] Hotspot active: ALREADY_ON
+[2026-12-06 23:05:49] Boot hotspot watcher started.
+[2026-12-06 23:05:54] Retry pending: FAIL::
+[2026-12-06 23:05:58] Hotspot active: ALREADY_ON
+[2026-12-07 19:16:58] Boot hotspot watcher started.
+[2026-12-07 19:17:04] Retry pending: FAIL::
+[2026-12-07 19:17:08] Hotspot active: ALREADY_ON
+[2026-12-08 09:17:15] Boot hotspot watcher started.
+[2026-12-08 09:17:18] Retry pending: FAIL::
+[2026-12-08 09:17:22] Hotspot active: ALREADY_ON
+[2026-12-08 20:34:51] Boot hotspot watcher started.
+[2026-12-08 20:34:57] Retry pending: FAIL::
+[2026-12-08 20:35:02] Hotspot active: ALREADY_ON
+[2026-12-08 21:21:19] Boot hotspot watcher started.
+[2026-12-08 21:21:24] Retry pending: FAIL::
+[2026-12-08 21:21:29] Hotspot active: ALREADY_ON
+[2026-12-09 10:25:44] Boot hotspot watcher started.
+[2026-12-09 10:25:50] Retry pending: FAIL::
+[2026-12-09 10:25:54] Hotspot active: ALREADY_ON
+[2026-12-10 20:47:45] Boot hotspot watcher started.
+[2026-12-10 20:47:51] Retry pending: FAIL::
+[2026-12-10 20:47:55] Hotspot active: ALREADY_ON
+[2026-12-11 18:31:53] Boot hotspot watcher started.
+[2026-12-11 18:31:59] Retry pending: FAIL::
+[2026-12-11 18:32:05] Hotspot active: ALREADY_ON
+[2026-12-12 12:14:25] Boot hotspot watcher started.
+[2026-12-12 12:14:33] Retry pending: FAIL::
+[2026-12-12 12:14:39] Hotspot active: ALREADY_ON
+[2026-12-13 09:13:27] Boot hotspot watcher started.
+[2026-12-13 09:13:33] Retry pending: FAIL::
+[2026-12-13 09:13:40] Hotspot active: ALREADY_ON
+[2026-12-13 09:14:59] Boot hotspot watcher started.
+[2026-12-13 09:15:03] Hotspot active: ALREADY_ON
+[2026-12-13 09:23:22] Boot hotspot watcher started.
+[2026-12-13 09:23:26] Retry pending: FAIL::
+[2026-12-13 09:23:32] Hotspot active: ALREADY_ON
+[2026-12-13 10:16:05] Boot hotspot watcher started.
+[2026-12-13 10:16:08] Retry pending: FAIL::
+[2026-12-13 10:16:12] Hotspot active: ALREADY_ON
+[2026-12-13 10:25:18] Boot hotspot watcher started.
+[2026-12-13 10:25:20] Hotspot active: ALREADY_ON
+[2026-12-13 10:29:21] Boot hotspot watcher started.
+[2026-12-13 10:29:23] Hotspot active: ALREADY_ON
+[2026-12-13 10:34:55] Boot hotspot watcher started.
+[2026-12-13 10:34:56] Hotspot active: ALREADY_ON
+[2026-12-13 10:45:22] Boot hotspot watcher started.
+[2026-12-13 10:45:23] Hotspot active: ALREADY_ON
+[2026-12-13 10:47:02] Boot hotspot watcher started.
+[2026-12-13 10:47:04] Hotspot active: ALREADY_ON
+[2026-12-13 10:50:18] Boot hotspot watcher started.
+[2026-12-13 10:50:20] Hotspot active: ALREADY_ON
+[2026-12-13 10:55:07] Boot hotspot watcher started.
+[2026-12-13 10:55:08] Hotspot active: ALREADY_ON
+[2026-12-13 10:57:09] Boot hotspot watcher started.
+[2026-12-13 10:57:10] Hotspot active: ALREADY_ON
+[2026-12-13 11:20:18] Boot hotspot watcher started.
+[2026-12-13 11:20:21] Hotspot active: ALREADY_ON
+[2026-12-13 11:26:44] Boot hotspot watcher started.
+[2026-12-13 11:26:46] Hotspot active: ALREADY_ON
+[2026-12-14 15:08:23] Boot hotspot watcher started.
+[2026-12-14 15:08:41] Retry pending: FAIL::
+[2026-12-14 15:08:45] Hotspot active: ALREADY_ON
+[2026-12-14 20:09:42] Boot hotspot watcher started.
+[2026-12-14 20:11:44] Timed out after 120s waiting to enable mobile hotspot.
+[2026-12-15 07:23:16] Boot hotspot watcher started.
+[2026-12-15 08:14:11] Boot hotspot watcher started.
+[2026-12-15 08:14:44] Retry pending: FAIL::
+[2026-12-15 08:14:49] Hotspot active: ALREADY_ON
+[2026-12-15 08:16:08] Boot hotspot watcher started.
+[2026-12-15 08:16:15] Retry pending: FAIL::
+[2026-12-15 08:16:21] Hotspot active: ALREADY_ON
+[2026-12-15 08:27:51] Boot hotspot watcher started.
+[2026-12-15 08:28:08] Retry pending: FAIL::
+[2026-12-15 08:28:12] Hotspot active: ALREADY_ON
+[2026-12-15 21:44:54] Boot hotspot watcher started.
+[2026-12-15 21:44:58] Retry pending: FAIL::
+[2026-12-15 21:45:01] Hotspot active: ALREADY_ON
+[2026-12-15 21:49:11] Boot hotspot watcher started.
+[2026-12-15 21:49:12] Hotspot active: ALREADY_ON
+[2026-12-15 21:56:44] Boot hotspot watcher started.
+[2026-12-15 21:56:46] Retry pending: FAIL::
+[2026-12-15 21:56:50] Hotspot active: ALREADY_ON
+[2026-12-15 21:57:00] Boot hotspot watcher started.
+[2026-12-15 21:57:02] Hotspot active: ALREADY_ON
+[2026-12-15 21:59:18] Boot hotspot watcher started.
+[2026-12-15 21:59:25] Retry pending: FAIL::
+[2026-12-15 21:59:30] Hotspot active: ALREADY_ON
+[2026-12-15 22:00:38] Boot hotspot watcher started.
+[2026-12-15 22:00:44] Retry pending: FAIL::
+[2026-12-15 22:00:48] Hotspot active: ALREADY_ON
+[2026-12-15 22:06:51] Boot hotspot watcher started.
+[2026-12-15 22:06:55] Retry pending: FAIL::
+[2026-12-15 22:06:59] Hotspot active: ALREADY_ON
+[2026-12-16 18:19:54] Boot hotspot watcher started.
+[2026-12-16 18:20:00] Retry pending: FAIL::
+[2026-12-16 18:20:04] Hotspot active: ALREADY_ON
+[2026-12-16 18:36:44] Boot hotspot watcher started.
+[2026-12-16 18:36:50] Retry pending: FAIL::
+[2026-12-16 18:36:54] Hotspot active: ALREADY_ON
+[2026-12-16 19:09:05] Boot hotspot watcher started.
+[2026-12-16 19:09:08] Retry pending: FAIL::
+[2026-12-16 19:09:12] Hotspot active: ALREADY_ON
+[2026-12-16 19:10:51] Boot hotspot watcher started.
+[2026-12-16 19:10:53] Hotspot active: ALREADY_ON
+[2026-12-16 19:17:07] Boot hotspot watcher started.
+[2026-12-16 19:17:09] Hotspot active: ALREADY_ON
+[2026-12-16 19:22:51] Boot hotspot watcher started.
+[2026-12-16 19:22:52] Hotspot active: ALREADY_ON
+[2026-12-16 19:27:07] Boot hotspot watcher started.
+[2026-12-16 19:27:08] Hotspot active: ALREADY_ON
+[2026-12-16 19:29:38] Boot hotspot watcher started.
+[2026-12-16 19:29:39] Hotspot active: ALREADY_ON
+[2026-12-16 19:32:29] Boot hotspot watcher started.
+[2026-12-16 19:32:30] Hotspot active: ALREADY_ON
+[2026-12-16 19:37:17] Boot hotspot watcher started.
+[2026-12-16 19:37:19] Hotspot active: ALREADY_ON
+[2026-12-16 19:56:48] Boot hotspot watcher started.
+[2026-12-16 19:58:50] Timed out after 120s waiting to enable mobile hotspot.
+[2026-12-17 08:35:40] Boot hotspot watcher started.
+[2026-12-17 08:35:44] Retry pending: FAIL::
+[2026-12-17 08:35:48] Hotspot active: ALREADY_ON
+[2026-12-17 08:54:17] Boot hotspot watcher started.
+[2026-12-17 08:54:19] Retry pending: FAIL::
+[2026-12-17 08:54:22] Hotspot active: ALREADY_ON
+[2026-12-17 10:20:22] Boot hotspot watcher started.
+[2026-12-17 10:20:26] Retry pending: FAIL::
+[2026-12-17 10:20:31] Hotspot active: ALREADY_ON
+[2026-12-17 21:42:57] Boot hotspot watcher started.
+[2026-12-17 21:42:59] Hotspot active: ALREADY_ON
+[2026-12-20 09:02:45] Boot hotspot watcher started.
+[2026-12-20 09:02:48] Retry pending: FAIL::
+[2026-12-20 09:02:53] Hotspot active: ALREADY_ON
+[2026-12-20 14:50:06] Boot hotspot watcher started.
+[2026-12-20 14:50:13] Retry pending: FAIL::
+[2026-12-20 14:50:17] Hotspot active: ALREADY_ON
+[2026-12-20 14:55:57] Boot hotspot watcher started.
+[2026-12-20 14:56:02] Retry pending: FAIL::
+[2026-12-20 14:56:06] Hotspot active: ALREADY_ON
+[2026-12-20 15:46:17] Boot hotspot watcher started.
+[2026-12-20 15:46:21] Retry pending: FAIL::
+[2026-12-20 15:46:25] Hotspot active: ALREADY_ON
+[2026-12-20 15:58:39] Boot hotspot watcher started.
+[2026-12-20 15:58:41] Retry pending: FAIL::
+[2026-12-20 15:58:45] Hotspot active: ALREADY_ON
+[2026-12-20 16:00:41] Boot hotspot watcher started.
+[2026-12-20 16:00:44] Retry pending: FAIL::
+[2026-12-20 16:00:48] Hotspot active: ALREADY_ON
+[2026-12-20 16:09:18] Boot hotspot watcher started.
+[2026-12-20 16:09:20] Retry pending: FAIL::
+[2026-12-20 16:09:24] Hotspot active: ALREADY_ON
+[2026-12-20 16:10:43] Boot hotspot watcher started.
+[2026-12-20 16:10:50] Retry pending: FAIL::
+[2026-12-20 16:10:54] Hotspot active: ALREADY_ON
+[2026-12-20 16:17:51] Boot hotspot watcher started.
+[2026-12-20 16:17:53] Retry pending: FAIL::
+[2026-12-20 16:17:57] Hotspot active: ALREADY_ON
+[2026-12-20 16:18:54] Boot hotspot watcher started.
+[2026-12-20 16:18:59] Retry pending: FAIL::
+[2026-12-20 16:19:03] Hotspot active: ALREADY_ON
+[2026-12-20 20:02:41] Boot hotspot watcher started.
+[2026-12-20 20:02:46] Retry pending: FAIL::
+[2026-12-20 20:02:51] Hotspot active: ALREADY_ON
+[2026-12-20 20:03:51] Boot hotspot watcher started.
+[2026-12-20 20:03:55] Retry pending: FAIL::
+[2026-12-20 20:03:59] Hotspot active: ALREADY_ON
+[2026-12-21 10:14:55] Boot hotspot watcher started.
+[2026-12-21 10:15:01] Retry pending: FAIL::
+[2026-12-21 10:15:06] Hotspot active: ALREADY_ON
+[2026-12-21 10:17:28] Boot hotspot watcher started.
+[2026-12-21 10:17:35] Retry pending: FAIL::
+[2026-12-21 10:17:40] Hotspot active: ALREADY_ON
+[2026-12-21 14:49:58] Boot hotspot watcher started.
+[2026-12-21 14:50:03] Retry pending: FAIL::
+[2026-12-21 14:50:07] Hotspot active: ALREADY_ON
+[2026-12-21 14:54:55] Boot hotspot watcher started.
+[2026-12-21 14:55:00] Retry pending: FAIL::
+[2026-12-21 14:55:04] Hotspot active: ALREADY_ON
+[2026-12-21 15:17:55] Boot hotspot watcher started.
+[2026-12-21 15:17:57] Retry pending: FAIL::
+[2026-12-21 15:18:02] Hotspot active: ALREADY_ON
+[2026-12-21 15:20:53] Boot hotspot watcher started.
+[2026-12-21 15:20:54] Hotspot active: ALREADY_ON
+[2026-12-21 15:22:20] Boot hotspot watcher started.
+[2026-12-21 15:22:21] Hotspot active: ALREADY_ON
+[2026-12-21 15:24:27] Boot hotspot watcher started.
+[2026-12-21 15:24:29] Retry pending: FAIL::
+[2026-12-21 15:24:32] Hotspot active: ALREADY_ON
+[2026-12-21 15:25:35] Boot hotspot watcher started.
+[2026-12-21 15:25:36] Hotspot active: ALREADY_ON
+[2026-12-21 15:52:06] Boot hotspot watcher started.
+[2026-12-21 15:52:08] Retry pending: FAIL::
+[2026-12-21 15:52:12] Hotspot active: ALREADY_ON
+[2026-12-21 15:53:59] Boot hotspot watcher started.
+[2026-12-21 15:54:03] Retry pending: FAIL::
+[2026-12-21 15:54:07] Hotspot active: ALREADY_ON
+[2026-12-21 16:04:16] Boot hotspot watcher started.
+[2026-12-21 16:04:18] Retry pending: FAIL::
+[2026-12-21 16:04:22] Hotspot active: ALREADY_ON
+[2026-12-21 16:06:09] Boot hotspot watcher started.
+[2026-12-21 16:06:23] Retry pending: FAIL::
+[2026-12-21 16:06:27] Hotspot active: ALREADY_ON
+[2026-12-21 16:14:24] Boot hotspot watcher started.
+[2026-12-21 16:14:27] Retry pending: FAIL::
+[2026-12-21 16:14:31] Hotspot active: ALREADY_ON
+[2026-12-21 16:20:19] Boot hotspot watcher started.
+[2026-12-21 16:20:21] Hotspot active: ALREADY_ON
+[2026-12-21 16:21:40] Boot hotspot watcher started.
+[2026-12-21 16:21:51] Retry pending: FAIL::
+[2026-12-21 16:21:55] Hotspot active: ALREADY_ON
+[2026-12-21 16:57:12] Boot hotspot watcher started.
+[2026-12-21 16:57:14] Retry pending: FAIL::
+[2026-12-21 16:57:18] Hotspot active: ALREADY_ON
+[2026-12-21 17:01:41] Boot hotspot watcher started.
+[2026-12-21 17:01:48] Retry pending: FAIL::
+[2026-12-21 17:01:55] Hotspot active: ALREADY_ON
+[2026-12-22 15:14:54] Boot hotspot watcher started.
+[2026-12-22 15:14:56] Retry pending: FAIL::
+[2026-12-22 15:15:00] Hotspot active: ALREADY_ON
+[2026-12-22 15:31:28] Boot hotspot watcher started.
+[2026-12-22 15:31:30] Hotspot active: ALREADY_ON
+[2026-12-22 15:45:19] Boot hotspot watcher started.
+[2026-12-22 15:45:22] Retry pending: FAIL::
+[2026-12-22 15:45:26] Hotspot active: ALREADY_ON
+[2026-12-22 15:47:02] Boot hotspot watcher started.
+[2026-12-22 15:47:15] Retry pending: FAIL::
+[2026-12-22 15:47:19] Hotspot active: ALREADY_ON
+[2026-12-22 15:52:11] Boot hotspot watcher started.
+[2026-12-22 15:52:19] Retry pending: FAIL::
+[2026-12-22 15:52:24] Hotspot active: ALREADY_ON
+[2026-12-22 15:58:59] Boot hotspot watcher started.
+[2026-12-22 15:59:04] Retry pending: FAIL::
+[2026-12-22 15:59:12] Hotspot active: ALREADY_ON
+[2026-12-22 16:16:47] Boot hotspot watcher started.
+[2026-12-22 16:16:50] Retry pending: FAIL::
+[2026-12-22 16:16:54] Hotspot active: ALREADY_ON
+[2026-12-22 16:25:51] Boot hotspot watcher started.
+[2026-12-22 16:25:52] Hotspot active: ALREADY_ON
+[2026-12-22 16:43:02] Boot hotspot watcher started.
+[2026-12-22 16:43:04] Hotspot active: ALREADY_ON

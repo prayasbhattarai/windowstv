@@ -1,0 +1,3888 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <base href="./">
+  <style>
+    /* Responsive Fixes */
+    @media (max-width: 640px) {
+      .app-item {
+        width: 6rem !important;
+      }
+
+      .app-item img {
+        width: 3rem !important;
+        height: 3rem !important;
+      }
+
+      .app-item .h-20 {
+        height: 5rem !important;
+      }
+
+      .text-6xl {
+        font-size: 3rem !important;
+      }
+
+      .px-12 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+      }
+
+      .gap-6 {
+        gap: 1rem !important;
+      }
+    }
+
+    /* Hide global scrollbar */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    * {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      outline: none !important;
+      box-shadow: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* ===== Xbox-Style Profile Avatar ===== */
+    #profile-btn {
+      padding: 0 !important;
+      background: transparent !important;
+      border: none;
+      cursor: pointer;
+    }
+
+    .profile-avatar-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 12px 4px 4px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      contain: layout style;
+    }
+
+    #profile-btn:hover .profile-avatar-chip,
+    #profile-btn.nav-btn-active .profile-avatar-chip {
+      background: rgba(14, 230, 96, 0.07) !important;
+      border-color: rgba(14, 230, 96, 0.55) !important;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.06), 0 0 12px rgba(14, 230, 96, 0.28) !important;
+    }
+
+    .light-mode #profile-btn:hover .profile-avatar-chip,
+    .light-mode #profile-btn.nav-btn-active .profile-avatar-chip {
+      background: rgba(241, 194, 125, 0.08) !important;
+      border-color: rgba(241, 194, 125, 0.55) !important;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.06), 0 0 12px rgba(241, 194, 125, 0.28) !important;
+    }
+
+    .profile-avatar-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(107, 201, 107, 0.75);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      background: #1a1a2e;
+    }
+
+    .profile-avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Xbox-style svg initials badge */
+    .xbox-initials-badge {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #107C10 0%, #0E6B0E 100%);
+      user-select: none;
+    }
+
+    .profile-gamertag {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 0.3px;
+      max-width: 90px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ===== Xbox-Style Profile Modal ===== */
+    #profile-modal .xbox-modal-card {
+      background: #1a1d1e;
+      border: 1.5px solid rgba(16, 124, 16, 0.35);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+      contain: layout style;
+    }
+
+    #profile-modal .xbox-modal-header {
+      background: linear-gradient(135deg, #107C10 0%, #0a4d0a 100%);
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #profile-modal .xbox-logo-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    #profile-modal .xbox-modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    #profile-modal .xbox-modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #profile-modal .xbox-avatar-section {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #profile-modal .xbox-large-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid #107C10;
+      overflow: hidden;
+      background: #0a0a0a;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+    }
+
+    #profile-modal .xbox-large-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #profile-modal .xbox-large-avatar .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    #profile-modal .xbox-large-avatar:hover .avatar-overlay {
+      opacity: 1;
+    }
+
+    #profile-modal .field-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    #profile-modal .xbox-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      transition: border-color 0.15s ease;
+      box-sizing: border-box;
+    }
+
+    #profile-modal .xbox-input:focus {
+      border-color: #107C10;
+    }
+
+    #profile-modal .xbox-file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(16, 124, 16, 0.15);
+      border: 1.5px solid rgba(16, 124, 16, 0.4);
+      color: #6bc96b;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      letter-spacing: 0.3px;
+    }
+
+    #profile-modal .xbox-file-label:hover {
+      background: rgba(16, 124, 16, 0.28);
+    }
+
+    #profile-modal .xbox-modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    #profile-modal .xbox-btn-cancel {
+      padding: 9px 20px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #profile-modal .xbox-btn-cancel:hover,
+    #profile-modal .xbox-btn-cancel:focus {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+     #profile-modal .xbox-btn-save {
+      padding: 9px 22px;
+      border-radius: 8px;
+      background: #107C10;
+      border: 1.5px solid transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #profile-modal .xbox-btn-save:hover,
+    #profile-modal .xbox-btn-save:focus {
+      background: #14a014;
+      box-shadow: 0 0 12px rgba(20, 160, 20, 0.6);
+      outline: none;
+    }
+
+    /* Depth Enhancements & Navigation Focus Indicators */
+    /* Depth Enhancements & Navigation Focus Indicators for all Navbar Buttons */
+    #system-btn, #silent-toggle, #nav-search-container, #theme-toggle, #settings-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 8px !important;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      padding-bottom: 8px !important; /* Lock padding-bottom to prevent active shift */
+    }
+
+    #system-btn:hover, #system-btn.nav-btn-active,
+    #silent-toggle:hover, #silent-toggle.nav-btn-active,
+    #nav-search-container:hover, #nav-search-container.nav-btn-active,
+    #theme-toggle:hover, #theme-toggle.nav-btn-active,
+    #settings-btn:hover, #settings-btn.nav-btn-active {
+      background: rgba(14, 230, 96, 0.07) !important;
+      border-color: rgba(14, 230, 96, 0.55) !important;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.06), 0 0 12px rgba(14, 230, 96, 0.28) !important;
+      color: rgb(14, 230, 96) !important;
+      border-bottom-width: 1.5px !important; /* Prevent double bottom border override */
+      padding-bottom: 8px !important;
+    }
+
+    /* Cozy Light Mode Active/Hover Styles */
+    .light-mode #system-btn:hover, .light-mode #system-btn.nav-btn-active,
+    .light-mode #silent-toggle:hover, .light-mode #silent-toggle.nav-btn-active,
+    .light-mode #nav-search-container:hover, .light-mode #nav-search-container.nav-btn-active,
+    .light-mode #theme-toggle:hover, .light-mode #theme-toggle.nav-btn-active,
+    .light-mode #settings-btn:hover, .light-mode #settings-btn.nav-btn-active {
+      background: rgba(241, 194, 125, 0.08) !important;
+      border-color: rgba(241, 194, 125, 0.55) !important;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.06), 0 0 12px rgba(241, 194, 125, 0.28) !important;
+      color: #f1c27d !important;
+      border-bottom-width: 1.5px !important;
+      padding-bottom: 8px !important;
+    }
+
+    /* Bell Silent Animation Styles */
+    .bell-slash {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    #silent-toggle.is-silent .bell-slash {
+      stroke-dashoffset: 0 !important;
+    }
+    
+    .bell-wiggle {
+      animation: bell-wiggle-keyframes 0.5s ease;
+    }
+    
+    @keyframes bell-wiggle-keyframes {
+      0% { transform: rotate(0); }
+      15% { transform: rotate(15deg); }
+      30% { transform: rotate(-15deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(5deg); }
+      90% { transform: rotate(-5deg); }
+      100% { transform: rotate(0); }
+    }
+
+
+    #profile-modal .xbox-modal-card {
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.15);
+      background: linear-gradient(145deg, #181b1c, #111314);
+    }
+
+    #profile-modal .xbox-large-avatar:focus,
+    #profile-modal .xbox-input:focus,
+    #profile-modal .xbox-file-label:focus-within,
+    #profile-modal .xbox-btn-cancel:focus,
+    #profile-modal .xbox-btn-save:focus {
+      outline: none !important;
+      border-color: #107C10 !important;
+      box-shadow: 0 0 0 3px rgba(16, 124, 16, 0.4), 0 4px 12px rgba(0,0,0,0.5) !important;
+    }
+
+    /* Style for file label wrapper supporting arrow navigation focus */
+    #profile-modal .xbox-file-label {
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    #profile-modal .xbox-file-label:focus {
+      outline: none !important;
+      border-color: #6bc96b !important;
+      box-shadow: 0 0 0 3px rgba(107, 201, 107, 0.3) !important;
+      background: rgba(16, 124, 16, 0.25) !important;
+    }
+  </style>
+
+
+  <style id="stndz-custom-css">
+    /* Modal Fade Animation */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-animate {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    /* Clock Pulse */
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    .clock-pulse {
+      /* Animation removed for GPU efficiency */
+      opacity: 1;
+    }
+
+    /* Better App Selection */
+    #apps-list,
+    #recent-apps-list {
+      padding-top: 32px !important;
+      padding-bottom: 32px !important;
+    }
+
+    .app-item {
+      opacity: 1.0 !important;
+      transform: scale(0.95) !important;
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease !important;
+      will-change: transform;
+    }
+
+    #apps-list .app-item {
+      width: 100% !important;
+    }
+
+    .app-item>div {
+      background: rgba(45, 45, 45, 0.4) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      transition: transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.15s ease, background-color 0.15s ease !important;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-item img {
+      width: 48px !important;
+      height: 48px !important;
+      object-fit: contain !important;
+      transition: transform 0.15s ease !important;
+      image-rendering: optimizeSpeed;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+
+    .app-item-title-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+      padding: 2rem 1rem 0.75rem 1rem;
+      text-align: center;
+      opacity: 0.8;
+      transition: opacity 0.15s ease;
+    }
+
+    .app-item-selected .app-item-title-overlay {
+      opacity: 1;
+    }
+
+    .app-item-selected img {
+      transform: scale(1.1);
+    }
+
+    .app-item-selected {
+      opacity: 1 !important;
+      transform: scale(1.08) !important;
+      z-index: 10 !important;
+    }
+
+    .app-item-selected>div {
+      background: rgba(30, 30, 40, 0.9) !important;
+      outline: none !important;
+      border: 2px solid rgba(0, 255, 255, 0.7) !important;
+      box-shadow: none !important;
+    }
+
+    /* --- Ambience: Midnight Fireflies --- */
+    .firefly {
+      display: none !important;
+      /* Removed for 0% GPU idle */
+    }
+
+    /* Hide fireflies in light mode */
+    .light-mode .firefly {
+      display: none;
+    }
+
+    @keyframes fireflyGlide {
+      0% {
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.6;
+      }
+
+      50% {
+        transform: translate(150px, -150px) scale(1.5);
+        opacity: 0.3;
+      }
+
+      90% {
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: translate(300px, -300px) scale(0);
+        opacity: 0;
+      }
+    }
+
+      #apps-list, #recent-apps-list {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 24px !important;
+        padding: 50px !important;
+        /* Matched light mode padding */
+        overflow-x: hidden !important;
+      }
+
+    #custom-apps-container {
+      display: contents !important;
+    }
+
+    /* Navbar Active/Hover State */
+    .nav-btn-active {
+      color: rgb(35, 218, 28) !important;
+    }
+
+    .nav-btn-hover:hover {
+      color: rgb(83, 190, 11) !important;
+      border-radius: 8px;
+    }
+
+    /* Section Accents */
+    .section-header-accent {
+      border-left: 4px solid #00ffff;
+      padding-left: 16px;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, rgba(0, 255, 255, 0) 0%, rgba(0, 255, 255, 0.15) 15%, rgba(0, 255, 255, 0.15) 85%, rgba(0, 255, 255, 0) 100%);
+      margin: 20px 0 40px 0;
+      border: none;
+    }
+
+    #recent-apps-list {
+      background: rgba(20, 20, 25, 0.7) !important;
+      border: 1px solid rgba(255, 255, 255, 0.05) !important;
+      border-radius: 24px !important;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.2);
+      padding-left: 48px !important;
+      padding-right: 48px !important;
+      contain: layout style;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    #apps-list {
+      background: rgba(20, 20, 25, 0.7) !important;
+      border: 1px solid rgba(255, 255, 255, 0.05) !important;
+      border-radius: 24px !important;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.2);
+      padding-left: 48px !important;
+      padding-right: 48px !important;
+      contain: layout style;
+    }
+
+    #recent-apps-list .app-item {
+      scroll-snap-align: center;
+    }
+
+    /* Power Menu Styles */
+    .system-icon-container {
+      width: 64px;
+      height: 64px;
+      background: #ff3b30;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .power-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 220px;
+      transition: transform 132ms cubic-bezier(0.2, 0, 0.2, 1);
+      will-change: transform;
+      cursor: pointer;
+      border-radius: 20px;
+    }
+
+    .power-option .icon-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid transparent;
+      margin-bottom: 20px;
+      transition: border-color 132ms ease, background-color 132ms ease;
+      will-change: border-color, background-color;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .power-option.selected {
+      background: #1a1a1a !important;
+      transform: translateY(-10px);
+      will-change: transform;
+    }
+
+    /* Ring Colors & Glows */
+    .ring-red {
+      border-color: #ff3b30 !important;
+      box-shadow: none;
+    }
+
+    .ring-cyan {
+      border-color: #00ffff !important;
+      box-shadow: none;
+    }
+
+    .ring-purple {
+      border-color: #bf5af2 !important;
+      box-shadow: none;
+    }
+
+    .power-option.selected .ring-red {
+      box-shadow: none;
+    }
+
+    .power-option.selected .ring-cyan {
+      box-shadow: none;
+    }
+
+    .power-option.selected .ring-purple {
+      box-shadow: none;
+    }
+
+    .ring-green {
+      border-color: #34c759 !important;
+      box-shadow: none;
+    }
+
+    .power-option.selected .ring-green {
+      box-shadow: none;
+    }
+
+    .ring-orange {
+      border-color: #ff9f0a !important;
+      box-shadow: none;
+    }
+
+    .power-option span {
+      font-size: 22px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .modal-background-opaque {
+      background: #0a0a0a !important;
+      z-index: 1000 !important;
+    }
+
+    #sleep-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 10000;
+      display: none;
+      cursor: none;
+    }
+
+    /* Program Tile Styles */
+    .program-item {
+      background: rgba(0, 255, 255, 0.03);
+      border: 1px solid rgba(0, 255, 255, 0.1);
+    }
+
+    /* Add App Button Focus */
+    #browse-app-btn:focus,
+    #save-app-btn:focus,
+    #btn-delete-yes:focus,
+    #btn-delete-no:focus {
+      outline: none !important;
+      box-shadow: none !important;
+      transform: scale(1.05);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Launch Overlay Styles */
+    #launch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(10, 10, 10, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 198ms ease;
+    }
+
+    #launch-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .launch-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      transform: translateY(20px);
+      transition: transform 198ms ease;
+    }
+
+    #launch-overlay.active .launch-content {
+      transform: translateY(0);
+      will-change: transform;
+    }
+
+    #launch-logo-container {
+      width: 180px;
+      height: 180px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    #launch-logo {
+      max-width: 125px;
+      max-height: 125px;
+      object-fit: contain;
+    }
+
+    .launch-text-container {
+      text-align: center;
+    }
+
+    #launch-app-name {
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: white;
+      margin-bottom: 0.5rem;
+      letter-spacing: 1px;
+    }
+
+    .launching-label {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dot-animation {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      background: currentColor;
+      border-radius: 50%;
+      opacity: 1;
+      /* Animation removed for GPU efficiency */
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dot-pulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+  </style>
+
+  <noscript>
+    <style>
+      #container {
+        display: none;
+      }
+    </style>
+  </noscript>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="_runtimes/sites-runtime.15bb03fbecdf94c96e17f6f51a35d31f49611c61fce1c2c80fe229e03b9b44a5.js"
+    as="script" crossorigin="">
+  <link rel="preload" href="_components/v2/b3d3abe4cf522313674e6c5349c6e060e9df1eff.js" as="script" crossorigin="">
+  <link rel="preload" href="_json/ac5e0727-72ec-494b-8a28-e91a7bf6e1cb/_index.json" as="fetch">
+  <style id="reset-css">
+    @layer figreset, figoverridable, reset, theme, base, figutils, components, utilities;
+
+    @layer figoverridable {
+      :root {
+        font-synthesis: none
+      }
+    }
+
+    @layer figutils {
+      :root {
+        --banner-height: 48px;
+        --banner-height-v2: 40px;
+        --full-height-with-banner: calc(100dvh - var(--banner-height))
+      }
+
+      @media (max-width:600px) {
+        .banner-v2-container {
+          left: 0 !important;
+          right: 0 !important;
+          margin: 0 auto !important
+        }
+      }
+
+      .wrapper-with-banner .min-h-screen {
+        min-height: var(--full-height-with-banner)
+      }
+
+      .wrapper-with-banner .h-screen {
+        height: var(--full-height-with-banner)
+      }
+    }
+  </style>
+  <style id="font-faces-0"></style>
+  <style id="body-background-color">
+    body:has([data-breakpoint-id="node-0_4"]) {
+      background-color: #ac0d0d
+    }
+  </style>
+  <style id="ssr-css">
+    #container .css-uwf2km {
+      position: relative;
+      flex: 1 0 0;
+      display: block;
+    }
+
+    #container .css-exq74d {
+      min-width: 1px;
+      min-height: 1px;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    #container .css-j9f0op {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <script>window.__serverRenderedCSSClassNames = { "css-uwf2km": "{\"position\":\"relative\",\"flex\":\"1 0 0\",\"display\":\"block\"}", "css-exq74d": "{\"minWidth\":1,\"minHeight\":1,\"width\":\"100%\",\"height\":\"100dvh\"}", "css-j9f0op": "{\"width\":\"100%\",\"height\":\"100%\"}" }</script>
+  <meta id="meta-7iv9co" name="description"
+    content="Experience a sleek streaming homepage that centralizes your favorite content with easy navigation, featuring top movies, live TV, and popular apps.">
+  <meta id="meta-wp51j" name="title" content="Streaming Homepage Design">
+  <meta id="meta-yw3oin" name="robots" content="noindex">
+  <meta id="meta-1ab1uk" name="twitter:card" content="summary_large_image">
+  <meta id="meta-fnr44y" name="twitter:url" content="local://launcher">
+  <meta id="meta-y3eayo" name="twitter:title" content="Streaming Homepage Design">
+  <meta id="meta-uv8jbz" name="twitter:description"
+    content="Experience a sleek streaming homepage that centralizes your favorite content with easy navigation, featuring top movies, live TV, and popular apps.">
+  <meta id="meta-68e2sb" property="og:title" content="Streaming Homepage Design">
+  <meta id="meta-6155s6" property="og:description"
+    content="Experience a sleek streaming homepage that centralizes your favorite content with easy navigation, featuring top movies, live TV, and popular apps.">
+  <meta id="meta-zfz6ci" property="og:type" content="website">
+  <meta id="meta-oncyjb" property="og:url" content="local://launcher">
+  <meta id="meta-d8ybyo" property="og:site_name" content="Streaming Homepage Design">
+  <title id="title-3hy8s2">Streaming Homepage Design</title>
+  <link rel="stylesheet" href="Streaming Homepage Design_files/b3d3abe4cf522313674e6c5349c6e060e9df1eff.css">
+  <!-- add network status styles -->
+  <style>
+    /* Internet status dot (top-right) */
+    #net-status {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      z-index: 10;
+      user-select: none;
+    }
+
+    #net-status .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #0f0f0f;
+      transition: background-color .18s ease, box-shadow .18s ease;
+    }
+
+    #net-status.online .dot {
+      background: #15b34a;
+      /* green */
+      box-shadow: 0 0 10px rgba(21, 179, 74, 0.6);
+    }
+
+    #net-status.offline .dot {
+      background: #e23b3b;
+      /* red */
+      box-shadow: 0 0 10px rgba(226, 59, 59, 0.6);
+    }
+
+
+
+    /* optional small visibility tweak for very small screens */
+    @media (max-width:420px) {
+      #net-status {
+        top: 8px;
+        right: 8px;
+      }
+    }
+
+    /* Dynamic Background Overlay */
+    #dynamic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: url('assets/dark_wallpaper.png') no-repeat center center;
+      background-size: cover;
+    }
+
+    #dynamic-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      /* Background SVG Noise filter removed for performance */
+      opacity: 0;
+      z-index: 1;
+    }
+
+    /* Added a subtle gradient overlay to ensure readability while showing off the wallpaper */
+    #dynamic-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.1) 100%);
+      z-index: 2;
+    }
+
+
+    .bg-add {
+      background: radial-gradient(circle at top left, #2a2a2a 0%, #0f0f0f 100%) !important;
+    }
+
+    .bg-default {
+      background: radial-gradient(circle at top left, #001a33 0%, #0f0f0f 100%) !important;
+    }
+
+    .bg-scrolled {
+      background: #050a12 !important;
+    }
+
+    #hero-section {
+      overflow: hidden;
+      opacity: 1;
+      transform-origin: top;
+    }
+
+    .hero-collapsed {
+      height: 0 !important;
+      margin-bottom: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scaleY(0.9);
+    }
+
+    /* Dark Mode (Default) Top Bar - Translucent & Blur (GPU Optimized) */
+    nav {
+      background: rgba(10, 10, 10, 0.45) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      backdrop-filter: blur(10px) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      height: 5rem;
+      display: flex;
+      align-items: center;
+      contain: size layout style;
+      /* Force GPU layer generation for optimized backdrop-filter rendering */
+      transform: translateZ(0);
+    }
+
+    nav span,
+    nav button,
+    nav #clock-display,
+    nav #date-display,
+    nav .text-white,
+    nav .text-gray-400 {
+      color: #ffffff !important;
+    }
+
+    /* ============================================================
+       LIGHT MODE — Chill Nature Cozy (GPU Optimized)
+       Optimized for high performance and low GPU usage.
+       ============================================================ */
+
+    /* --- Optimized Background --- */
+    .light-mode #dynamic-bg {
+      filter: none !important;
+      /* Removed expensive CSS filter */
+      /* Removed translateZ to save VRAM on static backgrounds */
+    }
+
+    .light-mode #dynamic-bg::before {
+      opacity: 0.01;
+    }
+
+    .light-mode #dynamic-bg::after {
+      /* Integrated brightness adjust into the overlay instead of filter */
+      background: linear-gradient(180deg,
+          rgba(15, 12, 10, 0.5) 0%,
+          /* Dimmer top */
+          rgba(10, 15, 10, 0.45) 50%,
+          /* Sage wash */
+          rgba(5, 5, 0, 0.65) 100%
+          /* Dimmer bottom */
+        );
+    }
+
+    .light-mode #container .min-h-screen {
+      background: transparent !important;
+      color: #e2e2cc !important;
+      background: transparent !important;
+      color: #e2e2cc !important;
+    }
+
+    .light-mode .bg-scrolled {
+      background: rgba(30, 25, 20, 0.9) !important;
+    }
+
+    /* --- Blended Glass Navigation --- */
+    .light-mode nav {
+      background: rgba(20, 18, 15, 0.4) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      backdrop-filter: blur(10px) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      height: 5rem;
+      /* Distinct height for premium feel */
+      display: flex;
+      align-items: center;
+      contain: size layout style;
+      /* Layout isolation */
+      /* Force GPU layer generation for optimized backdrop-filter rendering */
+      transform: translateZ(0);
+    }
+
+    .light-mode nav span,
+    .light-mode nav button,
+    .light-mode #clock-display,
+    .light-mode #date-display,
+    .light-mode nav .text-white,
+    .light-mode nav .text-gray-400 {
+      color: #d1ccb8 !important;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .light-mode .nav-btn-active {
+      color: #f1c27d !important;
+    }
+
+    /* --- Simplified Section styling --- */
+    .light-mode .section-header-accent {
+      border-left-color: #8da383 !important;
+    }
+
+    .light-mode .section-divider {
+      background: linear-gradient(to right,
+          rgba(141, 163, 131, 0) 0%,
+          rgba(141, 163, 131, 0.35) 20%,
+          rgba(141, 163, 131, 0) 100%) !important;
+    }
+
+    /* --- App List Positioning --- */
+    .light-mode #apps-list,
+    .light-mode #recent-apps-list {
+      padding-top: 50px !important;
+      padding-bottom: 32px !important;
+    }
+
+    /* --- Optimized App Cards --- */
+    .light-mode .app-item>div {
+      background: rgba(45, 40, 35, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      height: 9rem !important;
+      position: relative;
+      /* For shadow proxy */
+      backface-visibility: hidden;
+      /* Prevent flickering */
+      /* Snappy transitions: matches dark mode performance */
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+        background-color 0.15s ease !important;
+    }
+
+    /* --- Proxy Shadow: Visual identical, 10x faster for GPU --- */
+    .light-mode .app-item>div::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(241, 194, 125, 0.3), inset 0 0 10px rgba(241, 194, 125, 0.1);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* --- Natural Selection "Pop" & "Breathing" Glow --- */
+    .light-mode .app-item-selected {
+      transform: scale(1.08) !important;
+      /* Gentle, non-aggressive pop */
+      z-index: 20 !important;
+    }
+
+    .light-mode .app-item-selected>div {
+      background: rgba(75, 65, 55, 0.95) !important;
+      outline: none !important;
+      border: 1px solid #f1c27d !important;
+      transform: translateZ(0);
+    }
+
+    .light-mode .app-item-selected>div::after {
+      opacity: 1;
+      /* Fade in the proxy shadow instead of calculating it */
+    }
+
+    @keyframes breatheGlow {
+      from {
+        box-shadow:
+          0 10px 40px rgba(0, 0, 0, 0.4),
+          0 0 20px rgba(241, 194, 125, 0.3),
+          inset 0 0 10px rgba(241, 194, 125, 0.1) !important;
+      }
+
+      to {
+        box-shadow:
+          0 15px 50px rgba(0, 0, 0, 0.5),
+          0 0 45px rgba(241, 194, 125, 0.5),
+          inset 0 0 20px rgba(241, 194, 125, 0.25) !important;
+      }
+    }
+
+    /* --- Compact Hero Section --- */
+    .light-mode #hero-section {
+      height: 430px !important;
+      margin-bottom: 24px !important;
+    }
+
+    /* ===== iStat Resource Monitor ===== */
+    #resource-monitor {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .res-card {
+      background: rgba(10, 12, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 310px;
+      contain: layout style;
+    }
+
+    .res-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+      margin-bottom: 4px;
+    }
+
+    .res-gauges {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 4px;
+    }
+
+    .res-gauge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .res-gauge svg {
+      width: 90px;
+      height: 90px;
+      overflow: visible;
+    }
+
+    /* Track arc (background) */
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+
+    /* Fill arc */
+    .gauge-fill {
+      fill: none;
+      stroke: #2ac9e8;
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .gauge-fill.gauge-high {
+      stroke: #e85c2a;
+    }
+
+    .gauge-fill.gauge-warn {
+      stroke: #e8b82a;
+    }
+
+    .res-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+    }
+
+    .res-pct {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      margin-top: -2px;
+    }
+
+    /* Light mode tint */
+    .light-mode .res-card {
+      background: rgba(8, 10, 8, 0.7);
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Waiting state label */
+    .res-waiting {
+      font-size: 9px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding-top: 2px;
+    }
+
+    /* --- Ambience: Forest Dotes (Particles) --- */
+    /* Removed for 0% memory and GPU idle */
+
+    @keyframes drift {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.4;
+      }
+
+      80% {
+        opacity: 0.4;
+      }
+
+      100% {
+        transform: translate(100px, -200px) scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    .light-mode #hero-section h1 {
+      color: #f5f5f0 !important;
+      text-shadow: 0 3px 15px rgba(0, 0, 0, 0.8);
+      font-size: 3.5rem !important;
+    }
+
+    /* --- Improved Modal Perf --- */
+    .light-mode .modal-background-opaque {
+      background: #140f0a !important;
+    }
+
+    /* --- Network Indicator --- */
+    .light-mode #net-status .dot {
+      border-color: rgba(241, 194, 125, 0.3) !important;
+    }
+
+    /* --- Zoom HUD Navbar Pill --- */
+    #zoom-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0;
+      border-radius: 20px;
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 0px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      max-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition:
+        opacity 0.2s ease,
+        max-width 0.25s ease,
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+    #zoom-hud.visible {
+      opacity: 1;
+      max-width: 90px;
+      padding: 4px 11px;
+      border-width: 1.5px;
+    }
+    /* Color states for the pill container */
+    #zoom-hud.zoom-normal  { background: rgba(16, 124, 16, 0.75);  border-color: rgba(16,200,16,0.4);   box-shadow: 0 0 10px rgba(16,200,16,0.25); }
+    #zoom-hud.zoom-slight  { background: rgba(245, 158, 11, 0.75); border-color: rgba(245,200,11,0.4);  box-shadow: 0 0 10px rgba(245,200,11,0.25); }
+    #zoom-hud.zoom-extreme { background: rgba(220, 38, 38, 0.80);  border-color: rgba(255,80,80,0.4);   box-shadow: 0 0 10px rgba(220,38,38,0.30); }
+  </style>
+</head>
+
+<body>
+
+  <script>
+      (function () {
+        // 1. Synchronous light mode check
+        if (localStorage.getItem('theme') === 'light') {
+          document.body.classList.add('light-mode');
+          // Adding a temporary class to disable transitions during initial load
+          document.body.classList.add('no-transitions');
+          setTimeout(() => document.body.classList.remove('no-transitions'), 50);
+        }
+
+        // 2. Wallpaper Shuffler (Universal Dynamic Loader)
+        let backendResponded = false;
+
+        window.receiveWallpapers = (backendPaths) => {
+          if (backendResponded) return;
+          backendResponded = true;
+
+          // Unified fallback list of wallpapers (combining dark and light mode defaults)
+          let defaultWalls = [
+            'assets/dark mode/8891446.jpg',
+            'assets/dark mode/anime-moon-landscape.jpg',
+            'assets/dark mode/spooky-sunset-scene-with-haunted-house-bare-tree.jpg',
+            'assets/dark mode/thunderstorm-illustration-digital-art-style.jpg',
+            'assets/light mode/cartoon-style-summer-scene-with-window-view.jpg',
+            'assets/light mode/cozy-home-interior-anime-style.jpg',
+            'assets/light mode/hanami-background-illustration.jpg',
+            'assets/light mode/mountain-landscape-with-fantasy-style-scene.jpg',
+            'assets/light mode/nature-landscape-hawaii-with-digital-art-style.jpg'
+          ];
+
+          let walls = backendPaths && backendPaths.length > 0 ? backendPaths : defaultWalls;
+          if (walls.length === 0) walls = defaultWalls;
+
+          // Remove segregation and use a single pool
+          walls.sort();
+
+          let retries = 0;
+          const indexPool = Array.from({ length: walls.length }, (_, i) => i);
+          
+          // Shuffle the index pool so we try random indexes
+          for (let i = indexPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indexPool[i], indexPool[j]] = [indexPool[j], indexPool[i]];
+          }
+
+          function tryApplyWallpaper() {
+            if (indexPool.length === 0 || retries >= 10) return;
+            retries++;
+            
+            const idx = indexPool.pop();
+            const selectedWallpaper = walls[idx];
+
+            // Preload the chosen image to verify it exists
+            let img = new Image();
+            let failed = false;
+
+            const onLoaded = () => {
+              if (failed) return;
+              
+              const style = document.createElement('style');
+              style.id = 'dynamic-wallpaper-style';
+              // Apply the EXACT SAME wallpaper for both standard and light modes
+              style.textContent = `
+                 #dynamic-bg {
+                   background-image: url('${selectedWallpaper}') !important;
+                   background-size: cover !important;
+                   background-position: center center !important;
+                   background-repeat: no-repeat !important;
+                 }
+                 .light-mode #dynamic-bg {
+                   background-image: url('${selectedWallpaper}') !important;
+                   background-size: cover !important;
+                   background-position: center center !important;
+                   background-repeat: no-repeat !important;
+                 }
+               `;
+              const oldStyle = document.getElementById('dynamic-wallpaper-style');
+              if (oldStyle) oldStyle.remove();
+              document.head.appendChild(style);
+
+              img = null;
+            };
+
+            const onError = () => {
+              if (failed) return;
+              failed = true;
+              img = null;
+              tryApplyWallpaper(); // Retry with another index from the pool
+            };
+
+            img.onload = onLoaded;
+            img.onerror = onError;
+            img.src = selectedWallpaper;
+          }
+          tryApplyWallpaper();
+        };
+
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage("get_wallpapers");
+          // Fallback timer just in case the backend wasn't fully recompiled
+          setTimeout(() => {
+            if (!backendResponded) window.receiveWallpapers([]);
+          }, 600);
+        } else {
+          window.receiveWallpapers([]);
+        }
+      })();
+  </script>
+
+  <script src="assets/qrious.min.js"></script>
+  <script data-template-id="country-code">window.__cf_country = "NP"</script>
+  <script type="module">
+    import { SitesRuntime } from './_runtimes/sites-runtime.15bb03fbecdf94c96e17f6f51a35d31f49611c61fce1c2c80fe229e03b9b44a5.js';
+    const sitesRuntime = new SitesRuntime({
+      container: document.getElementById('container'),
+      env: 'published',
+      bundleId: 'ac5e0727-72ec-494b-8a28-e91a7bf6e1cb',
+
+      loadComponentsOverNetwork: false,
+      assetsVersion: 'v11',
+      fontsVersion: 'v1',
+      videosVersion: 'v1',
+      codeComponentsVersion: 'v2',
+      withBaseStyles: false,
+      reportingDomain: "",
+      bundleCreationDate: '2026-01-16 16:28:44 UTC',
+      isFigmake: true,
+      enableMetaTags: true,
+    });
+  </script>
+  <script>
+    // Asset Path Fix Confirmation
+    // The asset paths have been restored to 'Streaming Homepage Design_files/' to work with the local assets.
+  </script>
+
+  <div id="dynamic-bg"></div>
+  <div id="container">
+    <div class="">
+      <div class="">
+        <div class="tailwind css-uwf2km css-10v5rb">
+          <div class="min-h-screen bg-transparent text-white">
+            <nav
+              class="flex items-center justify-between px-12 py-4 bg-[#0f0f0f] sticky top-0 z-50 border-b border-gray-800">
+              <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2">
+                  <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                  <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                  <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <button id="system-btn"
+                    class="flex items-center gap-2 px-4 py-2 nav-btn-hover text-gray-400 transition-all duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      class="lucide lucide-power w-5 h-5">
+                      <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                      <line x1="12" y1="2" x2="12" y2="12"></line>
+                    </svg>
+                    <span class="text-sm">System</span>
+                  </button>
+                  <!-- Silent Mode Toggle -->
+                  <button id="silent-toggle" class="flex items-center gap-2 px-3 py-2 nav-btn-hover text-gray-400" title="Toggle Silent Mode">
+                    <!-- Bell SVG with animated slash overlay -->
+                    <svg id="silent-bell-svg" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible; transform-origin: center top;">
+                      <!-- Bell body -->
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                      <!-- Bell clapper -->
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                      <!-- Animated slash line (hidden by default, revealed when silent) -->
+                      <line class="bell-slash" x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <!-- Search Button -->
+                  <button class="flex items-center gap-2 px-3 py-2 nav-btn-hover text-gray-400" id="nav-search-container" title="Search">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-5 h-5"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="flex items-center gap-2 px-4 py-2 nav-btn-hover text-gray-400"
+                  title="Toggle Dark/Light Mode">
+                  <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" class="lucide lucide-moon">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                  </svg>
+                  <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-sun" style="display: none;">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path>
+                    <path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
+                  </svg>
+                </button>
+
+                <button id="profile-btn" title="Profile (Enter to open)" aria-label="User Profile">
+                  <div class="profile-avatar-chip">
+                    <div class="profile-avatar-ring" id="nav-avatar-ring">
+                      <!-- Filled by JS -->
+                      <div class="xbox-initials-badge" id="nav-initials-badge">P</div>
+                    </div>
+                    <span class="profile-" id="nav-gamertag">Prayash</span>
+                  </div>
+                </button>
+
+                <!-- Zoom Control Group Removed -->
+
+                <button id="settings-btn" class="flex items-center gap-2 px-4 py-2 nav-btn-hover text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-settings w-5 h-5">
+                    <path
+                      d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0-.73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+                    </path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+
+                <!-- Zoom Level Pill -->
+                <div id="zoom-hud" title="Current zoom level">100%</div>
+                <!-- Clock & Date -->
+                <div class="flex flex-col items-end">
+                  <div id="clock-display" class="text-white text-lg font-medium clock-pulse leading-none">22:17</div>
+                  <div id="date-display" class="text-gray-400 text-[10px] uppercase tracking-widest mt-1">Thursday, Feb
+                    5</div>
+                  <!-- Status Indicators Row -->
+                  <div class="flex items-center gap-3 mt-1 text-white">
+                    <!-- Network Indicator -->
+                    <div id="wifi-indicator" class="flex items-center text-green-500 animate-fade-in" title="Connected">
+                      <div class="relative flex items-center">
+                        <div id="net-status" class="online">
+                          <div class="dot"></div>
+                        </div>
+                        <svg id="network-connected-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" class="w-5 h-5">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                          <line x1="8" y1="21" x2="16" y2="21" />
+                          <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                        <svg id="network-disconnected-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" class="w-5 h-5" style="display: none;">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                          <line x1="8" y1="21" x2="16" y2="21" />
+                          <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                      </div>
+                    </div>
+                    <!-- Battery Indicator -->
+                    <div id="battery-indicator" class="flex items-center gap-2 text-white" style="display: none;" title="Battery Status">
+                      <span id="battery-percent" class="text-xs font-medium">--%</span>
+                      <div class="relative flex items-center">
+                        <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white opacity-85 overflow-visible">
+                          <defs>
+                            <mask id="charging-mask">
+                              <rect x="-5" y="-5" width="35" height="25" fill="white" />
+                              <path id="mask-bolt" d="M 12.5 -1 L 7.5 6 H 10.5 L 9.5 11 L 14.5 4.5 H 11.5 Z" fill="black" stroke="black" stroke-width="2.5" stroke-linejoin="round" style="display: none;" />
+                            </mask>
+                          </defs>
+                          <rect x="1.5" y="2.5" width="17" height="11" rx="2" stroke="currentColor" stroke-width="1.5" mask="url(#charging-mask)" />
+                          <path d="M 20 5.5 v 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                          <rect id="battery-level-fill" x="3.5" y="4.5" width="13" height="7" rx="0.5" fill="currentColor" />
+                          <path id="battery-charging-icon" d="M 12.5 -1 L 7.5 6 H 10.5 L 9.5 11 L 14.5 4.5 H 11.5 Z" fill="currentColor" style="display: none;" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </nav>
+            <div id="hero-section" class="relative h-[500px] mb-8">
+              <div class="absolute inset-0">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-black/20 to-transparent"></div>
+              </div>
+              <div class="relative h-full flex flex-row items-end justify-between px-12 pb-12">
+
+                <!-- Left: Greeting -->
+                <div>
+                  <p id="hero-subtitle" class="text-gray-400 text-sm mb-2">Prayas TV</p>
+                  <div class="flex items-center gap-4">
+                    <img id="hero-avatar"
+                      class="w-20 h-20 rounded-full border-2 border-white/20 object-cover shadow-xl hidden" src=""
+                      alt="Profile">
+                    <h1 id="hero-title" class="text-6xl mb-2">Welcome Prayash,</h1>
+                  </div>
+                </div>
+
+                <!-- Right: Resource Monitor -->
+                <div id="resource-monitor">
+                  <div class="res-card">
+                    <div class="res-card-title">System Resources</div>
+                    <div class="res-gauges">
+
+                      <!-- CPU -->
+                      <div class="res-gauge">
+                        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                          <!-- Track: 270deg horseshoe, gap at bottom -->
+                          <circle class="gauge-track" cx="40" cy="40" r="32" stroke-dasharray="150.8 201.06"
+                            transform="rotate(135 40 40)" />
+                          <!-- Fill -->
+                          <circle id="gauge-cpu-fill" class="gauge-fill" cx="40" cy="40" r="32"
+                            stroke-dasharray="0 201.06" transform="rotate(135 40 40)" />
+                          <!-- Center text -->
+                          <text x="40" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="white"
+                            font-family="system-ui,sans-serif" id="gauge-cpu-pct-svg">0%</text>
+                          <text x="40" y="51" text-anchor="middle" font-size="8.5" font-weight="600"
+                            fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif">CPU</text>
+                        </svg>
+                      </div>
+
+                      <!-- Memory -->
+                      <div class="res-gauge">
+                        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                          <circle class="gauge-track" cx="40" cy="40" r="32" stroke-dasharray="150.8 201.06"
+                            transform="rotate(135 40 40)" />
+                          <circle id="gauge-mem-fill" class="gauge-fill" cx="40" cy="40" r="32"
+                            stroke-dasharray="0 201.06" transform="rotate(135 40 40)" />
+                          <text x="40" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="white"
+                            font-family="system-ui,sans-serif" id="gauge-mem-pct-svg">0%</text>
+                          <text x="40" y="51" text-anchor="middle" font-size="8.5" font-weight="600"
+                            fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif">MEM</text>
+                        </svg>
+                      </div>
+
+                      <!-- GPU -->
+                      <div class="res-gauge">
+                        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                          <circle class="gauge-track" cx="40" cy="40" r="32" stroke-dasharray="150.8 201.06"
+                            transform="rotate(135 40 40)" />
+                          <circle id="gauge-gpu-fill" class="gauge-fill" cx="40" cy="40" r="32"
+                            stroke-dasharray="0 201.06" transform="rotate(135 40 40)" />
+                          <text x="40" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="white"
+                            font-family="system-ui,sans-serif" id="gauge-gpu-pct-svg">0%</text>
+                          <text x="40" y="51" text-anchor="middle" font-size="8.5" font-weight="600"
+                            fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif">GPU</text>
+                        </svg>
+                      </div>
+
+                    </div>
+                    <div class="res-waiting" id="res-waiting-label">Waiting for host data…</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <hr class="section-divider">
+
+            <div id="recent-section" class="mb-12 px-12 hidden">
+              <h2 class="text-xl mb-4 text-cyan-400 font-bold uppercase tracking-widest section-header-accent">Recently
+                Opened</h2>
+              <div id="recent-apps-list" class="scrollbar-hide py-8 px-8">
+                <!-- Recently opened apps injected here -->
+              </div>
+            </div>
+
+            <div class="mb-12 px-12">
+              <h2 class="text-xl mb-4 text-white font-bold uppercase tracking-widest section-header-accent">All
+                Applications</h2>
+              <div id="apps-list" class="scrollbar-hide py-8 px-8">
+                <!-- Dynamic Custom Apps Container -->
+                <div id="custom-apps-container"></div>
+
+
+                <!-- Add App Button -->
+                <div id="add-app-btn"
+                  class="app-item cursor-pointer transition-all duration-300 transform origin-center">
+                  <div
+                    class="rounded-xl h-36 flex flex-col items-center justify-center transition-all bg-white/5 border border-white/10 overflow-hidden relative">
+                    <div class="flex-1 flex flex-col items-center justify-center w-full">
+                      <div
+                        class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center border border-white/5">
+                        <span class="text-[10px] font-light text-gray-400">+</span>
+                      </div>
+                    </div>
+                    <div class="app-item-title-overlay">
+                      <span class="text-xs text-gray-300 font-bold tracking-wider uppercase">Add App</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scan Apps Button -->
+                <div id="scan-apps-btn"
+                  class="app-item cursor-pointer transition-all duration-300 transform origin-center">
+                  <div
+                    class="rounded-xl h-36 flex flex-col items-center justify-center transition-all bg-white/5 border border-white/10 overflow-hidden relative">
+                    <div class="flex-1 flex flex-col items-center justify-center w-full">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="text-cyan-400">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                      </svg>
+                    </div>
+                    <div class="app-item-title-overlay">
+                      <span class="text-xs text-cyan-300 font-bold tracking-wider uppercase">Scan Apps</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="h-12"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Sound Manager ---
+    const soundManager = {
+      isSilent: localStorage.getItem('silentMode') === 'true',
+      sounds: {
+        navigate: new Audio('sounds/navigate.wav'),
+        select: new Audio('sounds/select.wav'),
+        back: new Audio('sounds/back.wav')
+      },
+      play: function (type) {
+        if (this.isSilent) return;
+        const sound = this.sounds[type];
+        if (sound) {
+          sound.currentTime = 0;
+          sound.play().catch(e => console.log("Sound play prevented:", e));
+        }
+      }
+    };
+    window.soundManager = soundManager;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const appsListContainer = document.getElementById('apps-list');
+      
+      const appItemsCache = {
+        0: [], // Recently Opened
+        1: []  // Favorite Apps
+      };
+
+      function refreshAppCache() {
+        const recentList = document.getElementById('recent-apps-list');
+        const favList = document.getElementById('apps-list');
+        appItemsCache[0] = recentList ? recentList.querySelectorAll('.app-item') : [];
+        appItemsCache[1] = favList ? favList.querySelectorAll('.app-item') : [];
+      }
+
+      function getItemsForRow(row) {
+        return appItemsCache[row] || [];
+      }
+
+      // --- Event Delegation for App Clicking ---
+      const handleAppClick = (e) => {
+        const item = e.target.closest('.app-item');
+        if (!item) return;
+
+        // Custom Apps in row 1 have URLs, system buttons have IDs
+        const url = item.getAttribute('href');
+        const name = item.querySelector('.app-item-title-overlay span')?.textContent;
+        const icon = item.querySelector('img')?.src;
+
+        if (url && !item.id) {
+          e.preventDefault();
+          openApp(url, name, icon);
+        }
+      };
+
+      document.getElementById('recent-apps-list')?.addEventListener('click', handleAppClick);
+      document.getElementById('apps-list')?.addEventListener('click', handleAppClick);
+
+      let currentIndex = 0;
+      let navIndex = 0;
+      let navItems = [document.getElementById('system-btn'), document.getElementById('silent-toggle'), document.getElementById('nav-search-container'), document.getElementById('theme-toggle'), document.getElementById('profile-btn'), document.getElementById('settings-btn')];
+
+      // --- Full Reset Variables ---
+      const fullResetConfirmModal = document.getElementById('full-reset-confirm-modal');
+      const btnFullResetYes = document.getElementById('btn-full-reset-yes');
+      const btnFullResetNo = document.getElementById('btn-full-reset-no');
+      window.fullResetConfirmIndex = 1; // 0: Reset, 1: Cancel (Global scope for robustness)
+
+      // --- Custom App Logic ---
+      const customAppsContainer = document.getElementById('custom-apps-container');
+      const addAppBtn = document.getElementById('add-app-btn');
+      let recentApps = [];
+
+      function loadRecentApps() {
+        try {
+          const stored = localStorage.getItem('recentApps');
+          if (stored) {
+            recentApps = JSON.parse(stored);
+            if (!Array.isArray(recentApps)) recentApps = [];
+          }
+        } catch (e) {
+          console.error("Failed to load recent apps", e);
+          recentApps = [];
+        }
+      }
+
+      function saveRecentApps() {
+        localStorage.setItem('recentApps', JSON.stringify(recentApps));
+      }
+
+      function addToRecent(url, name, icon) {
+        // Remove if already exists to move to top
+        recentApps = recentApps.filter(app => app.url !== url);
+        recentApps.unshift({ url, name, icon });
+        // Limit to 4 items
+        if (recentApps.length > 4) recentApps.pop();
+        saveRecentApps();
+        renderRecentApps();
+      }
+
+      function buildAppCard(app) {
+        const template = document.getElementById('app-card-template');
+        if (!template) return document.createElement('a');
+        const clone = template.content.cloneNode(true);
+        const a = clone.querySelector('.app-item');
+        
+        a.href = app.url;
+        const isLocal = app.url.includes('\\') || app.url.endsWith('.exe');
+        const iconContainer = a.querySelector('.flex-1');
+        const titleSpan = a.querySelector('.app-item-title-overlay span');
+
+        titleSpan.textContent = app.name;
+
+        if (isLocal) {
+          if (app.icon) {
+            const img = document.createElement('img');
+            img.src = app.icon;
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.style.width = "48px";
+            img.style.height = "48px";
+            img.style.objectFit = "contain";
+            img.alt = app.name;
+            iconContainer.appendChild(img);
+          } else {
+            iconContainer.innerHTML = `<div class="w-24 h-24 bg-gray-700/50 rounded-xl flex items-center justify-center border border-gray-600 shadow-inner"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 3-3 3 3"/><path d="M12 12v6"/></svg></div>`;
+          }
+        } else {
+          iconContainer.innerHTML = `<div class="w-12 h-12 flex items-center justify-center bg-blue-600/20 rounded-lg border border-blue-500/30"><img src="assets/local_resources/web-default.png" loading="lazy" decoding="async" style="width:32px;height:32px;object-fit:contain;" alt="${app.name}"></div>`;
+        }
+        
+        return a;
+      }
+
+      function renderRecentApps() {
+        const recentSection = document.getElementById('recent-section');
+        const recentList = document.getElementById('recent-apps-list');
+        if (!recentSection || !recentList) return;
+
+        if (recentApps.length === 0) {
+          recentSection.classList.add('hidden');
+          refreshAppCache();
+          return;
+        }
+        recentSection.classList.remove('hidden');
+        
+        const fragment = document.createDocumentFragment();
+        recentApps.forEach(app => {
+          const a = buildAppCard(app);
+          fragment.appendChild(a);
+        });
+        
+        recentList.innerHTML = '';
+        recentList.appendChild(fragment);
+        refreshAppCache();
+      }
+
+      let customApps = [];
+
+      function loadCustomApps() {
+        try {
+          const stored = localStorage.getItem('customApps');
+          if (stored) {
+            customApps = JSON.parse(stored);
+            if (!Array.isArray(customApps)) customApps = [];
+          } else {
+            // First run: start with an empty apps array instead of defaults
+            customApps = [];
+            saveCustomApps();
+          }
+        } catch (e) {
+          console.error("Failed to load custom apps", e);
+          customApps = [];
+        }
+      }
+
+      function saveCustomApps() {
+        localStorage.setItem('customApps', JSON.stringify(customApps));
+      }
+
+      function renderCustomApps() {
+        const fragment = document.createDocumentFragment();
+        customApps.forEach(app => {
+          const a = buildAppCard(app);
+          a.target = "_blank";
+          fragment.appendChild(a);
+        });
+        
+        customAppsContainer.innerHTML = '';
+        customAppsContainer.appendChild(fragment);
+        refreshAppCache();
+      }
+
+      // --- Modals ---
+      const addAppModal = document.getElementById('add-app-modal');
+      const closeAddApp = document.getElementById('close-add-app');
+      const appNameInput = document.getElementById('app-name-input');
+      const appUrlInput = document.getElementById('app-url-input');
+      const saveAppBtn = document.getElementById('save-app-btn');
+
+      const settingsModal = document.getElementById('settings-modal');
+      const closeSettingsBtn = document.getElementById('close-settings');
+      const settingsAppsList = document.getElementById('settings-apps-list');
+
+      const powerModal = document.getElementById('power-menu-modal');
+      const powerOptions = document.querySelectorAll('#power-menu-modal .power-option');
+      let powerMenuIndex = 0;
+
+      const sleepOverlay = document.getElementById('sleep-overlay');
+      if (sleepOverlay) {
+        sleepOverlay.onclick = () => {
+          sleepOverlay.style.display = 'none';
+          soundManager.play('select');
+        };
+      }
+
+      function openAddAppModal() {
+        soundManager.play('select');
+        appNameInput.value = ''; appUrlInput.value = '';
+        addAppModal.classList.remove('hidden');
+        // Reset temp icon
+        localStorage.removeItem('tempAppIcon');
+        setTimeout(() => appNameInput.focus(), 100);
+      }
+      function closeAddAppModal() {
+        soundManager.play('back');
+        addAppModal.classList.add('hidden');
+      }
+
+      function openSettings() {
+        soundManager.play('select');
+        settingsModal.classList.remove('hidden');
+        settingsMenuIndex = 0;
+        updateSettingsMenuSelection();
+      }
+      function closeSettings() {
+        soundManager.play('back');
+        settingsModal.classList.add('hidden');
+      }
+
+      window.openRemoteModal = function() {
+        soundManager.play('select');
+        const modal = document.getElementById('remote-modal');
+        if (modal) modal.classList.remove('hidden');
+      };
+      window.closeRemoteModal = function() {
+        soundManager.play('back');
+        const modal = document.getElementById('remote-modal');
+        if (modal) modal.classList.add('hidden');
+      };
+      window.setRemoteControlInfo = function(url) {
+        const qrCanvas = document.getElementById('remote-qr-canvas');
+        if (qrCanvas && window.QRious) {
+          try {
+            new window.QRious({
+              element: qrCanvas,
+              value: url,
+              size: 220,
+              backgroundAlpha: 1,
+              background: '#ffffff',    // Solid white — required for phone cameras
+              foreground: '#000000',    // Black pixels — maximum contrast
+              padding: 10,
+              level: 'H'               // High error correction — more resilient
+            });
+          } catch(err) {
+            console.error("QR gen failed", err);
+          }
+        }
+        const urlText = document.getElementById('remote-url-text');
+        if (urlText) urlText.textContent = url;
+      };
+      window.handleRemoteCommand = function(cmd) {
+        const sleepOverlay = document.getElementById('sleep-overlay');
+        if (sleepOverlay && sleepOverlay.style.display === 'block') {
+          if (cmd !== 'sleep') {
+            sleepOverlay.style.display = 'none';
+            soundManager.play('select');
+            return;
+          }
+        }
+        if (cmd === "show_qr") {
+          window.openRemoteModal();
+          return;
+        }
+        if (cmd === "home") {
+          currentRow = -1;
+          navIndex = 0;
+          updateSelection();
+          return;
+        }
+        if (cmd === "sleep") {
+          if (sleepOverlay) {
+            sleepOverlay.style.display = 'block';
+          }
+          return;
+        }
+        
+        const keyMap = {
+          'up': 'ArrowUp',
+          'down': 'ArrowDown',
+          'left': 'ArrowLeft',
+          'right': 'ArrowRight',
+          'select': 'Enter',
+          'back': 'Escape'
+        };
+        const key = keyMap[cmd];
+        if (key) {
+          const event = new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true });
+          document.dispatchEvent(event);
+        }
+      };
+      window.getAppsForRemote = function() {
+        return JSON.stringify({
+          customApps: JSON.parse(localStorage.getItem('customApps') || '[]'),
+          recentApps: JSON.parse(localStorage.getItem('recentApps') || '[]')
+        });
+      };
+
+      const settingsOptions = document.querySelectorAll('#settings-modal .power-option');
+      let settingsMenuIndex = 0;
+
+      function updateSettingsMenuSelection() {
+        if (!settingsOptions) return;
+
+        settingsOptions.forEach((opt, idx) => {
+          const action = opt.getAttribute('data-action');
+          const ring = opt.querySelector('.icon-ring');
+          const span = opt.querySelector('span');
+
+          if (idx === settingsMenuIndex) {
+            opt.classList.add('selected');
+            opt.style.transform = 'translateY(-10px) scale(1.08)';
+            opt.style.opacity = '1';
+
+            if (ring) {
+              const color = (action === 'reset') ? '#ff9f0a' : '#34c759';
+              ring.style.borderColor = 'white';
+              ring.style.boxShadow = `0 0 50px ${color}80`;
+              ring.style.background = `${color}20`;
+            }
+          } else {
+            opt.classList.remove('selected');
+            opt.style.transform = 'translateY(0) scale(0.95)';
+            opt.style.opacity = '0.55';
+
+            if (ring) {
+              ring.style.borderColor = 'transparent';
+              ring.style.boxShadow = 'none';
+              ring.style.background = 'rgba(255,255,255,0.05)';
+            }
+          }
+        });
+      }
+
+      function executeSettingsAction() {
+        const action = settingsOptions[settingsMenuIndex].getAttribute('data-action');
+        if (action === 'reset') {
+          openFullResetModal();
+        } else if (action === 'back-settings') {
+          closeSettings();
+        }
+      }
+
+      // --- Delete App Modal ---
+      const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+      const btnDeleteYes = document.getElementById('btn-delete-yes');
+      const btnDeleteNo = document.getElementById('btn-delete-no');
+      let appToDeleteIndex = -1;
+      let deleteConfirmIndex = 1; // 0: Yes, 1: No (Default to No)
+
+      function openDeleteModal(index) {
+        soundManager.play('select');
+        appToDeleteIndex = index;
+        deleteConfirmIndex = 1;
+        deleteConfirmModal.classList.remove('hidden');
+        updateDeleteModalSelection();
+      }
+
+      function closeDeleteModal() {
+        soundManager.play('back');
+        deleteConfirmModal.classList.add('hidden');
+        appToDeleteIndex = -1;
+        // Focus back to body
+        document.body.focus();
+      }
+
+      function updateDeleteModalSelection() {
+        const baseClasses = "px-6 py-2 rounded font-medium transition-all transform border-2";
+
+        if (deleteConfirmIndex === 0) {
+          // Yes selected -> Red highlight
+          btnDeleteYes.className = baseClasses + " bg-red-600 text-white scale-110 border-white shadow-lg";
+          btnDeleteNo.className = baseClasses + " bg-gray-700 text-gray-300 scale-100 border-transparent";
+        } else {
+          // No selected -> Green highlight (safer)
+          btnDeleteNo.className = baseClasses + " bg-green-600 text-white scale-110 border-white shadow-lg";
+          btnDeleteYes.className = baseClasses + " bg-gray-700 text-gray-300 scale-100 border-transparent";
+        }
+      }
+
+      function confirmDelete() {
+        if (appToDeleteIndex !== -1) {
+          // YouTube is gone, custom apps start at 0
+          const customAppIdx = appToDeleteIndex;
+          if (customAppIdx >= 0 && customAppIdx < customApps.length) {
+            customApps.splice(customAppIdx, 1);
+            saveCustomApps();
+            renderCustomApps();
+            // Adjust selection if it went out of bounds
+            const items = getItemsForRow(1);
+            if (colIndex >= items.length) colIndex = items.length - 1;
+            updateSelection();
+          }
+        }
+        closeDeleteModal();
+      }
+
+      if (btnDeleteYes) btnDeleteYes.onclick = confirmDelete;
+      if (btnDeleteNo) btnDeleteNo.onclick = closeDeleteModal;
+
+
+      // Power Menu logic
+      function openPowerMenu() {
+        soundManager.play('select');
+        powerModal.classList.remove('hidden');
+        powerMenuIndex = 0;
+        updatePowerMenuSelection();
+      }
+      function closePowerMenu() {
+        soundManager.play('back');
+        powerModal.classList.add('hidden');
+      }
+
+      function updatePowerMenuSelection() {
+        if (!powerOptions) return;
+
+        const colorMap = {
+          'shutdown': '#ff3b30',
+          'restart': '#00ffff',
+          'sleep': '#bf5af2',
+          'back': '#34c759'
+        };
+
+        powerOptions.forEach((opt, idx) => {
+          const action = opt.getAttribute('data-action');
+          const ring = opt.querySelector('.icon-ring');
+          const span = opt.querySelector('span');
+
+          if (idx === powerMenuIndex) {
+            // Selected state
+            opt.classList.add('selected');
+            opt.style.transform = 'translateY(-15px) scale(1.1)';
+            opt.style.opacity = '1';
+
+            if (ring) {
+              const color = colorMap[action] || '#ffffff';
+              ring.style.borderColor = 'white';
+              ring.style.boxShadow = `0 0 60px ${color}80, inset 0 0 20px ${color}40`;
+              ring.style.background = `${color}20`;
+            }
+            if (span) {
+              span.style.color = '#ffffff';
+              span.style.fontWeight = '700';
+              span.style.textShadow = '0 0 10px rgba(255,255,255,0.5)';
+            }
+          } else {
+            // Dimmed state
+            opt.classList.remove('selected');
+            opt.style.transform = 'translateY(0) scale(0.9)';
+            opt.style.opacity = '0.55';
+
+            if (ring) {
+              ring.style.borderColor = 'transparent';
+              ring.style.boxShadow = 'none';
+              ring.style.background = 'rgba(255,255,255,0.05)';
+            }
+            if (span) {
+              span.style.color = 'rgba(255,255,255,0.5)';
+              span.style.fontWeight = '500';
+              span.style.textShadow = 'none';
+            }
+          }
+        });
+      }
+
+      function executePowerAction() {
+        const action = powerOptions[powerMenuIndex].getAttribute('data-action');
+        if (action === 'shutdown') {
+          // Visual feedback
+          document.body.innerHTML = '<div style="background:#000; height:100vh; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:sans-serif; cursor:none;">' +
+            '<div style="width:100px; height:100px; border-radius:50%; background:#ff3b30; display:flex; align-items:center; justify-content:center; margin-bottom:20px; box-shadow:0 0 40px rgba(255,59,48,0.5);">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></path></svg>' +
+            '</div>' +
+            '<h1 style="font-weight:300; letter-spacing:2px; text-transform:uppercase;">Shutting down...</h1></div>';
+
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("shutdown");
+          }
+          setTimeout(() => { window.close(); window.top.close(); }, 1500);
+        } else if (action === 'restart') {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("restart");
+          }
+          location.reload();
+        } else if (action === 'sleep') {
+          sleepOverlay.style.display = 'block';
+          closePowerMenu();
+        } else if (action === 'back') {
+          closePowerMenu();
+        }
+      }
+
+      // Initialization
+      loadCustomApps();
+      renderCustomApps();
+      loadRecentApps();
+      renderRecentApps();
+
+      const systemBtn = document.getElementById('system-btn');
+      if (systemBtn) {
+        systemBtn.onclick = (e) => { e.preventDefault(); openPowerMenu(); };
+      }
+
+      if (addAppBtn) {
+        addAppBtn.onclick = () => {
+          soundManager.play('select');
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("select_file");
+          }
+        };
+      }
+
+      const scanAppsBtn = document.getElementById('scan-apps-btn');
+      if (scanAppsBtn) {
+        scanAppsBtn.onclick = () => {
+          soundManager.play('select');
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("scan_programs");
+          }
+        };
+      }
+      if (closeAddApp) closeAddApp.onclick = closeAddAppModal;
+      if (closeSettingsBtn) closeSettingsBtn.onclick = closeSettings;
+      if (saveAppBtn) {
+        saveAppBtn.onclick = () => {
+          const name = appNameInput.value.trim();
+          let url = appUrlInput.value.trim();
+          const icon = localStorage.getItem('tempAppIcon');
+          if (!name || !url) return;
+          const isLocal = url.includes('\\') || url.endsWith('.exe');
+          if (!isLocal && !url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+          }
+          soundManager.play('select');
+          customApps.push({ name, url, icon });
+          // Clear temp icon
+          localStorage.removeItem('tempAppIcon');
+          saveCustomApps();
+          renderCustomApps();
+
+          currentRow = 1;
+          colIndex = customApps.length - 1;
+          updateSelection();
+
+          closeAddAppModal();
+        };
+      }
+      const settingsBtn = document.getElementById('settings-btn');
+      if (settingsBtn) {
+        settingsBtn.replaceWith(settingsBtn.cloneNode(true));
+        document.getElementById('settings-btn').addEventListener('click', (e) => {
+          e.preventDefault();
+          openSettings();
+        });
+      }
+
+      // Zoom Button Integration
+      const zoomInBtn = document.getElementById('zoom-in-btn');
+      if (zoomInBtn) {
+        zoomInBtn.replaceWith(zoomInBtn.cloneNode(true));
+        document.getElementById('zoom-in-btn').addEventListener('click', (e) => {
+          e.preventDefault();
+          soundManager.play('select');
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("zoom_in");
+          }
+        });
+      }
+      const zoomOutBtn = document.getElementById('zoom-out-btn');
+      if (zoomOutBtn) {
+        zoomOutBtn.replaceWith(zoomOutBtn.cloneNode(true));
+        document.getElementById('zoom-out-btn').addEventListener('click', (e) => {
+          e.preventDefault();
+          soundManager.play('select');
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("zoom_out");
+          }
+        });
+      }
+      const closeRemoteBtn = document.getElementById('close-remote-btn');
+      if (closeRemoteBtn) {
+        closeRemoteBtn.onclick = (e) => {
+          e.preventDefault();
+          window.closeRemoteModal();
+        };
+      }
+
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.onclick = (e) => {
+          e.preventDefault();
+          toggleTheme();
+        };
+      }
+
+      function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        const isLight = document.body.classList.contains('light-mode');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        updateThemeUI();
+        soundManager.play('select');
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage("theme:" + (isLight ? "light" : "dark"));
+        }
+      }
+
+      function updateThemeUI() {
+        const isLight = document.body.classList.contains('light-mode');
+        const moon = document.getElementById('theme-icon-moon');
+        const sun = document.getElementById('theme-icon-sun');
+        if (moon && sun) {
+          moon.style.display = isLight ? 'none' : 'block';
+          sun.style.display = isLight ? 'block' : 'none';
+        }
+      }
+
+
+
+
+
+      // Init Theme
+      if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light-mode');
+      }
+      updateThemeUI();
+      if (window.chrome && window.chrome.webview) {
+        const isLight = document.body.classList.contains('light-mode');
+        window.chrome.webview.postMessage("theme:" + (isLight ? "light" : "dark"));
+      }
+
+      // Re-sync navItems after potential replacements
+      navItems = [document.getElementById('system-btn'), document.getElementById('silent-toggle'), document.getElementById('nav-search-container'), document.getElementById('theme-toggle'), document.getElementById('profile-btn'), document.getElementById('settings-btn')];
+
+      // --- Silent Mode Toggle ---
+      const silentToggle = document.getElementById('silent-toggle');
+      function updateSilentUI() {
+        if (!silentToggle) return;
+        if (soundManager.isSilent) {
+          silentToggle.classList.add('is-silent');
+          silentToggle.title = 'Sound Off (Click to unmute)';
+        } else {
+          silentToggle.classList.remove('is-silent');
+          silentToggle.title = 'Sound On (Click to mute)';
+        }
+      }
+      function toggleSilentMode() {
+        soundManager.isSilent = !soundManager.isSilent;
+        localStorage.setItem('silentMode', soundManager.isSilent ? 'true' : 'false');
+        updateSilentUI();
+        // Trigger bell wiggle animation
+        const bellSvg = document.getElementById('silent-bell-svg');
+        if (bellSvg) {
+          bellSvg.classList.remove('bell-wiggle');
+          void bellSvg.offsetWidth; // force reflow
+          bellSvg.classList.add('bell-wiggle');
+          bellSvg.addEventListener('animationend', () => bellSvg.classList.remove('bell-wiggle'), { once: true });
+        }
+        // Play a click sound ONLY when unmuting (so user hears feedback)
+        if (!soundManager.isSilent) {
+          soundManager.play('select');
+        }
+      }
+      if (silentToggle) {
+        silentToggle.addEventListener('click', (e) => {
+          e.preventDefault();
+          toggleSilentMode();
+        });
+      }
+      updateSilentUI();
+
+      // Search navigation: click maps to webview launch
+      (function setupSearchNav() {
+        const searchContainer = document.getElementById('nav-search-container');
+        if (!searchContainer) return;
+        searchContainer.addEventListener('click', () => {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("launch:EverythingSearchPro\\Everything.exe");
+          }
+        });
+      })();
+
+      if (appNameInput) {
+        appNameInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') appUrlInput.focus();
+        });
+      }
+      if (appUrlInput) {
+        appUrlInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') saveAppBtn.click();
+        });
+      }
+
+      // Hook for C# host to return selected file path
+      // New handler for full file object (path, name, icon)
+      window.receiveFileSelection = function (data) {
+        if (appUrlInput) {
+          appUrlInput.value = data.path;
+          if (data.name) appNameInput.value = data.name;
+
+          // Use provided icon directly or fall back to temp
+          const iconToSave = data.icon || localStorage.getItem('tempAppIcon');
+
+          if (data.path) {
+            // ALWAYS auto-save when file is selected via native picker
+            const name = data.name || data.path.split(/[\\/]/).pop().replace(/\.[^/.]+$/, "");
+
+            customApps.push({ name, url: data.path, icon: iconToSave });
+
+            // Clean up
+            localStorage.removeItem('tempAppIcon');
+
+            saveCustomApps();
+            renderCustomApps();
+
+            currentRow = 1;
+            colIndex = customApps.length - 1;
+            updateSelection();
+
+            soundManager.play('select');
+
+            // Force close modal if it was open (e.g. from Browse button)
+            closeAddAppModal();
+          }
+        }
+      };
+
+      window.setSelectedPath = function (path) {
+        if (appUrlInput) {
+          appUrlInput.value = path;
+          // Auto-fill name
+          const name = path.split(/[\\/]/).pop().replace(/\.[^/.]+$/, "");
+          if (!appNameInput.value) appNameInput.value = name;
+
+          // Auto-save if modal is hidden
+          if (addAppModal.classList.contains('hidden') && path) {
+            customApps.push({ name, url: path });
+            saveCustomApps();
+            renderCustomApps();
+
+            currentRow = 1;
+            colIndex = customApps.length - 1;
+            updateSelection();
+
+            soundManager.play('select');
+          }
+        }
+      };
+
+      const browseAppBtn = document.getElementById('browse-app-btn');
+      if (browseAppBtn) {
+        browseAppBtn.onclick = () => {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("select_file");
+          }
+        };
+      }
+
+      // Handler for scanned programs from native dialog
+      window.receiveScannedPrograms = function (programs) {
+        if (!Array.isArray(programs) || programs.length === 0) return;
+        programs.forEach(p => {
+          // Avoid duplicates (same path already exists)
+          const exists = customApps.some(app => app.url === p.path);
+          if (!exists) {
+            customApps.push({ name: p.name, url: p.path, icon: p.icon || null });
+          }
+        });
+        saveCustomApps();
+        renderCustomApps();
+        currentRow = 1;
+        colIndex = customApps.length - 1;
+        updateSelection();
+        soundManager.play('select');
+      };
+      // -------------------------
+
+      function openApp(url, name, icon) {
+        soundManager.play('select');
+
+        // Show launch overlay
+        const overlay = document.getElementById('launch-overlay');
+        const logo = document.getElementById('launch-logo');
+        const appName = document.getElementById('launch-app-name');
+
+        if (overlay && logo && appName) {
+          appName.textContent = name || "Application";
+
+          if (icon) {
+            logo.src = icon;
+            logo.style.display = 'block';
+          } else {
+            const isLocal = url.includes('\\') || url.endsWith('.exe');
+            if (isLocal) {
+              // Generic file icon SVG
+              logo.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAySDZhMiAyIDAgMCAwLTIgMnYxNmEyIDIgMCAwIDAgMiAyaDEyYTIgMiAwIDAgMCAyLTJWN1oiLz48cGF0aCBkPSJNMTQgMnY0YTIgMiAwIDAgMCAyIDJoNCIvPjxwYXRoIGQ9Im05IDE1IDMtMyAzIDMiLz48cGF0aCBkPSJNMTIgMTJ2NiIvPjwvc3ZnPg==';
+            } else {
+              logo.src = 'assets/local_resources/web-default.png';
+            }
+          }
+          overlay.classList.add('active');
+
+          // Auto-hide after 20 seconds (increased fallback)
+          if (window.launchTimeout) clearTimeout(window.launchTimeout);
+          window.launchTimeout = setTimeout(() => {
+            overlay.classList.remove('active');
+          }, 20000);
+        }
+
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage("launch:" + url);
+        } else {
+          window.open(url, '_blank');
+        }
+
+        // Add to recent apps
+        addToRecent(url, name, icon);
+      }
+
+      // Hide overlay when window regains focus (user returned from app)
+      window.addEventListener('focus', () => {
+        const overlay = document.getElementById('launch-overlay');
+        if (overlay && overlay.classList.contains('active')) {
+          overlay.classList.remove('active');
+          if (window.launchTimeout) clearTimeout(window.launchTimeout);
+        }
+      });
+
+      const youtubeLink = document.getElementById('youtube-link');
+      if (youtubeLink) {
+        youtubeLink.onclick = (e) => { e.preventDefault(); openApp("YouTubeTV.exe", "YouTube", "Streaming Homepage Design_files/youtube.ico"); };
+      }
+
+      let colIndex = 0; // Current selection index
+      let currentRow = 0; // 0: Recently Opened, 1: Favorite Apps
+      let prevSelectedItem = null; // Performance Cache
+
+      function getItemsForRow(row) {
+        return appItemsCache[row] || [];
+      }
+
+      function updateSelection() {
+        // Automatically hide or show recent section based on content
+        const recentSection = document.getElementById('recent-section');
+        const recentItems = getItemsForRow(0);
+
+        if (recentItems.length === 0) {
+          recentSection.classList.add('hidden');
+          currentRow = 1; // Force row 1 if no recent apps
+        } else {
+          recentSection.classList.remove('hidden');
+        }
+
+        // Use cached item removal instead of full-grid scan
+        if (prevSelectedItem) {
+          prevSelectedItem.classList.remove('app-item-selected');
+        }
+
+        const activeItems = getItemsForRow(currentRow);
+        if (currentRow !== -1) {
+          if (colIndex >= activeItems.length) colIndex = activeItems.length - 1;
+          if (colIndex < 0) colIndex = 0;
+        }
+
+        // Handle Navbar Selection
+        // Cache nav buttons only if not already cached
+        if (!window.cachedNavBtns) {
+          window.cachedNavBtns = [
+            document.getElementById('system-btn'),
+            document.getElementById('silent-toggle'),
+            document.getElementById('nav-search-container'),
+            document.getElementById('theme-toggle'),
+            document.getElementById('profile-btn'),
+            document.getElementById('settings-btn')
+          ];
+        }
+        const navBtns = window.cachedNavBtns;
+        navBtns.forEach(btn => btn && btn.classList.remove('nav-btn-active'));
+
+        if (currentRow === -1) {
+          if (navIndex >= navBtns.length) navIndex = navBtns.length - 1;
+          const selectedNav = navBtns[navIndex];
+          if (selectedNav) selectedNav.classList.add('nav-btn-active');
+        }
+
+        const selectedItem = (currentRow === -1) ? null : activeItems[colIndex];
+        if (selectedItem) {
+          selectedItem.classList.add('app-item-selected');
+          prevSelectedItem = selectedItem; // Update cache
+
+          // Handle Hero section collapse and Background state
+          const hero = document.getElementById('hero-section');
+          const isInitial = window.prevRow === undefined;
+          const lastRow = isInitial ? -1 : window.prevRow;
+
+          if (hero) {
+            const rowChanged = lastRow !== currentRow;
+
+            if (currentRow === 1) {
+              hero.classList.add('hero-collapsed');
+              if (rowChanged) {
+                // Scroll the section header to the top
+                const appsSection = document.getElementById('apps-list').closest('.mb-12');
+                if (appsSection) {
+                  appsSection.scrollIntoView({ behavior: 'auto', block: 'start' });
+                }
+              }
+            } else {
+              hero.classList.remove('hero-collapsed');
+              // Strictly maintain 120px window scroll for Recently Opened row (Snap instant)
+              window.scrollTo({ top: 120, behavior: 'auto' });
+
+              // Manual horizontal centering within recent apps container (Snap instant)
+              // Optimized: Static offset calculation (w:288 + gap:24) reduces layout thrashing
+              const container = document.getElementById('recent-apps-list');
+              if (container) {
+                const scrollPos = (colIndex * 312) - (container.clientWidth / 2) + 144;
+                container.scrollTo({ left: scrollPos, behavior: 'auto' });
+              }
+            }
+          }
+
+          window.prevRow = currentRow;
+
+          // Update Dynamic Background
+          const bg = document.getElementById('dynamic-bg');
+          if (bg) {
+            bg.className = '';
+            if (currentRow === 1) {
+              bg.classList.add('bg-scrolled');
+            } else {
+              if (selectedItem.id === 'add-app-btn') bg.classList.add('bg-add');
+              else bg.classList.add('bg-default');
+            }
+          }
+        }
+
+        soundManager.play('navigate');
+      }
+
+      // Unified keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        // Block all interaction if launch overlay is active
+        const launchOverlay = document.getElementById('launch-overlay');
+        if (launchOverlay && launchOverlay.classList.contains('active')) {
+          e.preventDefault();
+          return;
+        }
+
+        // Allow normal typing when search input is focused (only Escape is handled by the input itself)
+        const searchInput = document.getElementById('nav-search-input');
+        if (searchInput && document.activeElement === searchInput) {
+          return; // Let the input handle all keypresses normally
+        }
+
+        if (sleepOverlay.style.display === 'block') {
+          sleepOverlay.style.display = 'none';
+          e.preventDefault();
+          return;
+        }
+
+        if (fullResetConfirmModal && !fullResetConfirmModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Right' || e.key === 'Left') {
+            window.fullResetConfirmIndex = (window.fullResetConfirmIndex === 0) ? 1 : 0;
+            updateFullResetModalSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+            e.stopPropagation();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (window.fullResetConfirmIndex === 0) performFullReset();
+            else closeFullResetModal();
+          } else if (e.key === 'Escape') {
+            closeFullResetModal();
+            e.preventDefault();
+          }
+          return;
+        }
+
+        // Delete Modal Handling
+        if (deleteConfirmModal && !deleteConfirmModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            deleteConfirmIndex = 1 - deleteConfirmIndex; // Toggle 0/1
+            updateDeleteModalSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (deleteConfirmIndex === 0) confirmDelete();
+            else closeDeleteModal();
+          } else if (e.key === 'Escape') {
+            closeDeleteModal();
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (powerModal && !powerModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowRight') {
+            powerMenuIndex = (powerMenuIndex + 1) % powerOptions.length;
+            updatePowerMenuSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+          } else if (e.key === 'ArrowLeft') {
+            powerMenuIndex = (powerMenuIndex - 1 + powerOptions.length) % powerOptions.length;
+            updatePowerMenuSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+          } else if (e.key === 'Enter') {
+            executePowerAction();
+            e.preventDefault();
+          } else if (e.key === 'Escape') {
+            closePowerMenu();
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (settingsModal && !settingsModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowRight') {
+            settingsMenuIndex = (settingsMenuIndex + 1) % settingsOptions.length;
+            updateSettingsMenuSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+          } else if (e.key === 'ArrowLeft') {
+            settingsMenuIndex = (settingsMenuIndex - 1 + settingsOptions.length) % settingsOptions.length;
+            updateSettingsMenuSelection();
+            soundManager.play('navigate');
+            e.preventDefault();
+          } else if (e.key === 'Enter') {
+            executeSettingsAction();
+            e.preventDefault();
+          } else if (e.key === 'Escape') {
+            closeSettings();
+            e.preventDefault();
+          }
+          return;
+        }
+
+        const remoteModal = document.getElementById('remote-modal');
+        if (remoteModal && !remoteModal.classList.contains('hidden')) {
+          if (e.key === 'Escape' || e.key === 'Enter') {
+            window.closeRemoteModal();
+            e.preventDefault();
+          }
+          return;
+        }
+
+        const pModal = document.getElementById('profile-modal');
+        const isProfileModalOpen = pModal && !pModal.classList.contains('hidden');
+        if (isProfileModalOpen) {
+          if (e.key === 'Escape') {
+            window.closeProfile();
+            e.preventDefault();
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            // Arrow navigation inside profile modal
+            const focusableElements = [
+              document.getElementById('profile-pic-preview') ? document.getElementById('xbox-avatar-click') : null,
+              document.getElementById('profile-username-input'),
+              document.querySelector('label[for="wallpaper-upload-input"]'),
+              document.getElementById('close-profile-btn'),
+              document.getElementById('save-profile-btn')
+            ].filter(el => el !== null);
+            
+            let activeIdx = focusableElements.indexOf(document.activeElement);
+            if (activeIdx === -1) {
+              // Try parent matching for label or custom containers
+              if (document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'file') {
+                activeIdx = 2; // Wallpaper input
+              } else {
+                focusableElements[0].focus();
+                return;
+              }
+            }
+            
+            let nextIdx = activeIdx;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+              nextIdx = (activeIdx + 1) % focusableElements.length;
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+              nextIdx = (activeIdx - 1 + focusableElements.length) % focusableElements.length;
+            }
+            focusableElements[nextIdx].focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const activeEl = document.activeElement;
+            if (activeEl) {
+              if (activeEl.id === 'profile-username-input') {
+                const saveBtn = document.getElementById('save-profile-btn');
+                if (saveBtn) saveBtn.click();
+              } else {
+                activeEl.click();
+              }
+            }
+          }
+          return;
+        }
+
+        const isAddModalOpen = !addAppModal.classList.contains('hidden');
+        if (isAddModalOpen) {
+          if (e.key === 'Escape') {
+            closeAddAppModal();
+          }
+          return;
+        }
+
+        const recentItems = getItemsForRow(0);
+        const favoriteItems = getItemsForRow(1);
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (currentRow === -1) {
+            navIndex = (navIndex + 1) % navItems.length;
+          } else {
+            const items = getItemsForRow(currentRow);
+            colIndex = (colIndex + 1) % items.length;
+          }
+          updateSelection();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (currentRow === -1) {
+            navIndex = (navIndex - 1 + navItems.length) % navItems.length;
+          } else {
+            const items = getItemsForRow(currentRow);
+            colIndex = (colIndex - 1 + items.length) % items.length;
+          }
+          updateSelection();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (currentRow === -1) {
+            currentRow = 0; // Return to apps
+            colIndex = 0;
+            updateSelection();
+          } else if (currentRow === 0) {
+            currentRow = 1;
+            colIndex = 0;
+            updateSelection();
+          } else if (currentRow === 1) {
+            const items = getItemsForRow(1);
+            if (colIndex + 4 < items.length) {
+              colIndex += 4;
+              updateSelection();
+            }
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (currentRow === 1) {
+            if (colIndex >= 4) {
+              colIndex -= 4;
+            } else {
+              if (recentItems.length > 0) {
+                currentRow = 0;
+                colIndex = 0;
+              } else {
+                currentRow = -1;
+                navIndex = 0;
+              }
+            }
+            updateSelection();
+          } else if (currentRow === 0) {
+            currentRow = -1;
+            navIndex = 0;
+            updateSelection();
+          }
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          const activeItems = getItemsForRow(currentRow);
+          const currentItem = activeItems[colIndex];
+          if (currentRow === 1 && currentItem && !currentItem.id) {
+            openDeleteModal(colIndex);
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (currentRow === -1) {
+            const navBtns = window.cachedNavBtns || [
+              document.getElementById('system-btn'),
+              document.getElementById('silent-toggle'),
+              document.getElementById('nav-search-container'),
+              document.getElementById('theme-toggle'),
+              document.getElementById('profile-btn'),
+              document.getElementById('settings-btn')
+            ];
+            const selectedNavItem = navBtns[navIndex];
+            if (selectedNavItem && selectedNavItem.id === 'nav-search-container') {
+              // Launch EverythingSearchPro when Enter is pressed on search
+              if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage("launch:EverythingSearchPro\\Everything.exe");
+              }
+            } else if (selectedNavItem && selectedNavItem.id === 'profile-btn') {
+              // Open profile modal when Enter is pressed on profile
+              selectedNavItem.click();
+            } else {
+              selectedNavItem && selectedNavItem.click();
+            }
+          } else {
+            const items = getItemsForRow(currentRow);
+            if (items[colIndex]) items[colIndex].click();
+          }
+        }
+      });
+
+      // Focus fix: Ensure window has focus so keys work immediately
+      window.focus();
+      if (document.activeElement === document.body) {
+        // If nothing specific is focused, just ensure we capture keys
+        document.body.focus();
+      }
+
+      // --- Ambiance Generators ---
+      // Removed ambient firefly/dote effects to resolve intense memory spiking during theme transitions.
+
+      function updateClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        const timeString = `${hours}:${minutes} ${ampm}`;
+        const clockElement = document.getElementById('clock-display');
+        if (clockElement) { clockElement.textContent = timeString; }
+
+        // Update Date
+        const options = { weekday: 'long', month: 'short', day: 'numeric' };
+        const dateString = now.toLocaleDateString('en-US', options);
+        const dateElement = document.getElementById('date-display');
+        if (dateElement) { dateElement.textContent = dateString; }
+      }
+      setInterval(updateClock, 30000);
+      updateClock();
+
+      async function updateWifiStatus() {
+        const wifiIcon = document.getElementById('wifi-indicator');
+        const netStatus = document.getElementById('net-status');
+        const connectedIcon = document.getElementById('network-connected-icon');
+        const disconnectedIcon = document.getElementById('network-disconnected-icon');
+        if (!wifiIcon || !netStatus || !connectedIcon || !disconnectedIcon) return;
+
+        let isOnline = navigator.onLine;
+
+        if (isOnline) {
+          wifiIcon.className = "flex items-center text-green-500";
+          wifiIcon.title = "Connected";
+          netStatus.className = "online";
+          connectedIcon.style.display = "block";
+          disconnectedIcon.style.display = "none";
+        } else {
+          wifiIcon.className = "flex items-center text-red-500";
+          wifiIcon.title = "Disconnected";
+          netStatus.className = "offline";
+          connectedIcon.style.display = "none";
+          disconnectedIcon.style.display = "block";
+        }
+      }
+
+      // Initial check
+      updateWifiStatus();
+
+      // Update on network events immediately
+
+      // Update on network events immediately
+      window.addEventListener('online', updateWifiStatus);
+      window.addEventListener('offline', updateWifiStatus);
+
+
+      function openFullResetModal() {
+        soundManager.play('select');
+        window.fullResetConfirmIndex = 1; // Default to Cancel
+        if (fullResetConfirmModal) {
+          fullResetConfirmModal.classList.remove('hidden');
+          updateFullResetModalSelection();
+        }
+      }
+
+      function closeFullResetModal() {
+        soundManager.play('back');
+        if (fullResetConfirmModal) fullResetConfirmModal.classList.add('hidden');
+      }
+
+      function updateFullResetModalSelection() {
+        if (!btnFullResetYes || !btnFullResetNo) return;
+
+        // Reset all specific selection styles first
+        [btnFullResetYes, btnFullResetNo].forEach(btn => {
+          btn.style.border = '2px solid transparent';
+          btn.style.transform = 'scale(1)';
+          btn.style.opacity = '0.4';
+          btn.style.boxShadow = 'none';
+        });
+
+        if (window.fullResetConfirmIndex === 0) {
+          // Reset Selected
+          btnFullResetYes.style.borderColor = 'white';
+          btnFullResetYes.style.transform = 'scale(1.1)';
+          btnFullResetYes.style.opacity = '1';
+          btnFullResetYes.style.boxShadow = '0 0 50px rgba(220, 38, 38, 0.5)';
+        } else {
+          // Cancel Selected
+          btnFullResetNo.style.borderColor = 'white';
+          btnFullResetNo.style.transform = 'scale(1.1)';
+          btnFullResetNo.style.opacity = '1';
+          btnFullResetNo.style.boxShadow = '0 0 50px rgba(255, 255, 255, 0.2)';
+        }
+      }
+
+      function performFullReset() {
+        soundManager.play('select');
+        localStorage.clear();
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage("reset_settings");
+        }
+        document.body.innerHTML = '<div style="background:#000; height:100vh; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:sans-serif; cursor:none;">' +
+          '<div style="width:100px; height:100px; border-radius:50%; background:#ff9f0a; display:flex; align-items:center; justify-content:center; margin-bottom:20px; box-shadow:0 0 40px rgba(255,159,10,0.5);">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>' +
+          '</div>' +
+          '<h1 style="font-weight:300; letter-spacing:2px; text-transform:uppercase;">Resetting System...</h1></div>';
+        setTimeout(() => { location.reload(); }, 2000);
+      }
+
+      // Re-assign click handlers with state sync
+      if (btnFullResetYes) btnFullResetYes.onclick = () => { window.fullResetConfirmIndex = 0; performFullReset(); };
+      if (btnFullResetNo) btnFullResetNo.onclick = () => { window.fullResetConfirmIndex = 1; closeFullResetModal(); };
+
+      const settingsResetBtn = document.getElementById('settings-reset-btn');
+      if (settingsResetBtn) settingsResetBtn.onclick = openFullResetModal;
+
+      // --- Precise Zoom Control & HUD ---
+      let zoomTimeout;
+      window.updateZoomIndicator = function(zoomFactor) {
+        const hud = document.getElementById('zoom-hud');
+        if (!hud) return;
+
+        const percent = Math.round(zoomFactor * 100);
+        hud.textContent = `${percent}%`;
+
+        // Color-code the pill container based on zoom level
+        hud.classList.remove('zoom-normal', 'zoom-slight', 'zoom-extreme');
+        const deviation = Math.abs(percent - 100);
+        if (deviation <= 5) {
+          hud.classList.add('zoom-normal');   // green  ≤ ±5%
+        } else if (deviation <= 25) {
+          hud.classList.add('zoom-slight');   // amber  ±6–25%
+        } else {
+          hud.classList.add('zoom-extreme');  // red    > ±25%
+        }
+
+        // Force layout reflow so transition plays from hidden state
+        hud.offsetHeight;
+        hud.classList.add('visible');
+
+        if (zoomTimeout) clearTimeout(zoomTimeout);
+        zoomTimeout = setTimeout(() => {
+          hud.classList.remove('visible');
+        }, 1800);
+      };
+
+      // Intercept Ctrl + Mouse Wheel for precise zooming
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+          if (window.chrome && window.chrome.webview) {
+            if (e.deltaY < 0) {
+              window.chrome.webview.postMessage("zoom_in");
+            } else if (e.deltaY > 0) {
+              window.chrome.webview.postMessage("zoom_out");
+            }
+          }
+        }
+      }, { passive: false });
+
+      // Intercept keyboard zoom events for precise zooming
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey) {
+          if (e.key === '=' || e.key === '+' || e.code === 'Equal' || e.code === 'NumpadAdd') {
+            e.preventDefault();
+            if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage("zoom_in");
+            }
+          } else if (e.key === '-' || e.code === 'Minus' || e.code === 'NumpadSubtract') {
+            e.preventDefault();
+            if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage("zoom_out");
+            }
+          } else if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
+            e.preventDefault();
+            if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage("zoom_reset");
+            }
+          }
+        }
+      }, { capture: true });
+
+      // Search Box Integration — launch only on explicit click (not focus)
+      const searchContainer = document.getElementById('nav-search-container');
+      if (searchContainer) {
+        searchContainer.addEventListener('click', (e) => {
+          // Only launch if the click was directly on the container/icon, not on the input
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage("launch:EverythingSearchPro\\Everything.exe");
+          }
+        });
+      }
+
+      // Initial state
+      updateSelection();
+    });
+  </script>
+
+  <noscript data-nosnippet="">
+    <main
+      style="height: 100vh; width: 100vw; background-color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <h1 style="font-size: 24px; padding: 8px; color: black">
+        This site requires JavaScript
+      </h1>
+      <p style="font-size: 16px; padding: 8px; color: #00000080">To view this website, enable JavaScript in your
+        browser
+        settings and reload the page.</p>
+      <form style="margin-top: 12px;" action="">
+        <button type="submit"
+          style="font-size: 14px; color: black; border: 1px solid #0000001a; border-radius: 5px; width: 256px; height: 32px;">
+          Reload page
+        </button>
+      </form>
+    </main>
+  </noscript>
+
+  <!-- Add App Modal -->
+  <div id="add-app-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center modal-background-opaque">
+    <div class="bg-[#1f1f1f] border border-gray-700 rounded-lg p-6 w-96 max-w-full">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-white">Add New App</h2>
+        <button id="close-add-app" class="text-gray-400 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">App Name</label>
+          <input id="app-name-input" type="text" placeholder="e.g., Google"
+            class="w-full bg-gray-800 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">URL or File Path</label>
+          <div class="flex gap-2">
+            <input id="app-url-input" type="text" placeholder="e.g., https://google.com or path to .exe"
+              class="flex-1 bg-gray-800 text-white border border-gray-600 rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+            <button id="browse-app-btn"
+              class="bg-gray-700 hover:bg-gray-600 text-cyan-400 px-3 py-2 rounded text-sm font-medium transition-colors">Browse</button>
+          </div>
+        </div>
+        <button id="save-app-btn"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition-colors">Add
+          App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Remote Modal -->
+  <div id="remote-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center modal-background-opaque">
+    <div class="bg-[#181b1c] border-2 border-[#107C10]/40 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl backdrop-blur-xl relative">
+      <!-- Header -->
+      <div class="flex items-center justify-center gap-3 mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#107C10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
+          <path d="M12 18h.01"></path>
+        </svg>
+        <h3 class="text-2xl font-bold text-white tracking-wide">Mobile Remote Control</h3>
+      </div>
+      
+      <p class="text-gray-400 mb-6 text-sm">Scan this QR code with your smartphone camera to connect instantly.</p>
+      
+      <!-- QR Container -->
+      <div class="bg-[#111314] p-4 rounded-xl border border-gray-800 inline-block mb-6 shadow-inner">
+        <canvas id="remote-qr-canvas" class="w-48 h-48 block"></canvas>
+      </div>
+      
+      <!-- URL Badge -->
+      <div class="bg-white/5 border border-white/10 rounded-xl py-3 px-4 mb-8 flex flex-col items-center justify-center gap-1">
+        <span class="text-[9px] uppercase tracking-widest text-[#107C10] font-bold">Local Web Address</span>
+        <span id="remote-url-text" class="text-white font-mono font-medium text-sm">Detecting IP...</span>
+      </div>
+      
+      <!-- Close Button -->
+      <button id="close-remote-btn" class="w-full py-3 bg-[#107C10] hover:bg-[#14a014] text-white rounded-xl font-bold transition-all border border-transparent focus:border-white shadow-lg shadow-[#107C10]/20 active:scale-98">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Redesigned) -->
+  <div id="settings-modal"
+    class="hidden fixed inset-0 z-[100] flex items-center justify-center modal-background-opaque">
+    <div class="flex gap-12">
+      <!-- Reset Terminal -->
+      <div class="power-option" data-action="reset">
+        <div class="icon-ring ring-orange">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </div>
+        <span>Reset Terminal</span>
+      </div>
+      <!-- Back -->
+      <div class="power-option" data-action="back-settings">
+        <div class="icon-ring ring-green">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </div>
+        <span>Back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-confirm-modal"
+    class="hidden fixed inset-0 z-[150] flex items-center justify-center modal-background-opaque">
+    <div class="bg-[#1f1f1f] border border-gray-700 rounded-lg p-6 w-80 text-center">
+      <h3 class="text-xl font-bold text-white mb-2">Delete App?</h3>
+      <p class="text-gray-400 mb-6 text-sm">Are you sure you want to remove this app?</p>
+      <div class="flex gap-4 justify-center">
+        <button id="btn-delete-yes"
+          class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors border border-transparent focus:border-white">Yes</button>
+        <button id="btn-delete-no"
+          class="px-6 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded font-medium transition-colors border border-transparent focus:border-white">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Reset Confirmation Modal -->
+  <div id="full-reset-confirm-modal"
+    class="hidden fixed inset-0 z-[250] flex items-center justify-center modal-background-opaque">
+    <div
+      class="bg-[#1a1a1a] border border-gray-800 rounded-2xl p-8 w-[450px] text-center shadow-[0_0_100px_rgba(0,0,0,0.8)] relative overflow-hidden">
+      <!-- High Visibility Warning Banner -->
+      <div
+        class="absolute top-0 left-0 right-0 bg-red-600/90 text-white text-[10px] font-black tracking-[0.2em] py-1 uppercase">
+        Warning: Permanent System Action
+      </div>
+
+      <div
+        class="w-24 h-24 bg-red-600/10 rounded-full flex items-center justify-center mx-auto mt-4 mb-6 border border-red-500/30 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff3b30"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      </div>
+      <h3 class="text-3xl font-light text-white mb-3">Reset All Data?</h3>
+      <p class="text-gray-400 mb-8 leading-relaxed">This will permanently remove all your custom apps and reset all
+        system settings. This action cannot be undone.</p>
+      <div class="flex gap-4">
+        <button id="btn-full-reset-yes"
+          class="flex-1 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-orange-900/20">Reset
+          Everything</button>
+        <button id="btn-full-reset-no"
+          class="flex-1 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-xl font-bold transition-all transform hover:scale-105 active:scale-95">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Power Menu Modal -->
+  <div id="power-menu-modal"
+    class="hidden fixed inset-0 z-[200] flex items-center justify-center modal-background-opaque">
+    <div class="flex gap-12">
+      <!-- Shutdown -->
+      <div class="power-option" data-action="shutdown">
+        <div class="icon-ring ring-red">
+          <img src="power buttons/power_23724.ico" alt="Shutdown" class="w-16 h-16 object-contain">
+        </div>
+        <span>Shutdown</span>
+      </div>
+      <!-- Restart -->
+      <div class="power-option" data-action="restart">
+        <div class="icon-ring ring-cyan">
+          <img src="power buttons/restart.png" alt="Restart" class="w-16 h-16 object-contain">
+        </div>
+        <span>Restart</span>
+      </div>
+      <!-- Sleep -->
+      <div class="power-option" data-action="sleep">
+        <div class="icon-ring ring-purple">
+          <img src="power buttons/sleep.png" alt="Sleep" class="w-16 h-16 object-contain">
+        </div>
+        <span>Sleep</span>
+      </div>
+      <!-- Back -->
+      <div class="power-option" data-action="back">
+        <div class="icon-ring ring-green">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </div>
+        <span>Back</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Launch Overlay -->
+  <div id="launch-overlay" class="bg-black/90">
+    <div class="launch-content">
+      <div id="launch-logo-container">
+        <img id="launch-logo" src="" alt="Icon">
+      </div>
+      <div class="launch-text-container">
+        <h2 id="launch-app-name">App Name</h2>
+        <div class="launching-label">
+          Launching
+          <div class="dot-animation">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sleep-overlay"></div>
+
+  <!-- Resource Monitor Script -->
+  <script>
+    (function () {
+      const CIRC = 201.06;
+      const ARC = 150.8; // 270° horseshoe arc
+
+      const cpuFill = document.getElementById('gauge-cpu-fill');
+      const memFill = document.getElementById('gauge-mem-fill');
+      const gpuFill = document.getElementById('gauge-gpu-fill');
+      const cpuPct = document.getElementById('gauge-cpu-pct-svg');
+      const memPct = document.getElementById('gauge-mem-pct-svg');
+      const gpuPct = document.getElementById('gauge-gpu-pct-svg');
+      const waitLbl = document.getElementById('res-waiting-label');
+
+      // Show dashes until C# sends real data
+      [cpuPct, memPct, gpuPct].forEach(el => { if (el) el.textContent = '\u2014'; });
+
+      function setGauge(fillEl, pctEl, pct) {
+        pct = Math.max(0, Math.min(100, pct));
+        const fill = (pct / 100) * ARC;
+        fillEl.setAttribute('stroke-dasharray', fill.toFixed(2) + ' ' + (CIRC - fill).toFixed(2));
+        fillEl.classList.remove('gauge-high', 'gauge-warn');
+        if (pct >= 85) fillEl.classList.add('gauge-high');
+        else if (pct >= 65) fillEl.classList.add('gauge-warn');
+        pctEl.textContent = Math.round(pct) + '%';
+      }
+
+      function updateBatteryUI(pct, charging) {
+        const batteryEl = document.getElementById('battery-indicator');
+        const percentEl = document.getElementById('battery-percent');
+        const fillEl = document.getElementById('battery-level-fill');
+        const chargeIcon = document.getElementById('battery-charging-icon');
+        const maskBolt = document.getElementById('mask-bolt');
+
+        if (!batteryEl || !percentEl || !fillEl || !chargeIcon) return;
+
+        batteryEl.style.display = 'flex';
+        percentEl.textContent = pct + '%';
+
+        // Scale fill width dynamically (max width is 13px)
+        const fillWidth = Math.max(0, Math.min(13, (pct / 100) * 13));
+        fillEl.setAttribute('width', fillWidth.toFixed(1));
+
+        // Reset inline styles
+        batteryEl.style.removeProperty('color');
+        percentEl.style.removeProperty('color');
+        fillEl.setAttribute('fill', 'currentColor');
+
+        if (charging) {
+          chargeIcon.style.display = 'block';
+          if (maskBolt) maskBolt.style.display = 'block';
+          fillEl.setAttribute('fill', '#4ade80');
+          batteryEl.style.setProperty('color', '#4ade80', 'important');
+          percentEl.style.setProperty('color', '#4ade80', 'important');
+        } else {
+          chargeIcon.style.display = 'none';
+          if (maskBolt) maskBolt.style.display = 'none';
+          if (pct < 15) {
+            const redColor = '#ef4444'; // Red
+            batteryEl.style.setProperty('color', redColor, 'important');
+            percentEl.style.setProperty('color', redColor, 'important');
+            fillEl.setAttribute('fill', redColor);
+          } else if (pct < 20) {
+            const yellowColor = '#fbbf24'; // Yellow
+            batteryEl.style.setProperty('color', yellowColor, 'important');
+            percentEl.style.setProperty('color', yellowColor, 'important');
+            fillEl.setAttribute('fill', yellowColor);
+          } else {
+            batteryEl.style.setProperty('color', '#ffffff', 'important');
+            percentEl.style.setProperty('color', '#ffffff', 'important');
+            fillEl.setAttribute('fill', 'currentColor');
+          }
+        }
+      }
+
+      function hideBatteryUI() {
+        const batteryEl = document.getElementById('battery-indicator');
+        if (batteryEl) {
+          batteryEl.style.display = 'none';
+        }
+      }
+
+      // Called by C# every 2 seconds with real PerformanceCounter values
+      window.receiveSystemStats = function (stats) {
+        if (!cpuFill) return;
+        if (stats.cpu !== undefined) setGauge(cpuFill, cpuPct, stats.cpu);
+        if (stats.memory !== undefined) setGauge(memFill, memPct, stats.memory);
+        if (stats.gpu !== undefined) setGauge(gpuFill, gpuPct, stats.gpu);
+        if (waitLbl) waitLbl.style.display = 'none';
+
+        if (stats.battery !== undefined && stats.battery >= 0) {
+          updateBatteryUI(stats.battery, stats.charging);
+        } else {
+          hideBatteryUI();
+        }
+      };
+    })();
+  </script>
+
+  <!-- Profile Modal (Xbox Style) -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div class="absolute inset-0" style="background:rgba(0,0,0,0.72);" id="close-profile-overlay"></div>
+    <div class="xbox-modal-card">
+
+      <!-- Xbox-style header -->
+      <div class="xbox-modal-header">
+        <!-- Xbox circle logo SVG -->
+        <svg class="xbox-logo-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <circle cx="100" cy="100" r="96" stroke="rgba(255,255,255,0.25)" stroke-width="4" />
+          <!-- Xbox X symbol -->
+          <path
+            d="M100 42 C72 42 48 56 36 78 C52 72 72 80 88 100 C72 120 52 128 36 122 C48 144 72 158 100 158 C128 158 152 144 164 122 C148 128 128 120 112 100 C128 80 148 72 164 78 C152 56 128 42 100 42Z"
+            fill="white" opacity="0.95" />
+        </svg>
+        <div>
+          <div class="xbox-modal-title">Gamer Profile</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px;">Prayas TV · Xbox Edition</div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="xbox-modal-body">
+
+        <!-- Avatar + gamertag row -->
+        <div class="xbox-avatar-section">
+          <div class="xbox-large-avatar" id="xbox-avatar-click" tabindex="0"
+            onclick="document.getElementById('profile-pic-input').click()" title="Change picture">
+            <img id="profile-pic-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
+            <div class="xbox-initials-badge" id="modal-initials-badge"
+              style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(135deg,#107C10 0%,#0E6B0E 100%);user-select:none;">
+              P</div>
+            <div class="avatar-overlay">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div class="field-label">Gamertag / Username</div>
+            <input type="text" id="profile-username-input" class="xbox-input" placeholder="Enter your name">
+          </div>
+        </div>
+
+        <!-- Wallpaper -->
+        <div>
+          <div class="field-label">Custom Wallpaper</div>
+          <label class="xbox-file-label" for="wallpaper-upload-input" tabindex="0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+            Add Wallpaper to Rotation
+          </label>
+          <input type="file" id="wallpaper-upload-input" accept="image/*" style="display:none;">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:6px;">Compressed &amp; added locally. Active
+            on next boot.</div>
+        </div>
+
+        <input type="file" id="profile-pic-input" accept="image/*" style="display:none;">
+      </div>
+
+      <!-- Footer -->
+      <div class="xbox-modal-footer">
+        <button id="close-profile-btn" class="xbox-btn-cancel">Cancel</button>
+        <button id="save-profile-btn" class="xbox-btn-save">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const profileBtn = document.getElementById('profile-btn');
+      const profileModal = document.getElementById('profile-modal');
+      const closeProfileBtn = document.getElementById('close-profile-btn');
+      const closeProfileOverlay = document.getElementById('close-profile-overlay');
+      const saveProfileBtn = document.getElementById('save-profile-btn');
+      const usernameInput = document.getElementById('profile-username-input');
+      const profilePicInput = document.getElementById('profile-pic-input');
+      const profilePicPreview = document.getElementById('profile-pic-preview');
+      const wallpaperUploadInput = document.getElementById('wallpaper-upload-input');
+
+      const navAppTitle = document.getElementById('nav-app-title');
+      const heroSubtitle = document.getElementById('hero-subtitle');
+      const heroTitle = document.getElementById('hero-title');
+      const heroAvatar = document.getElementById('hero-avatar');
+
+      // --- Helper: get initials (up to 2 chars) ---
+      function getInitials(name) {
+        if (!name) return 'P';
+        const parts = name.trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return name.trim().slice(0, 2).toUpperCase();
+      }
+
+      function updateUIWithProfile() {
+        const uname = localStorage.getItem('profileUsername');
+        const upic = localStorage.getItem('profilePic');
+        const initials = getInitials(uname || 'Prayash');
+
+        if (uname) {
+          if (navAppTitle) navAppTitle.textContent = `${uname} TV`;
+          if (heroSubtitle) heroSubtitle.textContent = `${uname} TV Core`;
+          if (heroTitle) heroTitle.textContent = `Welcome ${uname},`;
+          usernameInput.value = uname;
+        } else {
+          if (navAppTitle) navAppTitle.textContent = 'Prayas TV';
+          if (heroSubtitle) heroSubtitle.textContent = 'Prayas TV Core';
+          if (heroTitle) heroTitle.textContent = 'Welcome Prayash,';
+        }
+
+        // --- Update Navbar Avatar Chip ---
+        const navGamertag = document.getElementById('nav-gamertag');
+        const navInitials = document.getElementById('nav-initials-badge');
+        const navAvatarRing = document.getElementById('nav-avatar-ring');
+        if (navGamertag) navGamertag.textContent = uname || 'Prayash';
+
+        if (upic) {
+          // Show photo in navbar chip
+          if (navAvatarRing) {
+            navAvatarRing.innerHTML = `<img src="${upic}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;">`;
+          }
+          // Hero avatar
+          if (heroAvatar) {
+            heroAvatar.src = upic;
+            setTimeout(() => heroAvatar.classList.remove('hidden'), 50);
+          }
+          // Modal preview
+          const prev = document.getElementById('profile-pic-preview');
+          const modalInitials = document.getElementById('modal-initials-badge');
+          if (prev) { prev.src = upic; prev.style.display = 'block'; }
+          if (modalInitials) modalInitials.style.display = 'none';
+        } else {
+          // Show initials in navbar chip
+          if (navAvatarRing) {
+            navAvatarRing.innerHTML = `<div class="xbox-initials-badge" id="nav-initials-badge">${initials}</div>`;
+          }
+          // Hero avatar hidden
+          if (heroAvatar) heroAvatar.classList.add('hidden');
+          // Modal shows initials
+          const prev = document.getElementById('profile-pic-preview');
+          const modalInitials = document.getElementById('modal-initials-badge');
+          if (prev) prev.style.display = 'none';
+          if (modalInitials) { modalInitials.style.display = 'flex'; modalInitials.textContent = initials; }
+        }
+      }
+
+      updateUIWithProfile();
+
+      if (profileBtn) {
+        profileBtn.onclick = () => {
+          if (window.soundManager) window.soundManager.play('select');
+          profileModal.classList.remove('hidden');
+          // Auto-focus the first focusable element inside the profile modal
+          setTimeout(() => {
+            const avatarBtn = document.getElementById('xbox-avatar-click');
+            if (avatarBtn) avatarBtn.focus();
+          }, 50);
+        }
+      }
+
+      // Add keydown handler to trigger clicks on keyboard Enter
+      const avatarBtn = document.getElementById('xbox-avatar-click');
+      if (avatarBtn) {
+        avatarBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            avatarBtn.click();
+          }
+        });
+      }
+      // wallpaperLabel: set up both keydown (Enter) and click handlers in one declaration
+      const wallpaperLabel = document.querySelector('label[for="wallpaper-upload-input"]');
+      if (wallpaperLabel) {
+        wallpaperLabel.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const input = document.getElementById('wallpaper-upload-input');
+            if (input) input.click();
+          }
+        });
+        if (wallpaperUploadInput) {
+          wallpaperLabel.addEventListener('click', (e) => {
+            e.preventDefault();
+            wallpaperUploadInput.click();
+          });
+        }
+      }
+
+      window.closeProfile = function() {
+        if (window.soundManager) window.soundManager.play('back');
+        profileModal.classList.add('hidden');
+      }
+
+      if (closeProfileBtn) closeProfileBtn.onclick = closeProfile;
+      if (closeProfileOverlay) closeProfileOverlay.onclick = closeProfile;
+
+      // Handle Avatar Preview & Compression
+      let pendingAvatarBase64 = null;
+      if (profilePicInput) {
+        profilePicInput.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              const maxSize = 256;
+              let width = img.width;
+              let height = img.height;
+              if (width > height && width > maxSize) {
+                height *= maxSize / width;
+                width = maxSize;
+              } else if (height > maxSize) {
+                width *= maxSize / height;
+                height = maxSize;
+              }
+              canvas.width = width;
+              canvas.height = height;
+              ctx.drawImage(img, 0, 0, width, height);
+              pendingAvatarBase64 = canvas.toDataURL('image/jpeg', 0.85);
+              // Show preview in modal
+              const prev = document.getElementById('profile-pic-preview');
+              const modalInitials = document.getElementById('modal-initials-badge');
+              if (prev) { prev.src = pendingAvatarBase64; prev.style.display = 'block'; }
+              if (modalInitials) modalInitials.style.display = 'none';
+              // Memory cleanup
+              canvas.width = 0; canvas.height = 0;
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+
+      // Keyboard navigation inside Profile Modal (capture phase for priority)
+      document.addEventListener('keydown', (e) => {
+        if (profileModal && !profileModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            closeProfile();
+            e.preventDefault();
+          }
+        }
+      }, true);
+
+      // Handle Save Profile
+      if (saveProfileBtn) {
+        saveProfileBtn.onclick = () => {
+          if (window.soundManager) window.soundManager.play('select');
+
+          const finalName = usernameInput.value.trim();
+          if (finalName) localStorage.setItem('profileUsername', finalName);
+          else localStorage.removeItem('profileUsername');
+
+          if (pendingAvatarBase64) {
+            localStorage.setItem('profilePic', pendingAvatarBase64);
+            pendingAvatarBase64 = null; // Clear from memory after save
+          }
+
+          // Handle Custom Wallpaper Canvas Compression
+          if (wallpaperUploadInput && wallpaperUploadInput.files.length > 0) {
+            const file = wallpaperUploadInput.files[0];
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                let width = img.width;
+                let height = img.height;
+                const maxWidth = 1920;
+
+                if (width > maxWidth) {
+                  height *= maxWidth / width;
+                  width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+                // Send Base64 data directly to C# backend to be written as a physical file in /assets/dark mode or /assets/light mode
+                if (window.chrome && window.chrome.webview) {
+                   const themePrefix = document.body.classList.contains('light-mode') ? 'light:' : 'dark:';
+                   window.chrome.webview.postMessage("save_wallpaper:" + themePrefix + dataUrl);
+                   alert('Custom Wallpaper Optimized and Moved to Assets! It will appear in rotation automatically.');
+                   // Clean up leftover localStorage array to free browser RAM
+                   localStorage.removeItem('customWallpapers');
+                } else {
+                   alert('Backend disconnected. Run from the Launcher to save wallpapers.');
+                }
+                
+                // Memory Cleanup
+                canvas.width = 0; canvas.height = 0;
+                wallpaperUploadInput.value = '';
+                updateUIWithProfile();
+                closeProfile();
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          } else {
+            updateUIWithProfile();
+            closeProfile();
+          }
+        };
+      }
+    });
+  </script>
+  <!-- App Card Template -->
+  <template id="app-card-template">
+    <a href="#" class="app-item cursor-pointer transform origin-center block no-underline">
+      <div class="rounded-xl h-36 flex flex-col items-center justify-center transition-all bg-white/5 border border-white/10 overflow-hidden relative">
+        <div class="flex-1 flex items-center justify-center w-full p-4">
+          <!-- Icon placeholder -->
+        </div>
+        <div class="app-item-title-overlay">
+          <span class="text-xs text-white font-bold tracking-wider uppercase">Loading...</span>
+        </div>
+      </div>
+    </a>
+  </template>
+</body>
+</html>

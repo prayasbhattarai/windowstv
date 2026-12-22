@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-merged_res-25:\\raw_offline_video.mp4.flat",
+        "source": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-main-27:\\raw\\offline_video.mp4"
+    },
+    {
+        "merged": "com.prayash.tvlauncher.remote.app-merged_res-25:/layout_activity_main.xml.flat",
+        "source": "com.prayash.tvlauncher.remote.app-main-27:/layout/activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-merged_res-25:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-main-27:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-merged_res-25:\\mipmap_ic_launcher.png.flat",
+        "source": "C:\\Users\\prayasexe\\.gradle\\daemon\\8.5\\com.prayash.tvlauncher.remote.app-main-27:\\mipmap\\ic_launcher.png"
+    }
+]

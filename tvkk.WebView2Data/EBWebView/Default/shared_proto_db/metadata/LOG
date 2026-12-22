@@ -1,0 +1,5 @@
+2026/12/22-16:43:03.089 19bc Recovering log #124
+2026/12/22-16:43:03.090 19bc Level-0 table #126: started
+2026/12/22-16:43:03.091 19bc Level-0 table #126: 124 bytes OK
+2026/12/22-16:43:03.096 19bc Delete type=0 #124
+2026/12/22-16:43:03.096 19bc Delete type=3 #122

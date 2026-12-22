@@ -1,0 +1,14 @@
+R_DEF: Internal format may change without notice
+local
+id btn_scan_qr
+id btn_switch_wifi
+id loading_overlay
+id status_pill
+id tv_loading_status
+id tv_status
+id video_container
+id video_offline
+id webview
+layout activity_main
+mipmap ic_launcher
+raw offline_video

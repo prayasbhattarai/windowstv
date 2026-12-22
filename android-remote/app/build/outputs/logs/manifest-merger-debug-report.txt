@@ -1,0 +1,305 @@
+-- Merging decision tree log ---
+manifest
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:2:1-39:12
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:2:1-39:12
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:2:1-39:12
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:2:1-39:12
+MERGED from [com.google.android.material:material:1.6.1] C:\Users\prayasexe\.gradle\caches\transforms-3\87ddd6b9290a6950f1e2f92d821ddcbf\transformed\material-1.6.1\AndroidManifest.xml:17:1-26:12
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\prayasexe\.gradle\caches\transforms-3\80bc2211690f56e6063d66d7e4cf0117\transformed\constraintlayout-2.1.4\AndroidManifest.xml:2:1-11:12
+MERGED from [androidx.appcompat:appcompat:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\bec9a817625dac7680bc81ddc1556ae0\transformed\appcompat-1.4.2\AndroidManifest.xml:17:1-24:12
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:17:1-56:12
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2ddaf1f12da8c118613d930985fe5f92\transformed\viewpager2-1.0.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.fragment:fragment:1.3.6] C:\Users\prayasexe\.gradle\caches\transforms-3\4a11e6aca8deda0d389cc913a41ef35f\transformed\fragment-1.3.6\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.activity:activity:1.2.4] C:\Users\prayasexe\.gradle\caches\transforms-3\57428674f2ed362d72b072fe2aed7348\transformed\activity-1.2.4\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.appcompat:appcompat-resources:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\d0ada9a4cde52e52721b38067c4c177c\transformed\appcompat-resources-1.4.2\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\db6f6f175f931fa85d5861d7f0a625fe\transformed\emoji2-views-helper-1.0.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:17:1-37:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\7a572ff4edc0378b5d2b48016d96eedc\transformed\drawerlayout-1.1.1\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\32c941a3a261d4a55722954517b3f409\transformed\coordinatorlayout-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2252a0ff3ac2470f81c10a7f23733dd1\transformed\dynamicanimation-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.transition:transition:1.2.0] C:\Users\prayasexe\.gradle\caches\transforms-3\650519a49e7a6174437614923942058b\transformed\transition-1.2.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\d09301d84fd933a1d774e17906900557\transformed\vectordrawable-animated-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\ae509a493480b118a0aac5750246fc28\transformed\vectordrawable-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\41c7278328c44568536312b501fc5a8b\transformed\viewpager-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c436f6c4987b2b5f2492295ac30cd5d7\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\3663926268b69feaa47957f7c0b6a16a\transformed\loader-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c0ac89fe8199f06f14827c1abbfd1142\transformed\recyclerview-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.customview:customview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\78f93d7ef28cd672bda3052197637c47\transformed\customview-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:17:1-26:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5e7985d271e77b1c366dbb82aaf93061\transformed\cursoradapter-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\3d62be9c74774aa98bae842a9b53c95b\transformed\lifecycle-viewmodel-savedstate-2.3.1\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.savedstate:savedstate:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\57e5a0255127586d26d0f377b694fb67\transformed\savedstate-1.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\766e495da83ffc4caa682e6c5b39d6be\transformed\lifecycle-viewmodel-2.3.1\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.cardview:cardview:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\47ab4dae8f4577a0d35e59cd24d21777\transformed\cardview-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\08fc100efc84a9620b7542fa7648e5ed\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:17:1-37:12
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\1a2028a9e8089cf4c82f44fba824b19d\transformed\tracing-1.0.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\83679755fd78867449ce0b6c728e2242\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\9793960c6624a6395961ebc0bde9a218\transformed\lifecycle-livedata-core-2.3.1\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\75e18666aed0f6da95e8566f86c976b6\transformed\lifecycle-runtime-2.4.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5006ed81768ea334aee4e3779b86bac4\transformed\core-runtime-2.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\153182fad44adaed0ba316885bfa8aba\transformed\interpolator-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5bc9fdabd04994fe779cce5618b535f7\transformed\documentfile-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\77157300835459151e88319959ebe775\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.print:print:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\6fa6a0489060b8ac42de7abd420adb0c\transformed\print-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.annotation:annotation-experimental:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\49f9bf5ceaf6965a3489744cefa3b251\transformed\annotation-experimental-1.1.0\AndroidManifest.xml:17:1-24:12
+	package
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+	android:versionName
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+	android:versionCode
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+	xmlns:android
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:5:5-67
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:5:22-64
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:6:5-79
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:6:22-76
+uses-permission#android.permission.CHANGE_NETWORK_STATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:7:5-79
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:7:22-76
+uses-permission#android.permission.ACCESS_WIFI_STATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:8:5-76
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:8:22-73
+uses-permission#android.permission.CHANGE_WIFI_STATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:9:5-76
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:9:22-73
+uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:12:5-86
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:12:22-83
+uses-permission#android.permission.VIBRATE
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:15:5-66
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:15:22-63
+application
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:17:5-37:19
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:17:5-37:19
+MERGED from [com.google.android.material:material:1.6.1] C:\Users\prayasexe\.gradle\caches\transforms-3\87ddd6b9290a6950f1e2f92d821ddcbf\transformed\material-1.6.1\AndroidManifest.xml:24:5-20
+MERGED from [com.google.android.material:material:1.6.1] C:\Users\prayasexe\.gradle\caches\transforms-3\87ddd6b9290a6950f1e2f92d821ddcbf\transformed\material-1.6.1\AndroidManifest.xml:24:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\prayasexe\.gradle\caches\transforms-3\80bc2211690f56e6063d66d7e4cf0117\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\prayasexe\.gradle\caches\transforms-3\80bc2211690f56e6063d66d7e4cf0117\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:46:5-54:19
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:46:5-54:19
+MERGED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:25:5-35:19
+MERGED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:25:5-35:19
+MERGED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\08fc100efc84a9620b7542fa7648e5ed\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\08fc100efc84a9620b7542fa7648e5ed\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:25:5-35:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:25:5-35:19
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:24:18-86
+	android:supportsRtl
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:21:9-35
+	android:label
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:20:9-34
+	android:icon
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:19:9-43
+	android:allowBackup
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:18:9-35
+	android:theme
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:22:9-59
+	android:usesCleartextTraffic
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:23:9-44
+activity#com.prayash.tvlauncher.remote.MainActivity
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:26:9-35:20
+	android:screenOrientation
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:30:13-49
+	android:exported
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:28:13-36
+	android:configChanges
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:29:13-74
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:27:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:31:13-34:29
+action#android.intent.action.MAIN
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:32:17-69
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:32:25-66
+category#android.intent.category.LAUNCHER
+ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:33:17-77
+	android:name
+		ADDED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml:33:27-74
+uses-sdk
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+MERGED from [com.google.android.material:material:1.6.1] C:\Users\prayasexe\.gradle\caches\transforms-3\87ddd6b9290a6950f1e2f92d821ddcbf\transformed\material-1.6.1\AndroidManifest.xml:20:5-22:41
+MERGED from [com.google.android.material:material:1.6.1] C:\Users\prayasexe\.gradle\caches\transforms-3\87ddd6b9290a6950f1e2f92d821ddcbf\transformed\material-1.6.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\prayasexe\.gradle\caches\transforms-3\80bc2211690f56e6063d66d7e4cf0117\transformed\constraintlayout-2.1.4\AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\prayasexe\.gradle\caches\transforms-3\80bc2211690f56e6063d66d7e4cf0117\transformed\constraintlayout-2.1.4\AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.appcompat:appcompat:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\bec9a817625dac7680bc81ddc1556ae0\transformed\appcompat-1.4.2\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.appcompat:appcompat:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\bec9a817625dac7680bc81ddc1556ae0\transformed\appcompat-1.4.2\AndroidManifest.xml:20:5-22:41
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:20:5-44
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2ddaf1f12da8c118613d930985fe5f92\transformed\viewpager2-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2ddaf1f12da8c118613d930985fe5f92\transformed\viewpager2-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.3.6] C:\Users\prayasexe\.gradle\caches\transforms-3\4a11e6aca8deda0d389cc913a41ef35f\transformed\fragment-1.3.6\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.3.6] C:\Users\prayasexe\.gradle\caches\transforms-3\4a11e6aca8deda0d389cc913a41ef35f\transformed\fragment-1.3.6\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.activity:activity:1.2.4] C:\Users\prayasexe\.gradle\caches\transforms-3\57428674f2ed362d72b072fe2aed7348\transformed\activity-1.2.4\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.activity:activity:1.2.4] C:\Users\prayasexe\.gradle\caches\transforms-3\57428674f2ed362d72b072fe2aed7348\transformed\activity-1.2.4\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.appcompat:appcompat-resources:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\d0ada9a4cde52e52721b38067c4c177c\transformed\appcompat-resources-1.4.2\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.appcompat:appcompat-resources:1.4.2] C:\Users\prayasexe\.gradle\caches\transforms-3\d0ada9a4cde52e52721b38067c4c177c\transformed\appcompat-resources-1.4.2\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.emoji2:emoji2-views-helper:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\db6f6f175f931fa85d5861d7f0a625fe\transformed\emoji2-views-helper-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.emoji2:emoji2-views-helper:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\db6f6f175f931fa85d5861d7f0a625fe\transformed\emoji2-views-helper-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\7a572ff4edc0378b5d2b48016d96eedc\transformed\drawerlayout-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\7a572ff4edc0378b5d2b48016d96eedc\transformed\drawerlayout-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\32c941a3a261d4a55722954517b3f409\transformed\coordinatorlayout-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\32c941a3a261d4a55722954517b3f409\transformed\coordinatorlayout-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2252a0ff3ac2470f81c10a7f23733dd1\transformed\dynamicanimation-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2252a0ff3ac2470f81c10a7f23733dd1\transformed\dynamicanimation-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.transition:transition:1.2.0] C:\Users\prayasexe\.gradle\caches\transforms-3\650519a49e7a6174437614923942058b\transformed\transition-1.2.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.transition:transition:1.2.0] C:\Users\prayasexe\.gradle\caches\transforms-3\650519a49e7a6174437614923942058b\transformed\transition-1.2.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\d09301d84fd933a1d774e17906900557\transformed\vectordrawable-animated-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\d09301d84fd933a1d774e17906900557\transformed\vectordrawable-animated-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\ae509a493480b118a0aac5750246fc28\transformed\vectordrawable-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\ae509a493480b118a0aac5750246fc28\transformed\vectordrawable-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\41c7278328c44568536312b501fc5a8b\transformed\viewpager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\41c7278328c44568536312b501fc5a8b\transformed\viewpager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c436f6c4987b2b5f2492295ac30cd5d7\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c436f6c4987b2b5f2492295ac30cd5d7\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\3663926268b69feaa47957f7c0b6a16a\transformed\loader-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\3663926268b69feaa47957f7c0b6a16a\transformed\loader-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c0ac89fe8199f06f14827c1abbfd1142\transformed\recyclerview-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\c0ac89fe8199f06f14827c1abbfd1142\transformed\recyclerview-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\78f93d7ef28cd672bda3052197637c47\transformed\customview-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\78f93d7ef28cd672bda3052197637c47\transformed\customview-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.7.0] C:\Users\prayasexe\.gradle\caches\transforms-3\dffbeecbcc4ba10fa3ec8f298237f8c4\transformed\core-1.7.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5e7985d271e77b1c366dbb82aaf93061\transformed\cursoradapter-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5e7985d271e77b1c366dbb82aaf93061\transformed\cursoradapter-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\3d62be9c74774aa98bae842a9b53c95b\transformed\lifecycle-viewmodel-savedstate-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\3d62be9c74774aa98bae842a9b53c95b\transformed\lifecycle-viewmodel-savedstate-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.savedstate:savedstate:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\57e5a0255127586d26d0f377b694fb67\transformed\savedstate-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.savedstate:savedstate:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\57e5a0255127586d26d0f377b694fb67\transformed\savedstate-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\766e495da83ffc4caa682e6c5b39d6be\transformed\lifecycle-viewmodel-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\766e495da83ffc4caa682e6c5b39d6be\transformed\lifecycle-viewmodel-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.cardview:cardview:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\47ab4dae8f4577a0d35e59cd24d21777\transformed\cardview-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\47ab4dae8f4577a0d35e59cd24d21777\transformed\cardview-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\08fc100efc84a9620b7542fa7648e5ed\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\prayasexe\.gradle\caches\transforms-3\08fc100efc84a9620b7542fa7648e5ed\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\1a2028a9e8089cf4c82f44fba824b19d\transformed\tracing-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\1a2028a9e8089cf4c82f44fba824b19d\transformed\tracing-1.0.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\83679755fd78867449ce0b6c728e2242\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\83679755fd78867449ce0b6c728e2242\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\9793960c6624a6395961ebc0bde9a218\transformed\lifecycle-livedata-core-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.3.1] C:\Users\prayasexe\.gradle\caches\transforms-3\9793960c6624a6395961ebc0bde9a218\transformed\lifecycle-livedata-core-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\75e18666aed0f6da95e8566f86c976b6\transformed\lifecycle-runtime-2.4.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\75e18666aed0f6da95e8566f86c976b6\transformed\lifecycle-runtime-2.4.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5006ed81768ea334aee4e3779b86bac4\transformed\core-runtime-2.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5006ed81768ea334aee4e3779b86bac4\transformed\core-runtime-2.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\153182fad44adaed0ba316885bfa8aba\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\153182fad44adaed0ba316885bfa8aba\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5bc9fdabd04994fe779cce5618b535f7\transformed\documentfile-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\5bc9fdabd04994fe779cce5618b535f7\transformed\documentfile-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\77157300835459151e88319959ebe775\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\77157300835459151e88319959ebe775\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\6fa6a0489060b8ac42de7abd420adb0c\transformed\print-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\6fa6a0489060b8ac42de7abd420adb0c\transformed\print-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\49f9bf5ceaf6965a3489744cefa3b251\transformed\annotation-experimental-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.1.0] C:\Users\prayasexe\.gradle\caches\transforms-3\49f9bf5ceaf6965a3489744cefa3b251\transformed\annotation-experimental-1.1.0\AndroidManifest.xml:20:5-22:41
+	android:targetSdkVersion
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from D:\project phase 3\android-remote\app\src\main\AndroidManifest.xml
+uses-permission#android.permission.CAMERA
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:22:5-65
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:22:22-62
+uses-feature#android.hardware.camera
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:25:5-27:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:27:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:26:9-47
+uses-feature#android.hardware.camera.front
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:28:5-30:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:30:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:29:9-53
+uses-feature#android.hardware.camera.autofocus
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:33:5-35:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:35:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:34:9-57
+uses-feature#android.hardware.camera.flash
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:36:5-38:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:38:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:37:9-53
+uses-feature#android.hardware.screen.landscape
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:39:5-41:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:41:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:40:9-57
+uses-feature#android.hardware.wifi
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:42:5-44:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:44:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:43:9-45
+activity#com.journeyapps.barcodescanner.CaptureActivity
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:47:9-53:63
+	android:screenOrientation
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:50:13-56
+	android:clearTaskOnLaunch
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:49:13-45
+	android:stateNotNeeded
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:51:13-42
+	android:windowSoftInputMode
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:53:13-60
+	android:theme
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:52:13-54
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] C:\Users\prayasexe\.gradle\caches\transforms-3\9148343e3736ae830c70571219c9a2ee\transformed\zxing-android-embedded-4.3.0\AndroidManifest.xml:48:13-74
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:26:9-34:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:26:9-34:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:26:9-34:20
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\2c64e3604b95c2509abcbdad27aca8cc\transformed\startup-runtime-1.0.0\AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:30:13-31
+	android:authorities
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:28:13-68
+	android:exported
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:29:13-37
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:27:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:31:13-33:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:33:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.0.0] C:\Users\prayasexe\.gradle\caches\transforms-3\656f8607dcbd46c4126275342bba8dee\transformed\emoji2-1.0.0\AndroidManifest.xml:32:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:31:13-33:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:33:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.4.0] C:\Users\prayasexe\.gradle\caches\transforms-3\07e1f37213196514a3658b7f931aa19b\transformed\lifecycle-process-2.4.0\AndroidManifest.xml:32:17-78

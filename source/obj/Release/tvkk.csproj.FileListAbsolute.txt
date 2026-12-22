@@ -1,0 +1,57 @@
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.AssemblyReference.cache
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.GeneratedMSBuildEditorConfig.editorconfig
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.AssemblyInfoInputs.cache
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.AssemblyInfo.cs
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.CoreCompileInputs.cache
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.CopyComplete
+d:\app feature addition\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+d:\app feature addition\project phase 3\tvkkv4.1.exe
+d:\app feature addition\project phase 3\source\obj\Release\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Release\refint\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Release\tvkkv4.1.pdb
+d:\app feature addition\project phase 3\tvkkv4.1.deps.json
+d:\app feature addition\project phase 3\source\obj\Release\tvkk.genruntimeconfig.cache
+d:\app feature addition\project phase 3\tvkkv4.1.runtimeconfig.json
+d:\app feature addition\project phase 3\tvkkv4.1.dll
+d:\app feature addition\project phase 3\source\obj\Release\ref\tvkkv4.1.dll
+d:\app feature addition\project phase 3\tvkkv4.1.pdb
+D:\app feature addition\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+D:\app feature addition\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.AssemblyReference.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.GeneratedMSBuildEditorConfig.editorconfig
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.AssemblyInfoInputs.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.AssemblyInfo.cs
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.CoreCompileInputs.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\refint\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkkv4.1.pdb
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.csproj.CopyComplete
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.exe
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.deps.json
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\tvkk.genruntimeconfig.cache
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.runtimeconfig.json
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\obj\Release\ref\tvkkv4.1.dll
+D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\tvkkv4.1.pdb
+D:\project phase 3\source\obj\Release\tvkk.csproj.AssemblyReference.cache
+D:\project phase 3\source\obj\Release\tvkk.GeneratedMSBuildEditorConfig.editorconfig
+D:\project phase 3\source\obj\Release\tvkk.AssemblyInfoInputs.cache
+D:\project phase 3\source\obj\Release\tvkk.AssemblyInfo.cs
+D:\project phase 3\source\obj\Release\tvkk.csproj.CoreCompileInputs.cache
+D:\project phase 3\source\obj\Release\tvkk.csproj.Up2Date
+D:\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+D:\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+D:\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+D:\project phase 3\tvkkv4.1.exe
+D:\project phase 3\source\obj\Release\tvkkv4.1.dll
+D:\project phase 3\source\obj\Release\refint\tvkkv4.1.dll
+D:\project phase 3\source\obj\Release\tvkkv4.1.pdb
+D:\project phase 3\tvkkv4.1.deps.json
+D:\project phase 3\source\obj\Release\tvkk.genruntimeconfig.cache
+D:\project phase 3\tvkkv4.1.runtimeconfig.json
+D:\project phase 3\tvkkv4.1.dll
+D:\project phase 3\source\obj\Release\ref\tvkkv4.1.dll
+D:\project phase 3\tvkkv4.1.pdb

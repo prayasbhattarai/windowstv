@@ -1,0 +1,14 @@
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.GeneratedMSBuildEditorConfig.editorconfig
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.AssemblyInfoInputs.cache
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.AssemblyInfo.cs
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.csproj.CoreCompileInputs.cache
+D:\project phase 3\ShellSwapper.exe
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.dll
+D:\project phase 3\ShellSwapper\obj\Release\refint\ShellSwapper.dll
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.pdb
+D:\project phase 3\ShellSwapper.deps.json
+D:\project phase 3\ShellSwapper\obj\Release\ShellSwapper.genruntimeconfig.cache
+D:\project phase 3\ShellSwapper.runtimeconfig.json
+D:\project phase 3\ShellSwapper.dll
+D:\project phase 3\ShellSwapper\obj\Release\ref\ShellSwapper.dll
+D:\project phase 3\ShellSwapper.pdb

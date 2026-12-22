@@ -1,0 +1,184 @@
+[2026-06-16 23:33:03] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 341
+
+[2026-06-16 23:33:20] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 341
+
+[2026-06-17 09:12:23] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 353
+
+[2026-06-17 09:12:36] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 353
+
+[2026-06-17 09:36:24] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 355
+
+[2026-06-17 09:43:48] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 340
+
+[2026-06-17 09:47:39] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 397
+
+[2026-06-17 09:48:18] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-06-17 09:50:08] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-06-17 09:52:42] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-06-17 09:54:58] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-06-17 16:04:12] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-09-18 23:37:35] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/APP FEATURE ADDITION +++/app feature addition/project phase 3/tvkk.html
+
+[2026-09-25 23:16:08] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/APP FEATURE ADDITION +++/app feature addition/project phase 3/tvkk.html
+
+[2026-09-27 23:29:37] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/APP FEATURE ADDITION +++/app feature addition/project phase 3/tvkk.html
+
+[2026-09-27 23:29:39] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/APP FEATURE ADDITION +++/app feature addition/project phase 3/tvkk.html
+
+[2026-09-27 23:29:40] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/APP FEATURE ADDITION +++/app feature addition/project phase 3/tvkk.html
+
+[2026-09-28 23:03:06] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\app feature addition\project phase 3\source\MainForm.cs:line 402
+
+[2026-10-05 10:03:12] WebViewProcessFailed:
+WebView2 Process Failed!
+Reason/Kind: BrowserProcessExited
+
+[2026-10-05 10:04:34] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\APP FEATURE ADDITION +++\app feature addition\project phase 3\source\MainForm.cs:line 416
+
+[2026-12-03 19:51:41] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+
+[2026-12-04 13:47:30] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+
+[2026-12-04 15:56:44] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+
+[2026-12-04 20:27:39] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+
+[2026-12-05 09:47:10] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+
+[2026-12-05 17:35:57] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\project phase 3\source\MainForm.cs:line 613
+
+[2026-12-05 22:01:09] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/project phase 3/tvkk.html
+
+[2026-12-05 22:01:24] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/project phase 3/tvkk.html
+
+[2026-12-06 11:45:20] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/project phase 3/tvkk.html
+
+[2026-12-13 10:30:19] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/project phase 3/tvkk.html
+
+[2026-12-15 08:16:25] InitializeWebViewException:
+System.Runtime.InteropServices.COMException (0x80070490): Element not found. (0x80070490)
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)
+   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateCoreWebView2ControllerAsync(IntPtr ParentWindow)
+   at Microsoft.Web.WebView2.WinForms.WebView2.InitCoreWebView2Async(CoreWebView2Environment environment, CoreWebView2ControllerOptions controllerOptions)
+   at TVKKApp.MainForm.InitializeWebView() in D:\project phase 3\source\MainForm.cs:line 613
+
+[2026-12-16 19:49:25] WebViewNavigationFailed:
+WebView2 Navigation Failed!
+Error Status: ConnectionAborted
+Source: file:///D:/project phase 3/tvkk.html
+
+[2026-12-22 15:50:41] WebViewBrowserProcessFailed:
+WebView2 Process Event: BrowserProcessExited
+

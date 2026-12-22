@@ -1,0 +1,307 @@
+﻿package com.prayash.tvlauncher.remote;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.os.Vibrator;
+import android.view.View;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int CAMERA_PERMISSION_REQUEST = 1001;
+    private static final String PREFS_NAME = "PrayasTVPrefs";
+    private static final String KEY_TV_URL = "saved_tv_url";
+
+    private WebView webView;
+    private LinearLayout pairingPanel;
+    private LinearLayout loadingOverlay;
+    private EditText etManualUrl;
+    private FloatingActionButton fabRescan;
+    
+    private SharedPreferences preferences;
+    private String currentConnectedUrl = "";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // Bind layout views
+        webView = findViewById(R.id.webview);
+        pairingPanel = findViewById(R.id.pairing_panel);
+        loadingOverlay = findViewById(R.id.loading_overlay);
+        etManualUrl = findViewById(R.id.et_manual_url);
+        fabRescan = findViewById(R.id.fab_rescan);
+
+        preferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+
+        // Configure Immersive Web settings
+        configureWebView();
+
+        // Register action buttons
+        Button btnScan = findViewById(R.id.btn_scan);
+        btnScan.setOnClickListener(v -> initiateQRScan());
+
+        Button btnConnectManual = findViewById(R.id.btn_connect_manual);
+        btnConnectManual.setOnClickListener(v -> connectManually());
+
+        fabRescan.setOnClickListener(v -> disconnectAndShowPairing());
+
+        // Check pairing memory on launch
+        checkSavedConnection();
+    }
+
+    private void configureWebView() {
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setDatabaseEnabled(true);
+        webSettings.setLoadWithOverviewMode(true);
+        webSettings.setUseWideViewPort(true);
+        webSettings.setMediaPlaybackRequiresUserGesture(false);
+
+        // Override standard WebView behaviors
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                showLoading(true);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                showLoading(false);
+                // Reveal WebView and FAB, hide pairing panel
+                webView.setVisibility(View.VISIBLE);
+                fabRescan.setVisibility(View.VISIBLE);
+                pairingPanel.setVisibility(View.GONE);
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                handleLoadError("Connection failed: " + description);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    handleLoadError("Connection failed: " + error.getDescription());
+                }
+            }
+        });
+    }
+
+    private void checkSavedConnection() {
+        String savedUrl = preferences.getString(KEY_TV_URL, "");
+        if (!savedUrl.isEmpty()) {
+            etManualUrl.setText(savedUrl);
+            // Attempt to auto-ping the previously saved address
+            new PingTvTask().execute(savedUrl);
+        }
+    }
+
+    private void initiateQRScan() {
+        // Check camera permission before launching the scanner (required on Android 6+)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.CAMERA},
+                    CAMERA_PERMISSION_REQUEST);
+            return; // Will retry in onRequestPermissionsResult if granted
+        }
+        launchScanner();
+    }
+
+    private void launchScanner() {
+        triggerHaptic(30);
+        IntentIntegrator integrator = new IntentIntegrator(this);
+        integrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
+        integrator.setPrompt("Scan Prayas TV QR Code");
+        integrator.setCameraId(0);
+        integrator.setBeepEnabled(true);
+        integrator.setBarcodeImageEnabled(false);
+        integrator.setOrientationLocked(false);
+        integrator.initiateScan();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchScanner(); // Permission granted â€” proceed with scan
+            } else {
+                Toast.makeText(this,
+                        "Camera permission is required to scan the QR code.",
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
+        if (result != null) {
+            if (result.getContents() == null) {
+                Toast.makeText(this, "Pairing cancelled", Toast.LENGTH_SHORT).show();
+            } else {
+                String scannedUrl = result.getContents().trim();
+                if (scannedUrl.startsWith("http://") || scannedUrl.startsWith("https://")) {
+                    connectToTv(scannedUrl);
+                } else {
+                    Toast.makeText(this, "Invalid QR Code URL format", Toast.LENGTH_LONG).show();
+                }
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    private void connectManually() {
+        String input = etManualUrl.getText().toString().trim();
+        if (input.isEmpty()) {
+            Toast.makeText(this, "Please enter a valid IP address", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Auto-fix URL prefix if missing
+        if (!input.startsWith("http://") && !input.startsWith("https://")) {
+            input = "http://" + input;
+        }
+
+        connectToTv(input);
+    }
+
+    private void connectToTv(String url) {
+        currentConnectedUrl = url;
+        showLoading(true);
+        
+        // Save to SharedPreferences memory for auto-reconnect on next boot
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putString(KEY_TV_URL, url);
+        editor.apply();
+
+        // Load into Web Remote Viewport
+        webView.loadUrl(url);
+    }
+
+    private void disconnectAndShowPairing() {
+        triggerHaptic(50);
+        
+        // Clear saved pairings so it doesn't auto-reconnect next time
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.remove(KEY_TV_URL);
+        editor.apply();
+
+        webView.stopLoading();
+        webView.loadUrl("about:blank");
+        webView.setVisibility(View.GONE);
+        fabRescan.setVisibility(View.GONE);
+        pairingPanel.setVisibility(View.VISIBLE);
+        showLoading(false);
+        
+        Toast.makeText(this, "Disconnected from TV", Toast.LENGTH_SHORT).show();
+    }
+
+    private void handleLoadError(String message) {
+        showLoading(false);
+        webView.setVisibility(View.GONE);
+        fabRescan.setVisibility(View.GONE);
+        pairingPanel.setVisibility(View.VISIBLE);
+        Toast.makeText(this, message + ". Ensure PC server is active on the same WiFi.", Toast.LENGTH_LONG).show();
+    }
+
+    private void showLoading(boolean show) {
+        loadingOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private void triggerHaptic(int durationMs) {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                v.vibrate(durationMs);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Go back in WebView history if possible (e.g. browsing different subpages)
+        if (webView.getVisibility() == View.VISIBLE && webView.canGoBack()) {
+            webView.goBack();
+        } else if (webView.getVisibility() == View.VISIBLE) {
+            // If at main remote page, pressing back prompts disconnect rather than closing app
+            disconnectAndShowPairing();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    // Background Asynchronous task to ping TV and verify it's reachable before auto-loading
+    private class PingTvTask extends AsyncTask<String, Void, Boolean> {
+        private String targetUrl;
+
+        @Override
+        protected void onPreExecute() {
+            showLoading(true);
+        }
+
+        @Override
+        protected Boolean doInBackground(String... urls) {
+            targetUrl = urls[0];
+            try {
+                // Perform quick ping check connection with 1.5s timeout
+                URL url = new URL(targetUrl + "/api/apps");
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(1500);
+                connection.setReadTimeout(1500);
+                connection.setRequestMethod("GET");
+                
+                int responseCode = connection.getResponseCode();
+                return (responseCode == HttpURLConnection.HTTP_OK);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @Override
+        protected void onPostExecute(Boolean success) {
+            showLoading(false);
+            if (success) {
+                // TV is reachable! Auto-connect silently!
+                connectToTv(targetUrl);
+            } else {
+                // TV offline, keep pairing panel visible but show help toast
+                Toast.makeText(MainActivity.this, "TV Remote offline. Ensure TV Launcher is running on the same WiFi network.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+}
+

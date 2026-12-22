@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Prayas TV Remote</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --xbox-green:      #107C10;
+      --xbox-green-glow: rgba(16, 124, 16, 0.45);
+      --glass-bg:        rgba(25, 28, 36, 0.70);
+      --glass-border:    rgba(255, 255, 255, 0.08);
+      --bg-gradient:     radial-gradient(ellipse at top, #1b202c 0%, #0c0d12 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      /* Kill every flavour of focus ring / highlight */
+      outline: none !important;
+      -webkit-focus-ring-color: transparent;
+    }
+
+    /* Extra guarantee – kill browser yellow/gold focus outlines on ALL elements */
+    *:focus, *:focus-visible, *:focus-within {
+      outline: none !important;
+      box-shadow: none;
+    }
+
+    button:focus, button:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    ::-webkit-scrollbar { display: none; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-gradient);
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── Full-screen flex column ─────────────────────────────────────── */
+    .page {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 0 12px 12px;
+    }
+
+    /* ── Top bar ─────────────────────────────────────────────────────── */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 124, 16, 0.12);
+      border: 1px solid rgba(16, 124, 16, 0.35);
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6bc96b;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .connection-status.disconnected {
+      color: #ff3b30;
+      background: rgba(255, 59, 48, 0.12);
+      border-color: rgba(255, 59, 48, 0.35);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34c759;
+      box-shadow: 0 0 6px #34c759;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .status-dot.disconnected {
+      background: #ff3b30;
+      box-shadow: 0 0 6px #ff3b30;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 0.6; }
+      50%      { opacity: 1; }
+    }
+
+    .btn-delete {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 59, 48, 0.12);
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #ff3b30;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: none;
+    }
+
+    .btn-delete:active {
+      transform: scale(0.93);
+      background: rgba(255, 59, 48, 0.28);
+    }
+
+    .btn-vibe {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 124, 16, 0.12);
+      border: 1px solid rgba(16, 124, 16, 0.35);
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #6bc96b;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-vibe:active {
+      transform: scale(0.93);
+    }
+
+    .btn-vibe.off {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* ── Glassmorphic Card ───────────────────────────────────────────── */
+    .card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 14px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.05);
+    }
+
+    /* ── Utility / Action buttons (3-column grid) ────────────────────── */
+    .utility-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      color: #dfdfdf;
+      padding: 12px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .btn-action svg { stroke: #a0a5b5; transition: none; }
+
+    .btn-action:active {
+      transform: scale(0.93);
+      background: rgba(16,124,16,0.18);
+      border-color: rgba(16,124,16,0.45);
+      color: #fff;
+    }
+
+    .btn-action:active svg { stroke: #6bc96b; }
+
+    /* ── Tab control ─────────────────────────────────────────────────── */
+    .tab-control {
+      display: flex;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #8f95a5;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--xbox-green) 0%, #0d690d 100%);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(16,124,16,0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── D-Pad ───────────────────────────────────────────────────────── */
+    .dpad-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;               /* takes remaining space */
+      min-height: 0;
+    }
+
+    .dpad-container {
+      position: relative;
+      width: min(260px, 70vw);
+      height: min(260px, 70vw);
+      background: linear-gradient(145deg, #1f2330, #13151e);
+      border: 2px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.55), inset 0 2px 5px rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: #8f95a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: none;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn svg {
+      stroke: #8f95a5;
+      width: 30px;
+      height: 30px;
+      transition: none;
+      pointer-events: none;
+    }
+
+    /* Directional zones */
+    .dpad-up    { top:0; left:50%; transform:translateX(-50%); width:80px; height:75px; padding-top:10px; border-radius:40px 40px 0 0; }
+    .dpad-down  { bottom:0; left:50%; transform:translateX(-50%); width:80px; height:75px; padding-bottom:10px; border-radius:0 0 40px 40px; }
+    .dpad-left  { left:0; top:50%; transform:translateY(-50%); width:75px; height:80px; padding-left:10px; border-radius:40px 0 0 40px; }
+    .dpad-right { right:0; top:50%; transform:translateY(-50%); width:75px; height:80px; padding-right:10px; border-radius:0 40px 40px 0; }
+
+    .dpad-up:active, .dpad-up.active       { background: radial-gradient(circle at bottom,  rgba(16,124,16,0.35) 0%, transparent 70%); }
+    .dpad-down:active, .dpad-down.active   { background: radial-gradient(circle at top,    rgba(16,124,16,0.35) 0%, transparent 70%); }
+    .dpad-left:active, .dpad-left.active   { background: radial-gradient(circle at right,  rgba(16,124,16,0.35) 0%, transparent 70%); }
+    .dpad-right:active, .dpad-right.active { background: radial-gradient(circle at left,   rgba(16,124,16,0.35) 0%, transparent 70%); }
+    .dpad-btn:active svg, .dpad-btn.active svg { stroke: #6bc96b; transform: scale(1.15); }
+
+    /* D-pad dividers */
+    .dpad-divider { position: absolute; background: rgba(255,255,255,0.025); pointer-events: none; }
+    .dpad-divider-v { width:2px; height:100%; left:50%; transform:translateX(-50%); }
+    .dpad-divider-h { height:2px; width:100%; top:50%; transform:translateY(-50%); }
+
+    /* Center OK */
+    .dpad-center {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(135deg, #2b3042 0%, #171a24 100%);
+      border: 2px solid rgba(255,255,255,0.09);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1);
+      transition: none;
+      z-index: 2;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    .dpad-center:active { transform: scale(0.93); border-color: #6bc96b; }
+
+    /* ── Trackpad ────────────────────────────────────────────────────── */
+    .trackpad-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+      padding: 8px !important;
+    }
+
+    .trackpad-area {
+      width: 100%;
+      flex: 1;
+      background: linear-gradient(145deg, #181b24, #0f1016);
+      border: 2px dashed rgba(255,255,255,0.06);
+      border-radius: 20px;
+      box-shadow: inset 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overflow: hidden;
+      min-height: 160px;
+    }
+
+    .trackpad-hint {
+      color: rgba(255,255,255,0.22);
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .trackpad-ripple {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(16,124,16,0.4);
+      border: 1px solid rgba(107,201,107,0.5);
+      pointer-events: none;
+      transform: translate(-50%,-50%) scale(0);
+      animation: ripple 0.4s ease-out forwards;
+    }
+
+    @keyframes ripple {
+      to { transform: translate(-50%,-50%) scale(2.4); opacity:0; }
+    }
+
+    /* ── Trackpad Click Buttons ──────────────────────────────────────── */
+    .trackpad-btns {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .mouse-btn {
+      flex: 1;
+      padding: 14px 0;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: none;
+      user-select: none;
+    }
+    .mouse-btn:active { transform: scale(0.94); opacity: 0.8; }
+
+    .mouse-btn-left {
+      background: linear-gradient(135deg, #1a6b1a, #107c10);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16,124,16,0.35);
+    }
+
+    .mouse-btn-right {
+      background: linear-gradient(135deg, #4a1a6b, #6b2fa0);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(107,47,160,0.35);
+    }
+
+    .trackpad-ripple-right {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(107,47,160,0.45);
+      border: 1px solid rgba(160,107,201,0.5);
+      pointer-events: none;
+      transform: translate(-50%,-50%) scale(0);
+      animation: ripple 0.4s ease-out forwards;
+    }
+
+    /* ── Bottom nav row ──────────────────────────────────────────────── */
+    .nav-row {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-nav {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      color: white;
+      padding: 13px 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    .btn-nav svg { stroke: #a0a5b5; flex-shrink: 0; }
+    .btn-nav:active { transform: scale(0.94); background: rgba(255,255,255,0.1); }
+
+    .btn-nav-primary {
+      background: linear-gradient(135deg, var(--xbox-green) 0%, #0d690d 100%);
+      border-color: rgba(107,201,107,0.3);
+      box-shadow: 0 4px 14px rgba(16,124,16,0.32);
+    }
+    .btn-nav-primary:active {
+      background: linear-gradient(135deg, #14a014 0%, var(--xbox-green) 100%);
+    }
+
+    .btn-nav-danger {
+      background: linear-gradient(135deg, #c0392b 0%, #962d22 100%);
+      border-color: rgba(192,57,43,0.4);
+      box-shadow: 0 4px 14px rgba(192,57,43,0.3);
+    }
+    .btn-nav-danger:active {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    /* ── Gap utility ─────────────────────────────────────────────────── */
+    .gap { flex-shrink: 0; height: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <button class="btn-vibe off" id="btn-hotspot" style="display:flex;margin-right:auto;" title="Switch between PC Hotspot and Wi-Fi">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+        <span id="hotspot-label">Switch to Wi-Fi</span>
+      </button>
+      <button class="btn-vibe" id="btn-vibe" title="Toggle Vibration">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" id="vibe-icon">
+          <path d="M18 8a6 6 0 0 1 0 8"/>
+          <path d="M21 5a10 10 0 0 1 0 14"/>
+          <path d="M6 8a6 6 0 0 0 0 8"/>
+          <path d="M3 5a10 10 0 0 0 0 14"/>
+          <rect x="9" y="5" width="6" height="14" rx="2"/>
+        </svg>
+        <span id="vibe-label">Vibrate On</span>
+      </button>
+      <button class="btn-delete" id="btn-delete">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
+        Delete
+      </button>
+      <div class="connection-status disconnected" id="conn-status">
+        <div class="status-dot disconnected" id="status-dot"></div>
+        <span id="conn-label">Disconnected</span>
+      </div>
+    </div>
+
+    <!-- Volume & System Controls -->
+    <div class="card utility-bar">
+      <button class="btn-action" id="btn-shutdown" style="color:#ff3b30;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+        Shutdown
+      </button>
+      <button class="btn-action" id="btn-sleep">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        Sleep
+      </button>
+      <button class="btn-action" id="btn-type">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2" ry="2"/>
+          <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+        </svg>
+        Type
+      </button>
+      <button class="btn-action" id="btn-vol-up">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        Vol +
+      </button>
+      <button class="btn-action" id="btn-mute">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        Mute
+      </button>
+      <button class="btn-action" id="btn-vol-down">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19 12h-4"/>
+        </svg>
+        Vol -
+      </button>
+    </div>
+
+    <div class="gap"></div>
+
+    <!-- Tab Switcher -->
+    <div class="tab-control">
+      <button class="tab-btn active" id="tab-btn-dpad">Tactile D-Pad</button>
+      <button class="tab-btn"        id="tab-btn-trackpad">Trackpad Mode</button>
+    </div>
+
+    <div class="gap"></div>
+
+    <!-- D-Pad view -->
+    <div class="card dpad-section" id="dpad-view">
+      <div class="dpad-container">
+        <div class="dpad-divider dpad-divider-v"></div>
+        <div class="dpad-divider dpad-divider-h"></div>
+
+        <button class="dpad-btn dpad-up"    id="btn-up">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+        <button class="dpad-btn dpad-left"  id="btn-left">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <button class="dpad-btn dpad-center" id="btn-ok">OK</button>
+        <button class="dpad-btn dpad-right" id="btn-right">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <button class="dpad-btn dpad-down"  id="btn-down">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Trackpad view -->
+    <div class="card trackpad-section hidden" id="trackpad-view">
+      <div class="trackpad-area" id="trackpad-area">
+        <div class="trackpad-hint">
+          Slide finger to move mouse<br>
+          <span style="font-size:10px;opacity:0.6;margin-top:6px;display:block;">1 finger tap = Left Click · 2 finger tap = Right Click</span>
+        </div>
+      </div>
+      <div class="trackpad-btns">
+        <button class="mouse-btn mouse-btn-left" id="btn-mouse-left">Left Click</button>
+        <button class="mouse-btn mouse-btn-right" id="btn-mouse-right">Right Click</button>
+      </div>
+    </div>
+
+    <div class="gap"></div>
+
+    <!-- Navigation row -->
+    <div class="nav-row">
+      <button class="btn-nav" id="btn-back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+        </svg>
+        Back
+      </button>
+      <button class="btn-nav" id="btn-alttab">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="14" height="14" rx="2" ry="2"/>
+          <path d="M18 17h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2"/>
+        </svg>
+        Switch
+      </button>
+    </div>
+
+  </div><!-- .page -->
+
+  <!-- Hidden keyboard input -->
+  <textarea id="hidden-keyboard-input"
+    style="opacity:0;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+           height:10px;width:10px;z-index:-1;pointer-events:none;"
+    autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+
+  <script>
+    // ── Server URL (injected by C# host) ──────────────────────────────
+    window.TV_SERVER_URL = '';
+
+    // ── WebSocket ─────────────────────────────────────────────────────
+    let ws = null;
+    let isConnected = false;
+    let reconnectTimeout = null;
+
+    function getBaseUrl() {
+      const base = window.TV_SERVER_URL || localStorage.getItem('tv_server_url');
+      if (base) return base;
+      if (window.location && window.location.origin && !window.location.origin.startsWith('file:') && window.location.origin !== 'null') {
+        return window.location.origin;
+      }
+      return 'http://127.0.0.1:8765';
+    }
+
+    function getWsUrl() {
+      const base = getBaseUrl();
+      if (!base || base.startsWith('file:') || base === 'null') {
+        return 'ws://127.0.0.1:8765/ws';
+      }
+      if (base.startsWith('https://')) return base.replace('https://', 'wss://') + '/ws';
+      return base.replace('http://', 'ws://') + '/ws';
+    }
+
+    function updateConnectionStatus(connected) {
+      isConnected = connected;
+      const statusDiv = document.getElementById('conn-status');
+      const dot       = document.getElementById('status-dot');
+      const label     = document.getElementById('conn-label');
+      if (!statusDiv || !dot || !label) return;
+      if (connected) {
+        statusDiv.classList.remove('disconnected');
+        dot.classList.remove('disconnected');
+        label.textContent = 'Connected';
+      } else {
+        statusDiv.classList.add('disconnected');
+        dot.classList.add('disconnected');
+        label.textContent = 'Disconnected';
+      }
+    }
+
+    function connectWebSocket() {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+      if (reconnectTimeout) { clearTimeout(reconnectTimeout); reconnectTimeout = null; }
+      try {
+        const wsUrl = getWsUrl();
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+          updateConnectionStatus(true);
+        };
+        ws.onclose = () => {
+          updateConnectionStatus(false);
+          ws = null;
+          if (!reconnectTimeout) {
+            reconnectTimeout = setTimeout(() => {
+              reconnectTimeout = null;
+              connectWebSocket();
+            }, 3000);
+          }
+        };
+        ws.onerror = () => {
+          updateConnectionStatus(false);
+          try { if (ws) ws.close(); } catch(e) {}
+          ws = null;
+        };
+        ws.onmessage = (event) => {
+          try {
+            if (!event || typeof event.data !== 'string') return;
+            const msg = JSON.parse(event.data);
+            if (msg && msg.type === 'hotspot_info') {
+              if (typeof Android !== 'undefined' && typeof Android.onHotspotInfoFromWs === 'function') {
+                Android.onHotspotInfoFromWs(event.data);
+              }
+            }
+          } catch (e) {}
+        };
+      } catch (e) {
+        updateConnectionStatus(false);
+        ws = null;
+        if (!reconnectTimeout) {
+          reconnectTimeout = setTimeout(() => {
+            reconnectTimeout = null;
+            connectWebSocket();
+          }, 3000);
+        }
+      }
+    }
+
+    window.ensureWebSocketConnected = function() {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      if (ws && ws.readyState !== WebSocket.CONNECTING) {
+        try { ws.close(); } catch (e) {}
+        ws = null;
+      }
+      connectWebSocket();
+    };
+
+    // ── Vibration Toggle State (Persisted in localStorage) ───────────
+    let isVibrationEnabled = localStorage.getItem('remote_vibration_enabled') !== 'false';
+
+    // ── Haptic Engine (Only triggers on actual button/D-pad input) ───
+    function triggerHaptic(style) {
+      if (!isVibrationEnabled) {
+        // Explicitly cancel any active browser vibration immediately
+        try {
+          if (navigator.vibrate) navigator.vibrate(0);
+        } catch (e) {}
+        return;
+      }
+      if (!style) style = 'light';
+
+      // ── PRIMARY: Android native bridge ──
+      try {
+        if (typeof AndroidHaptics !== 'undefined' && AndroidHaptics.haptic) {
+          AndroidHaptics.haptic(style);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        if (typeof Android !== 'undefined' && Android.haptic) {
+          Android.haptic(style);
+          return;
+        }
+      } catch (e) {}
+
+      // ── Web Browser Vibration (crisp, short pulses on input only) ──
+      try {
+        if (navigator.vibrate) {
+          if (style === 'heavy') navigator.vibrate(35);
+          else if (style === 'medium') navigator.vibrate(22);
+          else navigator.vibrate(14);
+        }
+      } catch (e) {}
+
+      // iOS WebKit bridge
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptic) {
+          window.webkit.messageHandlers.haptic.postMessage(style);
+        }
+      } catch (e) {}
+    }
+
+    // ── Command Dispatcher (WebSocket -> HTTP with keepalive -> Native UDP) ──
+    function sendRawCommand(msg) {
+      // 1. High-speed persistent WebSocket (< 2ms)
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(msg);
+          return;
+        } catch (e) {
+          updateConnectionStatus(false);
+          try { ws.close(); } catch(err) {}
+          ws = null;
+        }
+      }
+
+      // 2. Native Android UDP (exclusive fallback — never combine with HTTP)
+      try {
+        if (typeof Android !== 'undefined' && Android.sendFastCommand) {
+          Android.sendFastCommand(msg);
+          return;
+        }
+      } catch (e) {}
+
+      // 3. Direct HTTP fetch fallback (only when no Android bridge; never spam mousemove)
+      if (msg.startsWith('mousemove:')) {
+        return;
+      }
+      try {
+        let url = '';
+        if (msg.startsWith('cmd:')) {
+          const cmdName = msg.substring(4);
+          url = `${getBaseUrl()}/api/command?cmd=${encodeURIComponent(cmdName)}`;
+        } else if (msg.startsWith('type:')) {
+          url = `${getBaseUrl()}/api/command?cmd=type&text=${encodeURIComponent(msg.substring(5))}`;
+        }
+        if (url) {
+          fetch(url, { keepalive: true, cache: 'no-store' }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // ── sendCmd ───────────────────────────────────────────────────────
+    function sendCmd(cmd, hapticStyle) {
+      if (hapticStyle) {
+        triggerHaptic(hapticStyle);
+      }
+      sendRawCommand('cmd:' + cmd);
+    }
+
+    // ── Bind standard single-tap button ──────────────────────────────
+    function bindBtn(id, action, hapticStyle) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!hapticStyle) hapticStyle = 'light';
+      var lastTouchTime = 0;
+
+      el.addEventListener('touchstart', function(e) {
+        if (e.cancelable) e.preventDefault();
+        lastTouchTime = Date.now();
+        triggerHaptic(hapticStyle);
+        action(el);
+      }, { passive: false });
+
+      el.addEventListener('mousedown', function(e) {
+        if (Date.now() - lastTouchTime < 400) return;
+        if (e.button === 0) {
+          triggerHaptic(hapticStyle);
+          action(el);
+        }
+      });
+    }
+
+    // ── Bind Precision Button with Long-Press Smooth Repeat ──────────────────
+    function bindRepeatBtn(id, cmd, hapticStyle) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!hapticStyle) hapticStyle = 'light';
+
+      var repeatTimer = null;
+      var intervalTimer = null;
+      var isPressed = false;
+      var lastTouchTime = 0;
+
+      function startPress(e) {
+        if (e && e.cancelable) e.preventDefault();
+        if (isPressed) return;
+        isPressed = true;
+        el.classList.add('active');
+
+        // 1. Instant crisp vibration on button/d-pad press
+        triggerHaptic(hapticStyle);
+        sendRawCommand('cmd:' + cmd);
+
+        if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
+        if (intervalTimer) { clearInterval(intervalTimer); intervalTimer = null; }
+
+        // 2. Long-press threshold (240ms) - repeats command smoothly & rapidly
+        repeatTimer = setTimeout(function() {
+          repeatTimer = null;
+          if (!isPressed) return;
+
+          intervalTimer = setInterval(function() {
+            if (!isPressed) {
+              clearInterval(intervalTimer);
+              intervalTimer = null;
+              return;
+            }
+            sendRawCommand('cmd:' + cmd);
+          }, 80);
+        }, 240);
+      }
+
+      function stopPress() {
+        if (!isPressed) return;
+        isPressed = false;
+        el.classList.remove('active');
+        if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
+        if (intervalTimer) { clearInterval(intervalTimer); intervalTimer = null; }
+      }
+
+      el.addEventListener('touchstart', function(e) {
+        lastTouchTime = Date.now();
+        startPress(e);
+      }, { passive: false });
+      el.addEventListener('touchend', stopPress, { passive: true });
+      el.addEventListener('touchcancel', stopPress, { passive: true });
+
+      // Block synthetic mouse events generated by the browser after touch
+      el.addEventListener('mousedown', function(e) {
+        if (Date.now() - lastTouchTime < 400) return;
+        if (e.button === 0) startPress(e);
+      });
+      el.addEventListener('mouseup', function() {
+        if (Date.now() - lastTouchTime < 400) return;
+        stopPress();
+      });
+      el.addEventListener('mouseleave', stopPress);
+    }
+
+    // D-Pad buttons (vibrate only on D-pad input press)
+    bindRepeatBtn('btn-up',    'up',    'light');
+    bindRepeatBtn('btn-down',  'down',  'light');
+    bindRepeatBtn('btn-left',  'left',  'light');
+    bindRepeatBtn('btn-right', 'right', 'light');
+    bindBtn('btn-ok', () => {
+      sendRawCommand('cmd:select');
+    }, 'medium');
+
+    // System & Utility controls (vibrate only on button press)
+    bindBtn('btn-sleep', () => sendRawCommand('cmd:sleep'), 'medium');
+
+    // Startup: initiate WebSocket
+    connectWebSocket();
+
+    // Reconnect when mobile wakes or returns to tab
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        window.ensureWebSocketConnected();
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      window.ensureWebSocketConnected();
+    });
+
+    window.addEventListener('online', () => {
+      window.ensureWebSocketConnected();
+    });
+
+    window.addEventListener('offline', () => {
+      updateConnectionStatus(false);
+      if (ws) {
+        try { ws.close(); } catch(e) {}
+        ws = null;
+      }
+    });
+    bindRepeatBtn('btn-vol-up',   'volume_up', 'light');
+    bindRepeatBtn('btn-vol-down', 'volume_down', 'light');
+    bindBtn('btn-mute',        () => sendRawCommand('cmd:mute'), 'medium');
+    bindBtn('btn-type',        () => sendKeyboardCmd(), 'medium');
+    bindBtn('btn-back', () => {
+      sendRawCommand('cmd:back');
+    }, 'medium');
+    bindBtn('btn-alttab', () => {
+      sendRawCommand('cmd:alttab');
+    }, 'medium');
+    bindBtn('btn-delete',      () => sendRawCommand('cmd:delete'), 'heavy');
+
+    // Shutdown (double-tap guard with heavy haptic feedback on button)
+    let shutdownTimer = null;
+    bindBtn('btn-shutdown', (btn) => {
+      if (shutdownTimer) {
+        clearTimeout(shutdownTimer);
+        shutdownTimer = null;
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg> Shutdown`;
+        sendCmd('shutdown', 'heavy');
+      } else {
+        btn.innerHTML = `<span style="font-size:11px;font-weight:700;color:#ff3b30;">Tap to confirm</span>`;
+        shutdownTimer = setTimeout(() => {
+          shutdownTimer = null;
+          btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg> Shutdown`;
+        }, 3000);
+      }
+    }, 'heavy');
+
+    // ── Tab switching (UI switch - no vibration) ──────────────────────
+    function switchTab(mode) {
+      const dpadBtn     = document.getElementById('tab-btn-dpad');
+      const trackpadBtn = document.getElementById('tab-btn-trackpad');
+      const dpadView    = document.getElementById('dpad-view');
+      const trackpadView= document.getElementById('trackpad-view');
+      if (mode === 'dpad') {
+        dpadBtn.classList.add('active'); trackpadBtn.classList.remove('active');
+        dpadView.classList.remove('hidden'); trackpadView.classList.add('hidden');
+      } else {
+        dpadBtn.classList.remove('active'); trackpadBtn.classList.add('active');
+        dpadView.classList.add('hidden'); trackpadView.classList.remove('hidden');
+      }
+    }
+
+    const tabDpad = document.getElementById('tab-btn-dpad');
+    const tabTrackpad = document.getElementById('tab-btn-trackpad');
+    if (tabDpad) {
+      tabDpad.addEventListener('pointerdown', () => switchTab('dpad'), { passive: true });
+      tabDpad.addEventListener('touchstart', (e) => { e.preventDefault(); switchTab('dpad'); }, { passive: false });
+      tabDpad.addEventListener('click', () => switchTab('dpad'));
+    }
+    if (tabTrackpad) {
+      tabTrackpad.addEventListener('pointerdown', () => switchTab('trackpad'), { passive: true });
+      tabTrackpad.addEventListener('touchstart', (e) => { e.preventDefault(); switchTab('trackpad'); }, { passive: false });
+      tabTrackpad.addEventListener('click', () => switchTab('trackpad'));
+    }
+
+    // ── Trackpad (Mouse movement - zero-queue immediate dispatch) ────────
+    let lastX = 0, lastY = 0, isMoving = false;
+    let touchStartTime = 0, startX = 0, startY = 0;
+    let accumDx = 0, accumDy = 0;
+    let touchCount = 0;
+
+    function flushTrackpadDelta() {
+      const sendDx = Math.trunc(accumDx);
+      const sendDy = Math.trunc(accumDy);
+      if (sendDx !== 0 || sendDy !== 0) {
+        accumDx -= sendDx;
+        accumDy -= sendDy;
+        sendRawCommand(`mousemove:${sendDx},${sendDy}`);
+      }
+    }
+
+    const trackpadArea = document.getElementById('trackpad-area');
+    if (trackpadArea) {
+      trackpadArea.addEventListener('touchstart', (e) => {
+        touchCount = e.touches.length;
+        const t = e.touches[0];
+        lastX = t.clientX; lastY = t.clientY;
+        startX = t.clientX; startY = t.clientY;
+        accumDx = 0; accumDy = 0;
+        isMoving = true;
+        touchStartTime = Date.now();
+      }, { passive: true });
+
+      trackpadArea.addEventListener('touchmove', (e) => {
+        if (!isMoving) return;
+        const t = e.touches[0];
+        accumDx += (t.clientX - lastX) * 1.5;
+        accumDy += (t.clientY - lastY) * 1.5;
+        lastX = t.clientX; lastY = t.clientY;
+        flushTrackpadDelta();
+      }, { passive: true });
+
+      trackpadArea.addEventListener('touchend', (e) => {
+        isMoving = false;
+        const finalDx = Math.round(accumDx);
+        const finalDy = Math.round(accumDy);
+        if (finalDx !== 0 || finalDy !== 0) {
+          sendRawCommand(`mousemove:${finalDx},${finalDy}`);
+        }
+        accumDx = 0; accumDy = 0;
+        const dur  = Date.now() - touchStartTime;
+        const end  = e.changedTouches[0];
+        const dist = Math.hypot(end.clientX - startX, end.clientY - startY);
+        if (dur < 260 && dist < 12) {
+          if (touchCount >= 2) {
+            sendRawCommand('cmd:right_click');
+            createRipple(end.clientX, end.clientY, true);
+          } else {
+            sendRawCommand('cmd:click');
+            createRipple(end.clientX, end.clientY, false);
+          }
+        }
+      }, { passive: true });
+    }
+
+    function createRipple(cx, cy, isRight) {
+      if (!trackpadArea) return;
+      const rect = trackpadArea.getBoundingClientRect();
+      const r = document.createElement('div');
+      r.className = isRight ? 'trackpad-ripple-right' : 'trackpad-ripple';
+      r.style.left = `${cx - rect.left}px`;
+      r.style.top  = `${cy - rect.top}px`;
+      trackpadArea.appendChild(r);
+      setTimeout(() => r.remove(), 420);
+    }
+
+    // Dedicated Left & Right Click buttons
+    const btnMouseLeft = document.getElementById('btn-mouse-left');
+    const btnMouseRight = document.getElementById('btn-mouse-right');
+
+    if (btnMouseLeft) {
+      const doLeft = (e) => {
+        if (e) e.preventDefault();
+        sendRawCommand('cmd:click');
+        triggerHaptic('light');
+      };
+      btnMouseLeft.addEventListener('touchstart', doLeft, { passive: false });
+      btnMouseLeft.addEventListener('click', doLeft);
+    }
+
+    if (btnMouseRight) {
+      const doRight = (e) => {
+        if (e) e.preventDefault();
+        sendRawCommand('cmd:right_click');
+        triggerHaptic('medium');
+      };
+      btnMouseRight.addEventListener('touchstart', doRight, { passive: false });
+      btnMouseRight.addEventListener('click', doRight);
+    }
+
+    // ── Vibration Toggle Button UI & Handlers ─────────────────────────
+    const btnVibe = document.getElementById('btn-vibe');
+    const vibeLabel = document.getElementById('vibe-label');
+
+    function updateVibeUI() {
+      if (!btnVibe || !vibeLabel) return;
+      if (isVibrationEnabled) {
+        btnVibe.classList.remove('off');
+        vibeLabel.textContent = 'Vibrate On';
+      } else {
+        btnVibe.classList.add('off');
+        vibeLabel.textContent = 'Vibrate Off';
+      }
+    }
+
+    updateVibeUI();
+
+    if (btnVibe) {
+      const toggleVibe = (e) => {
+        if (e && e.cancelable) e.preventDefault();
+        isVibrationEnabled = !isVibrationEnabled;
+        localStorage.setItem('remote_vibration_enabled', isVibrationEnabled ? 'true' : 'false');
+        updateVibeUI();
+        if (isVibrationEnabled) {
+          triggerHaptic('medium');
+        } else {
+          try { if (navigator.vibrate) navigator.vibrate(0); } catch(err) {}
+        }
+      };
+
+      let vibeTouchFired = false;
+      btnVibe.addEventListener('touchstart', (e) => {
+        vibeTouchFired = true;
+        toggleVibe(e);
+      }, { passive: false });
+
+      btnVibe.addEventListener('click', (e) => {
+        if (vibeTouchFired) {
+          vibeTouchFired = false;
+          return;
+        }
+        toggleVibe(e);
+      });
+    }
+
+    // ── PC Mobile Hotspot / Switch to Wi-Fi (Android App Bridge) ─────
+    const btnHotspot = document.getElementById('btn-hotspot');
+    const hotspotLabel = document.getElementById('hotspot-label');
+    let hotspotCurrentlyActive = false;
+    let hostIsHotspotCapable = true;
+
+    window.updateHotspotUI = function(active, ssid, capable) {
+      hotspotCurrentlyActive = !!active;
+      if (typeof capable === 'boolean') {
+        hostIsHotspotCapable = capable;
+      }
+      if (!btnHotspot || !hotspotLabel) return;
+      btnHotspot.style.display = 'flex';
+      if (hotspotCurrentlyActive) {
+        btnHotspot.classList.remove('off');
+        hotspotLabel.textContent = 'Switch to Wi-Fi';
+        btnHotspot.title = ssid
+          ? ('On Hotspot (' + ssid + ') — tap to switch to Wi-Fi')
+          : 'Switch to Wi-Fi instead';
+      } else {
+        btnHotspot.classList.add('off');
+        hotspotLabel.textContent = 'Switch to Hotspot';
+        btnHotspot.title = ssid
+          ? ('On Wi-Fi — tap to switch to Hotspot (' + ssid + ')')
+          : 'Switch to PC Mobile Hotspot';
+      }
+    };
+
+    if (btnHotspot && typeof Android !== 'undefined' && typeof Android.connectToHotspot === 'function') {
+      try {
+        const isActive = typeof Android.isUsingHotspot === 'function' ? Android.isUsingHotspot() : false;
+        const isCapable = typeof Android.isHotspotCapable === 'function' ? Android.isHotspotCapable() : true;
+        const ssid = typeof Android.getHotspotSsid === 'function' ? Android.getHotspotSsid() : '';
+        window.updateHotspotUI(isActive, ssid, isCapable);
+      } catch (e) {}
+
+      let hsTouchFired = false;
+      const triggerNetworkSwitch = (e) => {
+        if (e && e.cancelable) e.preventDefault();
+        triggerHaptic('medium');
+        try {
+          if (hotspotCurrentlyActive && typeof Android.switchToWifi === 'function') {
+            Android.switchToWifi();
+          } else {
+            Android.connectToHotspot();
+          }
+        } catch (err) {}
+      };
+      btnHotspot.addEventListener('touchstart', (e) => {
+        hsTouchFired = true;
+        triggerNetworkSwitch(e);
+      }, { passive: false });
+      btnHotspot.addEventListener('click', (e) => {
+        if (hsTouchFired) {
+          hsTouchFired = false;
+          return;
+        }
+        triggerNetworkSwitch(e);
+      });
+    }
+
+    // ── Type / Keyboard ───────────────────────────────────────────────
+    const hiddenInput = document.getElementById('hidden-keyboard-input');
+    let lastKeyboardValue = '';
+
+    function sendKeyboardCmd() {
+      hiddenInput.value = '';
+      lastKeyboardValue = '';
+      hiddenInput.focus();
+    }
+
+    hiddenInput.addEventListener('input', () => {
+      const cur = hiddenInput.value;
+      if (cur.length > lastKeyboardValue.length) {
+        const added = cur.substring(lastKeyboardValue.length);
+        sendRawCommand('type:' + added);
+      } else if (cur.length < lastKeyboardValue.length) {
+        sendRawCommand('cmd:backspace');
+      }
+      lastKeyboardValue = cur;
+    });
+
+    hiddenInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && hiddenInput.value === '') sendRawCommand('cmd:backspace');
+      if (e.key === 'Enter') {
+        sendRawCommand('cmd:select');
+        e.preventDefault();
+        hiddenInput.value = ''; lastKeyboardValue = '';
+      }
+    });
+  </script>
+</body>
+</html>

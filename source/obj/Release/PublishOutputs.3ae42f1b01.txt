@@ -1,0 +1,14 @@
+D:\app feature addition\project phase 3\tvkkv4.1.exe
+D:\app feature addition\project phase 3\runtimes\win-x86\native\WebView2Loader.dll
+D:\app feature addition\project phase 3\runtimes\win-x64\native\WebView2Loader.dll
+D:\app feature addition\project phase 3\runtimes\win-arm64\native\WebView2Loader.dll
+D:\app feature addition\project phase 3\tvkkv4.1.dll
+D:\app feature addition\project phase 3\tvkkv4.1.deps.json
+D:\app feature addition\project phase 3\tvkkv4.1.runtimeconfig.json
+D:\app feature addition\project phase 3\tvkkv4.1.pdb
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.Core.dll
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.WinForms.dll
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.Wpf.dll
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.Core.xml
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.Wpf.xml
+D:\app feature addition\project phase 3\Microsoft.Web.WebView2.WinForms.xml

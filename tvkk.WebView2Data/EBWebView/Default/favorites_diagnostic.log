@@ -1,0 +1,492 @@
+2026-12-16 13:24:05.726: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:24:05.726: [INFO] Profiles total count: 1
+2026-12-16 13:24:05.726: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=null
+2026-12-16 13:24:05.726: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:24:05.726: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:24:05.726: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:24:05.726: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:24:05.726: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:25:37.264: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:25:52.857: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:25:52.857: [INFO] Profiles total count: 1
+2026-12-16 13:25:52.857: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:25:25.366Z
+2026-12-16 13:25:52.857: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:25:52.857: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:25:25.366Z
+2026-12-16 13:25:52.857: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:25:52.857: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:25:52.857: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:25:52.857: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:26:23.596: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:32:08.103: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:32:08.103: [INFO] Profiles total count: 1
+2026-12-16 13:32:08.103: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:26:21.269Z
+2026-12-16 13:32:08.103: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:32:08.103: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:26:21.269Z
+2026-12-16 13:32:08.103: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:32:08.103: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:32:08.103: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:32:08.103: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:32:42.111: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:37:51.819: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:37:51.819: [INFO] Profiles total count: 1
+2026-12-16 13:37:51.819: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:32:08.238Z
+2026-12-16 13:37:51.819: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:37:51.819: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:32:08.238Z
+2026-12-16 13:37:51.819: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:37:51.819: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:37:51.819: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:37:51.819: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:40:35.105: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:42:08.007: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:42:08.007: [INFO] Profiles total count: 1
+2026-12-16 13:42:08.007: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:40:32.249Z
+2026-12-16 13:42:08.007: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:42:08.007: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:40:32.249Z
+2026-12-16 13:42:08.007: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:42:08.007: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:42:08.007: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:42:08.007: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:42:29.807: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:44:38.438: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:44:38.438: [INFO] Profiles total count: 1
+2026-12-16 13:44:38.438: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:42:27.439Z
+2026-12-16 13:44:38.438: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:44:38.438: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:42:27.439Z
+2026-12-16 13:44:38.438: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:44:38.438: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:44:38.438: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:44:38.438: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:45:08.729: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:47:29.407: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:47:29.407: [INFO] Profiles total count: 1
+2026-12-16 13:47:29.407: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:44:38.567Z
+2026-12-16 13:47:29.407: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:47:29.407: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:44:38.567Z
+2026-12-16 13:47:29.407: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:47:29.407: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:47:29.407: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:47:29.407: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:48:11.281: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 13:52:18.184: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:52:18.184: [INFO] Profiles total count: 1
+2026-12-16 13:52:18.184: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:47:59.911Z
+2026-12-16 13:52:18.184: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 13:52:18.184: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T13:47:59.911Z
+2026-12-16 13:52:18.184: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 13:52:18.184: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 13:52:18.184: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 13:52:18.184: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 14:11:47.810: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 14:11:47.810: [INFO] Profiles total count: 1
+2026-12-16 14:11:47.810: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T14:01:13.166Z
+2026-12-16 14:11:47.810: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-16 14:11:47.810: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T14:01:13.166Z
+2026-12-16 14:11:47.810: [INFO] OnDoneLoading sync enabled: 0
+2026-12-16 14:11:47.810: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-16 14:11:47.810: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-16 14:11:47.810: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-16 16:39:49.526: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 02:50:40.670: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 02:50:40.670: [INFO] Profiles total count: 1
+2026-12-17 02:50:40.670: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T16:38:56.852Z
+2026-12-17 02:50:40.670: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 02:50:40.670: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-16T16:38:56.852Z
+2026-12-17 02:50:40.670: [INFO] OnDoneLoading sync enabled: 0
+2026-12-17 02:50:40.670: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-17 02:50:40.670: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-17 02:50:40.670: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 02:51:21.789: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 03:09:17.011: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 03:09:17.011: [INFO] Profiles total count: 1
+2026-12-17 03:09:17.011: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T02:51:17.374Z
+2026-12-17 03:09:17.011: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 03:09:17.011: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T02:51:17.374Z
+2026-12-17 03:09:17.011: [INFO] OnDoneLoading sync enabled: 0
+2026-12-17 03:09:17.011: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-17 03:09:17.011: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-17 03:09:17.012: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 03:10:20.662: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 04:35:22.518: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 04:35:22.518: [INFO] Profiles total count: 1
+2026-12-17 04:35:22.518: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T03:10:16.764Z
+2026-12-17 04:35:22.518: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 04:35:22.518: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T03:10:16.764Z
+2026-12-17 04:35:22.518: [INFO] OnDoneLoading sync enabled: 0
+2026-12-17 04:35:22.518: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-17 04:35:22.518: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-17 04:35:22.518: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-17 15:57:57.737: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 15:57:57.737: [INFO] Profiles total count: 1
+2026-12-17 15:57:57.737: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T04:39:59.582Z
+2026-12-17 15:57:57.737: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-17 15:57:57.737: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-17T04:39:59.582Z
+2026-12-17 15:57:57.737: [INFO] OnDoneLoading sync enabled: 0
+2026-12-17 15:57:57.737: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-17 15:57:57.737: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-17 15:57:57.737: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 03:42:05.268: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 03:17:46.584: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 03:17:46.584: [INFO] Profiles total count: 1
+2026-12-20 03:17:46.584: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-18T03:40:34.375Z
+2026-12-20 03:17:46.584: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 03:17:46.584: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-18T03:40:34.375Z
+2026-12-20 03:17:46.584: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 03:17:46.584: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 03:17:46.584: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 03:17:46.584: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 03:18:04.322: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 09:05:09.315: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 09:05:09.315: [INFO] Profiles total count: 1
+2026-12-20 09:05:09.315: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T03:17:46.742Z
+2026-12-20 09:05:09.315: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 09:05:09.315: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T03:17:46.742Z
+2026-12-20 09:05:09.315: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 09:05:09.315: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 09:05:09.315: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 09:05:09.315: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 09:10:58.896: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 09:10:58.896: [INFO] Profiles total count: 1
+2026-12-20 09:10:58.896: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T09:07:41.741Z
+2026-12-20 09:10:58.896: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 09:10:58.896: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T09:07:41.741Z
+2026-12-20 09:10:58.896: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 09:10:58.896: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 09:10:58.896: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 09:10:58.896: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:01:18.956: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:01:18.956: [INFO] Profiles total count: 1
+2026-12-20 10:01:18.956: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T09:45:12.034Z
+2026-12-20 10:01:18.956: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:01:18.956: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T09:45:12.034Z
+2026-12-20 10:01:18.956: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:01:18.956: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:01:18.956: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:01:18.956: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:01:46.267: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:13:39.273: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:13:39.273: [INFO] Profiles total count: 1
+2026-12-20 10:13:39.273: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:01:43.183Z
+2026-12-20 10:13:39.273: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:13:39.273: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:01:43.183Z
+2026-12-20 10:13:39.273: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:13:39.273: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:13:39.273: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:13:39.273: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:15:41.720: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:15:41.720: [INFO] Profiles total count: 1
+2026-12-20 10:15:41.721: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:13:39.398Z
+2026-12-20 10:15:41.721: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:15:41.721: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:13:39.398Z
+2026-12-20 10:15:41.721: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:15:41.721: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:15:41.721: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:15:41.721: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:16:07.420: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:24:18.550: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:24:18.550: [INFO] Profiles total count: 1
+2026-12-20 10:24:18.550: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:16:05.002Z
+2026-12-20 10:24:18.550: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:24:18.550: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:16:05.002Z
+2026-12-20 10:24:18.550: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:24:18.550: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:24:18.550: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:24:18.550: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:25:46.218: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:25:46.218: [INFO] Profiles total count: 1
+2026-12-20 10:25:46.218: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:24:18.679Z
+2026-12-20 10:25:46.218: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:25:46.218: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:24:18.679Z
+2026-12-20 10:25:46.218: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:25:46.218: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:25:46.218: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:25:46.218: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:32:51.421: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:32:51.421: [INFO] Profiles total count: 1
+2026-12-20 10:32:51.421: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:25:46.403Z
+2026-12-20 10:32:51.421: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:32:51.421: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:25:46.403Z
+2026-12-20 10:32:51.421: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:32:51.421: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:32:51.421: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:32:51.421: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 10:33:56.115: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:33:56.115: [INFO] Profiles total count: 1
+2026-12-20 10:33:56.115: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:32:51.563Z
+2026-12-20 10:33:56.115: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 10:33:56.115: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:32:51.563Z
+2026-12-20 10:33:56.115: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 10:33:56.115: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 10:33:56.115: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 10:33:56.115: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 14:17:41.224: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 14:17:41.224: [INFO] Profiles total count: 1
+2026-12-20 14:17:41.224: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:33:56.324Z
+2026-12-20 14:17:41.224: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 14:17:41.224: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T10:33:56.324Z
+2026-12-20 14:17:41.224: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 14:17:41.224: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 14:17:41.224: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 14:17:41.224: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-20 14:18:53.111: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 14:18:53.111: [INFO] Profiles total count: 1
+2026-12-20 14:18:53.111: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T14:17:41.655Z
+2026-12-20 14:18:53.111: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-20 14:18:53.111: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T14:17:41.655Z
+2026-12-20 14:18:53.111: [INFO] OnDoneLoading sync enabled: 0
+2026-12-20 14:18:53.111: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-20 14:18:53.111: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-20 14:18:53.111: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 04:29:57.009: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 04:29:57.009: [INFO] Profiles total count: 1
+2026-12-21 04:29:57.009: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T14:41:20.312Z
+2026-12-21 04:29:57.009: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 04:29:57.009: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-20T14:41:20.312Z
+2026-12-21 04:29:57.009: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 04:29:57.009: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 04:29:57.009: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 04:29:57.009: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 04:32:30.019: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 04:32:30.019: [INFO] Profiles total count: 1
+2026-12-21 04:32:30.019: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T04:31:07.695Z
+2026-12-21 04:32:30.019: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 04:32:30.019: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T04:31:07.695Z
+2026-12-21 04:32:30.019: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 04:32:30.019: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 04:32:30.019: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 04:32:30.019: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:04:58.941: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:04:58.941: [INFO] Profiles total count: 1
+2026-12-21 09:04:58.941: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T04:32:30.449Z
+2026-12-21 09:04:58.941: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:04:58.941: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T04:32:30.449Z
+2026-12-21 09:04:58.941: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:04:58.941: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:04:58.941: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:04:58.941: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:09:56.581: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:09:56.581: [INFO] Profiles total count: 1
+2026-12-21 09:09:56.581: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:07:05.964Z
+2026-12-21 09:09:56.581: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:09:56.581: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:07:05.964Z
+2026-12-21 09:09:56.581: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:09:56.581: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:09:56.581: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:09:56.581: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:32:54.890: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:32:54.890: [INFO] Profiles total count: 1
+2026-12-21 09:32:54.890: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:09:56.725Z
+2026-12-21 09:32:54.890: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:32:54.890: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:09:56.725Z
+2026-12-21 09:32:54.890: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:32:54.890: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:32:54.890: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:32:54.890: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:33:50.139: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:35:53.258: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:35:53.258: [INFO] Profiles total count: 1
+2026-12-21 09:35:53.258: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:33:23.749Z
+2026-12-21 09:35:53.258: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:35:53.258: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:33:23.749Z
+2026-12-21 09:35:53.258: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:35:53.258: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:35:53.258: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:35:53.259: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:36:13.361: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:37:20.454: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:37:20.454: [INFO] Profiles total count: 1
+2026-12-21 09:37:20.454: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:35:53.380Z
+2026-12-21 09:37:20.454: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:37:20.454: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:35:53.380Z
+2026-12-21 09:37:20.454: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:37:20.454: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:37:20.454: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:37:20.454: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:37:47.355: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:39:27.825: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:39:27.825: [INFO] Profiles total count: 1
+2026-12-21 09:39:27.825: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:37:20.591Z
+2026-12-21 09:39:27.825: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:39:27.825: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:37:20.591Z
+2026-12-21 09:39:27.825: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:39:27.825: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:39:27.825: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:39:27.825: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:40:17.867: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:40:35.968: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:40:35.968: [INFO] Profiles total count: 1
+2026-12-21 09:40:35.968: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:40:15.482Z
+2026-12-21 09:40:35.968: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 09:40:35.968: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:40:15.482Z
+2026-12-21 09:40:35.968: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 09:40:35.968: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 09:40:35.968: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 09:40:35.968: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 09:41:18.987: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:07:07.506: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:07:07.506: [INFO] Profiles total count: 1
+2026-12-21 10:07:07.506: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:41:13.545Z
+2026-12-21 10:07:07.507: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:07:07.507: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T09:41:13.545Z
+2026-12-21 10:07:07.507: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:07:07.507: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:07:07.507: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:07:07.507: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:08:59.882: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:08:59.882: [INFO] Profiles total count: 1
+2026-12-21 10:08:59.882: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:07:44.382Z
+2026-12-21 10:08:59.882: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:08:59.882: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:07:44.382Z
+2026-12-21 10:08:59.882: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:08:59.882: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:08:59.882: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:08:59.882: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:19:16.450: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:19:16.450: [INFO] Profiles total count: 1
+2026-12-21 10:19:16.450: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:10:20.163Z
+2026-12-21 10:19:16.450: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:19:16.450: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:10:20.163Z
+2026-12-21 10:19:16.450: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:19:16.450: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:19:16.450: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:19:16.450: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:21:13.206: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:21:13.206: [INFO] Profiles total count: 1
+2026-12-21 10:21:13.206: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:19:16.573Z
+2026-12-21 10:21:13.206: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:21:13.206: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:19:16.573Z
+2026-12-21 10:21:13.206: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:21:13.206: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:21:13.206: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:21:13.206: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:29:24.052: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:29:24.052: [INFO] Profiles total count: 1
+2026-12-21 10:29:24.052: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:24:56.906Z
+2026-12-21 10:29:24.052: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:29:24.052: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:24:56.906Z
+2026-12-21 10:29:24.052: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:29:24.052: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:29:24.052: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:29:24.052: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:30:02.969: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:35:20.863: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:35:20.863: [INFO] Profiles total count: 1
+2026-12-21 10:35:20.863: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:29:59.837Z
+2026-12-21 10:35:20.863: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:35:20.864: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:29:59.837Z
+2026-12-21 10:35:20.864: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:35:20.864: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:35:20.864: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:35:20.864: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 10:36:44.173: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:36:44.173: [INFO] Profiles total count: 1
+2026-12-21 10:36:44.173: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:35:20.980Z
+2026-12-21 10:36:44.173: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 10:36:44.173: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:35:20.980Z
+2026-12-21 10:36:44.173: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 10:36:44.173: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 10:36:44.173: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 10:36:44.173: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 11:12:12.033: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 11:12:12.033: [INFO] Profiles total count: 1
+2026-12-21 11:12:12.033: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:50:07.525Z
+2026-12-21 11:12:12.033: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 11:12:12.033: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T10:50:07.525Z
+2026-12-21 11:12:12.033: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 11:12:12.033: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 11:12:12.033: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 11:12:12.033: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-21 11:16:42.563: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 11:16:42.563: [INFO] Profiles total count: 1
+2026-12-21 11:16:42.563: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T11:15:08.126Z
+2026-12-21 11:16:42.563: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-21 11:16:42.563: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T11:15:08.126Z
+2026-12-21 11:16:42.563: [INFO] OnDoneLoading sync enabled: 0
+2026-12-21 11:16:42.563: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-21 11:16:42.563: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-21 11:16:42.563: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 09:29:54.555: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 09:29:54.555: [INFO] Profiles total count: 1
+2026-12-22 09:29:54.555: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T11:17:32.523Z
+2026-12-22 09:29:54.555: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 09:29:54.555: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-21T11:17:32.523Z
+2026-12-22 09:29:54.555: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 09:29:54.555: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 09:29:54.555: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 09:29:54.555: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 09:30:27.262: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 09:46:29.178: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 09:46:29.178: [INFO] Profiles total count: 1
+2026-12-22 09:46:29.178: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T09:30:03.329Z
+2026-12-22 09:46:29.178: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 09:46:29.178: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T09:30:03.329Z
+2026-12-22 09:46:29.178: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 09:46:29.178: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 09:46:29.178: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 09:46:29.178: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:00:19.650: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:00:19.650: [INFO] Profiles total count: 1
+2026-12-22 10:00:19.650: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T09:53:12.773Z
+2026-12-22 10:00:19.650: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:00:19.650: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T09:53:12.773Z
+2026-12-22 10:00:19.650: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:00:19.650: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:00:19.650: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:00:19.650: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:02:04.042: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:02:04.042: [INFO] Profiles total count: 1
+2026-12-22 10:02:04.042: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:00:28.334Z
+2026-12-22 10:02:04.042: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:02:04.042: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:00:28.334Z
+2026-12-22 10:02:04.042: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:02:04.042: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:02:04.042: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:02:04.042: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:07:13.410: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:07:13.410: [INFO] Profiles total count: 1
+2026-12-22 10:07:13.410: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:03:38.304Z
+2026-12-22 10:07:13.410: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:07:13.410: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:03:38.304Z
+2026-12-22 10:07:13.410: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:07:13.410: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:07:13.410: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:07:13.410: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:14:00.412: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:14:00.412: [INFO] Profiles total count: 1
+2026-12-22 10:14:00.412: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:12:00.551Z
+2026-12-22 10:14:00.412: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:14:00.412: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:12:00.551Z
+2026-12-22 10:14:00.412: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:14:00.412: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:14:00.412: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:14:00.412: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:14:38.613: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:31:47.803: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:31:47.803: [INFO] Profiles total count: 1
+2026-12-22 10:31:47.803: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:14:36.284Z
+2026-12-22 10:31:47.803: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:31:47.803: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:14:36.284Z
+2026-12-22 10:31:47.803: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:31:47.804: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:31:47.804: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:31:47.804: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:33:41.726: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:40:51.720: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:40:51.720: [INFO] Profiles total count: 1
+2026-12-22 10:40:51.720: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:31:55.826Z
+2026-12-22 10:40:51.720: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:40:51.721: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:31:55.826Z
+2026-12-22 10:40:51.721: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:40:51.721: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:40:51.721: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:40:51.721: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:51:40.120: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 10:58:03.085: [INFO] CurrentProfilePath: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:58:03.085: [INFO] Profiles total count: 1
+2026-12-22 10:58:03.085: [INFO] Profile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:43:39.064Z
+2026-12-22 10:58:03.085: [INFO] LastUsedProfileDir: D:\project phase 3\tvkk.WebView2Data\EBWebView\Default
+2026-12-22 10:58:03.085: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\project phase 3\tvkk.WebView2Data\EBWebView\Default lastActive=2026-12-22T10:43:39.064Z
+2026-12-22 10:58:03.085: [INFO] OnDoneLoading sync enabled: 0
+2026-12-22 10:58:03.085: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-22 10:58:03.085: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-22 10:58:03.085: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-22 11:28:23.450: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
