@@ -41,4 +41,4 @@ Designed to breathe new life into older Windows machines, it combines a C# WinFo
 
 ##  Installation
 
-1. Download and install WindowsTV using the provided
+1. Download and install WindowsTV using the provided zip or installer
