@@ -131,7 +131,7 @@
             android:id="@+id/tv_loading_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Linking to Prayas TV..."
+            android:text="Linking to WindowsTV..."
             android:textColor="#dfdfdf"
             android:textSize="15sp" />
         

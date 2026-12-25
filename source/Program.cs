@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Threading.Tasks;
+using Velopack;
 
 namespace TVKKApp
 {
@@ -13,6 +14,10 @@ namespace TVKKApp
         [STAThread]
         public static void Main(string[] args)
         {
+            // MUST be the very first call in Main so Velopack install/update/uninstall
+            // hooks execute and exit early without launching the shell UI or Volume2.
+            VelopackApp.Build().Run();
+
             MainForm.LogLaunch("==================================================");
             MainForm.LogLaunch("TVKK application starting...");
 
@@ -100,11 +105,11 @@ namespace TVKKApp
         {
             try
             {
-                string logFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log");
+                string logFile = AppPaths.CrashLogFile;
                 var fi = new FileInfo(logFile);
                 if (fi.Exists && fi.Length > 10 * 1024 * 1024)
                 {
-                    string oldLog = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.old.log");
+                    string oldLog = Path.Combine(AppPaths.DataRoot, "crash.old.log");
                     try { File.Delete(oldLog); } catch { }
                     try { File.Move(logFile, oldLog); } catch { }
                 }

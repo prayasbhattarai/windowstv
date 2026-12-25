@@ -146,7 +146,7 @@ namespace TVKKApp
 
         public ScanProgramsForm()
         {
-            cacheFilePath = Path.Combine(Application.StartupPath, "programs_cache.json");
+            cacheFilePath = AppPaths.ProgramsCacheFile;
             BuildUI();
         }
 

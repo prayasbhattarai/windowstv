@@ -1034,7 +1034,7 @@ namespace TVKKApp
 <html>
 <head>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-  <title>Prayas TV Remote</title>
+  <title>WindowsTV Remote</title>
   <style>
     body {{ background:#0c0e14; color:#fff; font-family:sans-serif; display:flex;
            flex-direction:column; align-items:center; justify-content:center;
@@ -1043,7 +1043,7 @@ namespace TVKKApp
   </style>
 </head>
 <body>
-  <h1>Prayas TV Launcher</h1>
+  <h1>WindowsTV Launcher</h1>
   <p>Open <strong>{ServerUrl}</strong> on your phone browser,
      or ensure <em>remote.html</em> exists next to the launcher exe.</p>
   <button onclick='location.reload()'

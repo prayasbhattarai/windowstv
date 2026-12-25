@@ -1,6 +1,6 @@
-#  Prayas TV Launcher
+#  WindowsTV Launcher
 
-**Prayas TV Launcher** transforms an ordinary Windows PC into a lightweight, TV-style entertainment system with remote-friendly navigation and a console-like interface.
+**WindowsTV Launcher** transforms an ordinary Windows PC into a lightweight, TV-style entertainment system with remote-friendly navigation and a console-like interface.
 
 Designed to breathe new life into older Windows machines, it combines a C# WinForms backend with a modern WebView2 frontend.
 
@@ -41,4 +41,4 @@ Designed to breathe new life into older Windows machines, it combines a C# WinFo
 
 ##  Installation
 
-1. Download and install Prayas TV using the provided installer 
+1. Download and install WindowsTV using the provided

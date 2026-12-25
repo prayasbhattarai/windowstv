@@ -1489,6 +1489,86 @@
       display: none !important;
     }
 
+    /* ===== Velopack Auto-Updater UI (Apple Liquid Glass) ===== */
+    #update-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    #update-status-badge.hidden {
+      display: none !important;
+    }
+
+    #updates-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1180 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 70% 55% at 22% 24%, rgba(56, 189, 248, 0.16) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 55% at 80% 78%, rgba(125, 175, 235, 0.14) 0%, transparent 60%),
+        rgba(5, 8, 15, 0.80) !important;
+      backdrop-filter: blur(26px) saturate(155%);
+      -webkit-backdrop-filter: blur(26px) saturate(155%);
+    }
+
+    #updates-modal.hidden {
+      display: none !important;
+    }
+
+    .updates-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+
+    .updates-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+      transition: width 180ms ease;
+    }
+
+    #update-applying-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 45%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+        #0a0c12;
+      color: #ffffff;
+    }
+
+    #update-applying-overlay.hidden {
+      display: none !important;
+    }
+
     .game-mode-card-slot {
       position: relative;
       display: flex;
@@ -1766,13 +1846,679 @@
     #browse-app-btn:focus,
     #save-app-btn:focus,
     #btn-delete-yes:focus,
-    #btn-delete-no:focus,
-    #btn-profile-remove-yes:focus,
-    #btn-profile-remove-no:focus {
+    #btn-delete-no:focus {
       outline: none !important;
       box-shadow: none !important;
       transform: scale(1.05);
       transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Remove Profile Confirmation Modal (explicit CSS so it never depends on missing Tailwind classes) */
+    #profile-remove-confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200 !important;
+      background: rgba(5, 8, 15, 0.72) !important;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+
+    #profile-remove-confirm-modal .profile-remove-card {
+      background: rgba(18, 25, 38, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 24px;
+      padding: 28px 28px 24px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    #profile-remove-confirm-modal .profile-remove-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 8px;
+    }
+
+    #profile-remove-confirm-modal .profile-remove-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: rgba(226, 232, 240, 0.76);
+      margin: 0 0 24px;
+    }
+
+    #profile-remove-confirm-modal .profile-remove-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    #btn-profile-remove-yes,
+    #btn-profile-remove-no {
+      min-width: 124px;
+      padding: 10px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    #btn-profile-remove-yes {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border: 1.5px solid rgba(252, 165, 165, 0.35);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+    }
+
+    #btn-profile-remove-yes:hover,
+    #btn-profile-remove-yes:focus {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 10px 24px rgba(220, 38, 38, 0.45);
+      transform: scale(1.05);
+    }
+
+    #btn-profile-remove-no {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    #btn-profile-remove-no:hover,
+    #btn-profile-remove-no:focus {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 10px 22px rgba(0, 0, 0, 0.42);
+      transform: scale(1.05);
+    }
+
+    /* Factory Reset Confirmation Modal (explicit CSS so it never depends on missing Tailwind classes) */
+    #full-reset-confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200 !important;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 35%, rgba(220, 38, 38, 0.14) 0%, transparent 65%),
+        rgba(5, 8, 15, 0.80) !important;
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+    }
+
+    #full-reset-confirm-modal .full-reset-card {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      padding: 44px 32px 30px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(24, 25, 34, 0.96) 0%, rgba(14, 16, 24, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 34px 85px rgba(0, 0, 0, 0.80),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    #full-reset-confirm-modal .full-reset-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 7px 16px;
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.94), rgba(239, 68, 68, 0.94), rgba(185, 28, 28, 0.94));
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 12px rgba(220, 38, 38, 0.35);
+    }
+
+    #full-reset-confirm-modal .full-reset-icon {
+      width: 84px;
+      height: 84px;
+      margin: 12px auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, rgba(248, 113, 113, 0.20), rgba(220, 38, 38, 0.08));
+      border: 1.5px solid rgba(248, 113, 113, 0.42);
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.26);
+    }
+
+    #full-reset-confirm-modal .full-reset-title {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      margin: 0 0 10px;
+    }
+
+    #full-reset-confirm-modal .full-reset-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(226, 232, 240, 0.76);
+      margin: 0 0 28px;
+    }
+
+    #full-reset-confirm-modal .full-reset-actions {
+      display: flex;
+      gap: 14px;
+    }
+
+    #btn-full-reset-yes,
+    #btn-full-reset-no {
+      flex: 1;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      opacity: 0.78;
+      border: 2px solid transparent;
+      transform: scale(1);
+    }
+
+    #btn-full-reset-yes {
+      background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
+      border-color: rgba(253, 186, 116, 0.30);
+      box-shadow: 0 8px 20px rgba(194, 65, 12, 0.30);
+    }
+
+    #btn-full-reset-no {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+
+    #btn-full-reset-yes.selected,
+    #btn-full-reset-yes:hover,
+    #btn-full-reset-yes:focus {
+      opacity: 1;
+      background: linear-gradient(180deg, #f97316 0%, #dc2626 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.26), 0 0 36px rgba(239, 68, 68, 0.55);
+      transform: scale(1.04);
+    }
+
+    #btn-full-reset-no.selected,
+    #btn-full-reset-no:hover,
+    #btn-full-reset-no:focus {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 10px 26px rgba(0, 0, 0, 0.45);
+      transform: scale(1.04);
+    }
+
+    /* ===== Multi-Profile / Switch User / Password Modals (Apple Liquid Glass) ===== */
+    .profile-account-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+      margin: 2px 0;
+    }
+
+    .profile-account-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #profile-modal .profile-action-accent {
+      flex: 1;
+      min-width: 140px;
+      justify-content: center;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(125, 211, 252, 0.36);
+      color: #e0f2fe;
+    }
+
+    #profile-modal .profile-action-accent:hover,
+    #profile-modal .profile-action-accent:focus {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(224, 242, 254, 0.85);
+      color: #ffffff;
+    }
+
+    #switch-user-modal,
+    #create-profile-modal,
+    #profile-password-modal,
+    #switch-user-password-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 70% 55% at 22% 24%, rgba(125, 175, 235, 0.18) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 55% at 80% 78%, rgba(56, 189, 248, 0.12) 0%, transparent 60%),
+        rgba(5, 8, 15, 0.78) !important;
+      backdrop-filter: blur(26px) saturate(155%);
+      -webkit-backdrop-filter: blur(26px) saturate(155%);
+    }
+
+    #switch-user-modal { z-index: 1150 !important; }
+    #create-profile-modal { z-index: 1220 !important; }
+    #profile-password-modal { z-index: 1230 !important; }
+    #switch-user-password-modal { z-index: 1250 !important; }
+
+    #switch-user-modal.hidden,
+    #create-profile-modal.hidden,
+    #profile-password-modal.hidden,
+    #switch-user-password-modal.hidden {
+      display: none !important;
+    }
+
+    .wtv-glass-dialog {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(145deg, rgba(22, 30, 46, 0.94) 0%, rgba(13, 19, 31, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 28px;
+      box-shadow:
+        0 35px 85px rgba(0, 0, 0, 0.72),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wtv-glass-dialog.compact {
+      max-width: 430px;
+    }
+
+    .wtv-glass-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 26px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .wtv-glass-dialog-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .wtv-glass-dialog-subtitle {
+      font-size: 12px;
+      color: rgba(224, 242, 254, 0.68);
+      margin-top: 2px;
+    }
+
+    .wtv-glass-dialog-body {
+      padding: 24px 26px;
+    }
+
+    .switch-profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .switch-profile-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 12px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      text-align: center;
+      transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .switch-profile-card:hover,
+    .switch-profile-card:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 14px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .switch-profile-card.is-active {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(34, 197, 94, 0.10);
+    }
+
+    .switch-profile-card.add-profile-card {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .switch-profile-avatar {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.85) 30%, rgba(186, 230, 253, 0.6) 65%, rgba(125, 211, 252, 0.45) 100%);
+      color: #0f172a;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.75);
+      flex-shrink: 0;
+    }
+
+    .switch-profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .switch-profile-avatar.add-avatar {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .switch-profile-lock-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(186, 230, 253, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bae6fd;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .switch-profile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .switch-profile-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(226, 232, 240, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .switch-profile-pill.active {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.48);
+    }
+
+    .switch-profile-delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 120ms ease, background 120ms ease;
+    }
+
+    .switch-profile-card:hover .switch-profile-delete-btn,
+    .switch-profile-card:focus-within .switch-profile-delete-btn {
+      opacity: 1;
+    }
+
+    .switch-profile-delete-btn:hover {
+      background: rgba(239, 68, 68, 0.9);
+      border-color: #fecaca;
+      color: #ffffff;
+    }
+
+    .wtv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .wtv-field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(224, 242, 254, 0.68);
+    }
+
+    .wtv-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .wtv-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .wtv-input.has-toggle {
+      padding-right: 44px;
+    }
+
+    .wtv-input:focus {
+      border-color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.26);
+    }
+
+    .wtv-eye-btn {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(226, 232, 240, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .wtv-eye-btn:hover,
+    .wtv-eye-btn:focus {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .wtv-form-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #fca5a5;
+      margin: 2px 0 12px;
+    }
+
+    .wtv-dialog-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .wtv-btn {
+      min-width: 112px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), background 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+    }
+
+    .wtv-btn:hover,
+    .wtv-btn:focus {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+      transform: scale(1.03);
+    }
+
+    .wtv-btn-primary {
+      background: linear-gradient(180deg, #16a34a 0%, #107c10 100%);
+      border-color: rgba(134, 239, 172, 0.45);
+      box-shadow: 0 8px 20px rgba(16, 124, 16, 0.32);
+    }
+
+    .wtv-btn-primary:hover,
+    .wtv-btn-primary:focus {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.34), 0 10px 26px rgba(16, 124, 16, 0.48);
+    }
+
+    .wtv-btn-danger {
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.48);
+      color: #fee2e2;
+      margin-right: auto;
+    }
+
+    .wtv-btn-danger:hover,
+    .wtv-btn-danger:focus {
+      background: rgba(220, 38, 38, 0.85);
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .pwd-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pwd-avatar-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+    }
+
+    .pwd-avatar-wrap .switch-profile-avatar {
+      width: 78px;
+      height: 78px;
+      font-size: 26px;
+    }
+
+    .create-avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .switch-hint {
+      font-size: 11px;
+      color: rgba(224, 242, 254, 0.45);
+      text-align: center;
+      margin-top: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    @keyframes pwdShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .pwd-shake {
+      animation: pwdShake 320ms ease;
+    }
+
+    #profile-switch-toast {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 2000;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    #profile-switch-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Launch Overlay Styles */
@@ -1974,7 +2720,7 @@
   <meta id="meta-zfz6ci" property="og:type" content="website">
   <meta id="meta-oncyjb" property="og:url" content="local://launcher">
   <meta id="meta-d8ybyo" property="og:site_name" content="Streaming Homepage Design">
-  <title id="title-3hy8s2">Streaming Homepage Design</title>
+  <title id="title-3hy8s2">WindowsTV</title>
   <link rel="stylesheet" href="Streaming Homepage Design_files/b3d3abe4cf522313674e6c5349c6e060e9df1eff.css">
   <!-- add network status styles -->
   <style>
@@ -2428,6 +3174,27 @@
                 bgEl.style.backgroundRepeat = 'no-repeat';
               }
           }
+          window.applyWallpaperToBg = applyWallpaperToBg;
+          window.reloadProfileWallpaper = function() {
+            const fav = localStorage.getItem('favoriteWallpaper');
+            if (fav) {
+              let img = new Image();
+              img.onload = () => {
+                window.currentWallpaper = fav;
+                applyWallpaperToBg(fav);
+                if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
+              };
+              img.onerror = () => {
+                localStorage.removeItem('favoriteWallpaper');
+                tryApplyWallpaper();
+                if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
+              };
+              img.src = fav;
+            } else {
+              tryApplyWallpaper();
+              if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
+            }
+          };
 
           window.applyNextWallpaper = function() {
             const list = (Array.isArray(window.availableWallpapers) && window.availableWallpapers.length > 0)
@@ -2634,12 +3401,21 @@
                   <div class="profile-avatar-chip">
                     <div class="profile-avatar-ring" id="nav-avatar-ring">
                       <!-- Filled by JS -->
-                      <div class="xbox-initials-badge" id="nav-initials-badge">P</div>
+                      <div class="xbox-initials-badge" id="nav-initials-badge">W</div>
                     </div>
                     <span id="nav-gamertag" style="display: none;"></span>
                   </div>
                 </button>
 
+                <!-- Update Available Pill -->
+                <div id="update-status-badge" class="hidden" title="Click to view WindowsTV update">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span id="update-status-badge-text">Update</span>
+                </div>
                 <!-- Shutdown Timer Badge -->
                 <div id="shutdown-timer-badge" class="hidden" title="Click to manage shutdown timer">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2938,6 +3714,8 @@
           'power-menu-modal', 'power-timer-modal', 'settings-modal',
           'additional-settings-modal', 'modes-modal', 'utility-modal',
           'game-mode-instruction-modal', 'profile-modal', 'profile-remove-confirm-modal',
+          'switch-user-modal', 'create-profile-modal', 'switch-user-password-modal', 'profile-password-modal',
+          'updates-modal',
           'add-app-modal', 'delete-confirm-modal', 'full-reset-confirm-modal', 'remote-modal'
         ];
         for (const id of modalIds) {
@@ -3183,6 +3961,7 @@
         if (!recentSection || !recentList) return;
 
         if (recentApps.length === 0) {
+          recentList.innerHTML = '';
           recentSection.classList.add('hidden');
           refreshAppCache();
           return;
@@ -3930,6 +4709,8 @@
           openModesModal();
         } else if (action === 'utility') {
           openUtilityModal();
+        } else if (action === 'updates') {
+          if (typeof window.openUpdatesModal === 'function') window.openUpdatesModal();
         } else if (action === 'back-additional-settings') {
           closeAdditionalSettings();
         }
@@ -4510,6 +5291,20 @@
       loadRecentApps();
       renderRecentApps();
 
+      window._reloadLauncherProfileData = function () {
+        loadCustomApps();
+        renderCustomApps();
+        loadRecentApps();
+        renderRecentApps();
+        if (typeof applyUtilitySettings === 'function') applyUtilitySettings();
+        if (typeof window.reloadProfileWallpaper === 'function') window.reloadProfileWallpaper();
+        currentRow = 1;
+        colIndex = 0;
+        prevSelectedItem = null;
+        refreshAppCache();
+        updateSelection(true);
+      };
+
       if (window.chrome && window.chrome.webview) {
         window.chrome.webview.postMessage("get_pinned_apps");
       }
@@ -5031,7 +5826,7 @@
         }
 
         if (fullResetConfirmModal && !fullResetConfirmModal.classList.contains('hidden')) {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Right' || e.key === 'Left') {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Right' || e.key === 'Left') {
             window.fullResetConfirmIndex = (window.fullResetConfirmIndex === 0) ? 1 : 0;
             updateFullResetModalSelection();
             soundManager.play('navigate');
@@ -5265,6 +6060,170 @@
           return;
         }
 
+        const updatesModal = document.getElementById('updates-modal');
+        if (updatesModal && !updatesModal.classList.contains('hidden')) {
+          const btnPrimary = document.getElementById('btn-updates-primary');
+          const btnClose = document.getElementById('btn-updates-close');
+          const btns = [btnClose, btnPrimary].filter(b => b && !b.disabled);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeUpdatesModal === 'function') window.closeUpdatesModal();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (btns.length > 0) {
+              const cur = btns.indexOf(document.activeElement);
+              btns[(cur + 1) % btns.length]?.focus();
+              soundManager.play('navigate');
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (document.activeElement && btns.includes(document.activeElement)) {
+              document.activeElement.click();
+            } else if (btnPrimary && !btnPrimary.disabled) {
+              btnPrimary.click();
+            }
+          }
+          return;
+        }
+
+        const swPwdModal = document.getElementById('switch-user-password-modal');
+        if (swPwdModal && !swPwdModal.classList.contains('hidden')) {
+          const inp = document.getElementById('switch-password-input');
+          const btnUnlock = document.getElementById('btn-switch-pwd-unlock');
+          const btnCancel = document.getElementById('btn-switch-pwd-cancel');
+          const eyeBtn = document.getElementById('switch-pwd-eye-btn');
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closePasswordPrompt === 'function') window.closePasswordPrompt();
+          } else if (e.key === 'Enter') {
+            if (document.activeElement === btnCancel) {
+              e.preventDefault();
+              btnCancel.click();
+            } else if (document.activeElement === eyeBtn) {
+              e.preventDefault();
+              eyeBtn.click();
+            } else {
+              e.preventDefault();
+              if (btnUnlock) btnUnlock.click();
+            }
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const order = [inp, btnCancel, btnUnlock].filter(Boolean);
+            const cur = order.indexOf(document.activeElement);
+            const next = e.key === 'ArrowDown'
+              ? (cur + 1) % order.length
+              : (cur - 1 + order.length) % order.length;
+            if (order[next]) order[next].focus();
+            soundManager.play('navigate');
+          } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+            (document.activeElement === btnCancel || document.activeElement === btnUnlock)) {
+            e.preventDefault();
+            if (document.activeElement === btnCancel && btnUnlock) btnUnlock.focus();
+            else if (btnCancel) btnCancel.focus();
+            soundManager.play('navigate');
+          }
+          return;
+        }
+
+        const profPwdModal = document.getElementById('profile-password-modal');
+        if (profPwdModal && !profPwdModal.classList.contains('hidden')) {
+          const btnSave = document.getElementById('btn-prof-pwd-save');
+          const btnCancel = document.getElementById('btn-prof-pwd-cancel');
+          const btnRemove = document.getElementById('btn-prof-pwd-remove');
+          const curField = document.getElementById('prof-pwd-current-field');
+          const focusOrder = [
+            curField && !curField.classList.contains('hidden') ? document.getElementById('prof-pwd-current-input') : null,
+            document.getElementById('prof-pwd-new-input'),
+            document.getElementById('prof-pwd-confirm-input'),
+            btnRemove && !btnRemove.classList.contains('hidden') ? btnRemove : null,
+            btnCancel,
+            btnSave
+          ].filter(Boolean);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeManagePasswordModal === 'function') window.closeManagePasswordModal();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const cur = focusOrder.indexOf(document.activeElement);
+            const delta = e.key === 'ArrowDown' ? 1 : -1;
+            const next = cur === -1 ? 0 : (cur + delta + focusOrder.length) % focusOrder.length;
+            focusOrder[next]?.focus();
+            soundManager.play('navigate');
+          } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+            (document.activeElement === btnRemove || document.activeElement === btnCancel || document.activeElement === btnSave)) {
+            e.preventDefault();
+            const btns = [btnRemove && !btnRemove.classList.contains('hidden') ? btnRemove : null, btnCancel, btnSave].filter(Boolean);
+            const cur = btns.indexOf(document.activeElement);
+            const delta = e.key === 'ArrowRight' ? 1 : -1;
+            btns[(cur + delta + btns.length) % btns.length]?.focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+            e.preventDefault();
+            btnSave?.click();
+          }
+          return;
+        }
+
+        const createProfModal = document.getElementById('create-profile-modal');
+        if (createProfModal && !createProfModal.classList.contains('hidden')) {
+          const btnSave = document.getElementById('btn-create-profile-save');
+          const btnCancel = document.getElementById('btn-create-profile-cancel');
+          const focusOrder = [
+            document.getElementById('new-profile-name-input'),
+            document.getElementById('new-profile-password-input'),
+            document.getElementById('new-profile-confirm-input'),
+            btnCancel,
+            btnSave
+          ].filter(Boolean);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeCreateProfileModal === 'function') window.closeCreateProfileModal();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const cur = focusOrder.indexOf(document.activeElement);
+            const delta = e.key === 'ArrowDown' ? 1 : -1;
+            const next = cur === -1 ? 0 : (cur + delta + focusOrder.length) % focusOrder.length;
+            focusOrder[next]?.focus();
+            soundManager.play('navigate');
+          } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+            (document.activeElement === btnCancel || document.activeElement === btnSave)) {
+            e.preventDefault();
+            if (document.activeElement === btnCancel && btnSave) btnSave.focus();
+            else if (btnCancel) btnCancel.focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+            e.preventDefault();
+            btnSave?.click();
+          }
+          return;
+        }
+
+        const switchModal = document.getElementById('switch-user-modal');
+        if (switchModal && !switchModal.classList.contains('hidden')) {
+          const cards = Array.from(switchModal.querySelectorAll('.switch-profile-card'));
+          const closeBtn = document.getElementById('close-switch-user-btn');
+          const items = [...cards, closeBtn].filter(Boolean);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeSwitchUserModal === 'function') window.closeSwitchUserModal();
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const cur = items.indexOf(document.activeElement);
+            const delta = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+            const next = cur === -1 ? 0 : (cur + delta + items.length) % items.length;
+            if (items[next]) items[next].focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (document.activeElement && items.includes(document.activeElement)) {
+              document.activeElement.click();
+            } else if (cards[0]) {
+              cards[0].click();
+            }
+          }
+          return;
+        }
+
         const prModal = document.getElementById('profile-remove-confirm-modal');
         if (prModal && !prModal.classList.contains('hidden')) {
           const btnYes = document.getElementById('btn-profile-remove-yes');
@@ -5292,6 +6251,9 @@
             window.closeProfile();
             e.preventDefault();
           } else if (e.key === 'Delete' || e.key === 'Del') {
+            if (document.activeElement === document.getElementById('profile-username-input')) {
+              return;
+            }
             e.preventDefault();
             if (typeof window.openProfileRemoveModal === 'function') window.openProfileRemoveModal();
           } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -5304,6 +6266,9 @@
               document.getElementById('favorite-wallpaper-btn'),
               document.getElementById('remove-wallpaper-btn'),
               document.getElementById('change-wallpaper-btn'),
+              document.getElementById('switch-user-btn'),
+              document.getElementById('manage-password-btn'),
+              document.getElementById('lock-profile-btn'),
               document.getElementById('close-profile-btn')
             ].filter(el => el !== null);
             
@@ -5660,26 +6625,13 @@
       function updateFullResetModalSelection() {
         if (!btnFullResetYes || !btnFullResetNo) return;
 
-        // Reset all specific selection styles first
-        [btnFullResetYes, btnFullResetNo].forEach(btn => {
-          btn.style.border = '2px solid transparent';
-          btn.style.transform = 'scale(1)';
-          btn.style.opacity = '0.4';
-          btn.style.boxShadow = 'none';
-        });
+        btnFullResetYes.classList.toggle('selected', window.fullResetConfirmIndex === 0);
+        btnFullResetNo.classList.toggle('selected', window.fullResetConfirmIndex !== 0);
 
         if (window.fullResetConfirmIndex === 0) {
-          // Reset Selected
-          btnFullResetYes.style.borderColor = 'white';
-          btnFullResetYes.style.transform = 'scale(1.1)';
-          btnFullResetYes.style.opacity = '1';
-          btnFullResetYes.style.boxShadow = '0 0 50px rgba(220, 38, 38, 0.5)';
+          btnFullResetYes.focus();
         } else {
-          // Cancel Selected
-          btnFullResetNo.style.borderColor = 'white';
-          btnFullResetNo.style.transform = 'scale(1.1)';
-          btnFullResetNo.style.opacity = '1';
-          btnFullResetNo.style.boxShadow = '0 0 50px rgba(255, 255, 255, 0.2)';
+          btnFullResetNo.focus();
         }
       }
 
@@ -5697,9 +6649,34 @@
         setTimeout(() => { location.reload(); }, 2000);
       }
 
-      // Re-assign click handlers with state sync
-      if (btnFullResetYes) btnFullResetYes.onclick = () => { window.fullResetConfirmIndex = 0; performFullReset(); };
-      if (btnFullResetNo) btnFullResetNo.onclick = () => { window.fullResetConfirmIndex = 1; closeFullResetModal(); };
+      // Re-assign click, hover & backdrop handlers with state sync
+      if (btnFullResetYes) {
+        btnFullResetYes.onclick = () => { window.fullResetConfirmIndex = 0; performFullReset(); };
+        btnFullResetYes.onmouseenter = () => {
+          if (window.fullResetConfirmIndex !== 0) {
+            window.fullResetConfirmIndex = 0;
+            updateFullResetModalSelection();
+            soundManager.play('navigate');
+          }
+        };
+      }
+      if (btnFullResetNo) {
+        btnFullResetNo.onclick = () => { window.fullResetConfirmIndex = 1; closeFullResetModal(); };
+        btnFullResetNo.onmouseenter = () => {
+          if (window.fullResetConfirmIndex !== 1) {
+            window.fullResetConfirmIndex = 1;
+            updateFullResetModalSelection();
+            soundManager.play('navigate');
+          }
+        };
+      }
+      if (fullResetConfirmModal) {
+        fullResetConfirmModal.addEventListener('click', (e) => {
+          if (e.target === fullResetConfirmModal) {
+            closeFullResetModal();
+          }
+        });
+      }
 
       const settingsResetBtn = document.getElementById('settings-reset-btn');
       if (settingsResetBtn) settingsResetBtn.onclick = openFullResetModal;
@@ -6008,6 +6985,17 @@
         </div>
         <span>Modes</span>
       </div>
+      <!-- Updates -->
+      <div class="power-option liquid-glass-card" data-action="updates">
+        <div class="liquid-glass-icon">
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <span>Updates</span>
+      </div>
       <!-- Utility -->
       <div class="power-option liquid-glass-card" data-action="utility">
         <div class="liquid-glass-icon">
@@ -6185,49 +7173,39 @@
 
   <!-- Remove Profile Confirmation Modal -->
   <div id="profile-remove-confirm-modal"
-    class="hidden fixed inset-0 z-[260] flex items-center justify-center modal-background-opaque">
-    <div class="bg-[#1f1f1f] border border-gray-700 rounded-xl p-6 w-88 max-w-sm text-center shadow-2xl">
-      <h3 class="text-xl font-bold text-white mb-2">Remove Profile?</h3>
-      <p class="text-gray-400 mb-6 text-sm">This will remove your custom profile and restore the default profile.</p>
-      <div class="flex gap-4 justify-center">
-        <button id="btn-profile-remove-yes"
-          class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors border border-transparent focus:border-white">Remove</button>
-        <button id="btn-profile-remove-no"
-          class="px-6 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg font-medium transition-colors border border-transparent focus:border-white">Cancel</button>
+    class="hidden fixed inset-0 flex items-center justify-center p-4">
+    <div class="profile-remove-card">
+      <h3 class="profile-remove-title">Remove Profile?</h3>
+      <p class="profile-remove-desc">This will remove your custom profile and restore the default profile.</p>
+      <div class="profile-remove-actions">
+        <button type="button" id="btn-profile-remove-yes">Remove</button>
+        <button type="button" id="btn-profile-remove-no">Cancel</button>
       </div>
     </div>
   </div>
 
   <!-- Full Reset Confirmation Modal -->
   <div id="full-reset-confirm-modal"
-    class="hidden fixed inset-0 z-[1100] flex items-center justify-center modal-background-opaque"
-    style="z-index: 1100 !important;">
-    <div
-      class="bg-[#1a1a1a] border border-gray-800 rounded-2xl p-8 w-[450px] text-center shadow-[0_0_100px_rgba(0,0,0,0.8)] relative overflow-hidden">
+    class="hidden fixed inset-0 flex items-center justify-center">
+    <div class="full-reset-card">
       <!-- High Visibility Warning Banner -->
-      <div
-        class="absolute top-0 left-0 right-0 bg-red-600/90 text-white text-[10px] font-black tracking-[0.2em] py-1 uppercase">
+      <div class="full-reset-banner">
         Warning: Permanent System Action
       </div>
 
-      <div
-        class="w-24 h-24 bg-red-600/10 rounded-full flex items-center justify-center mx-auto mt-4 mb-6 border border-red-500/30 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff3b30"
-          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="full-reset-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ff453a"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
           <path d="M12 9v4" />
           <path d="M12 17h.01" />
         </svg>
       </div>
-      <h3 class="text-3xl font-light text-white mb-3">Reset All Data?</h3>
-      <p class="text-gray-400 mb-8 leading-relaxed">This will permanently remove all your custom apps and reset all
-        system settings. This action cannot be undone.</p>
-      <div class="flex gap-4">
-        <button id="btn-full-reset-yes"
-          class="flex-1 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-orange-900/20">Reset
-          Everything</button>
-        <button id="btn-full-reset-no"
-          class="flex-1 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-xl font-bold transition-all transform hover:scale-105 active:scale-95">Cancel</button>
+      <h3 class="full-reset-title">Reset All Data?</h3>
+      <p class="full-reset-desc">This will permanently remove all your custom apps, profiles, and reset all system settings. This action cannot be undone.</p>
+      <div class="full-reset-actions">
+        <button type="button" id="btn-full-reset-yes">Reset Everything</button>
+        <button type="button" id="btn-full-reset-no">Cancel</button>
       </div>
     </div>
   </div>
@@ -6523,7 +7501,7 @@
       <div class="xbox-modal-header" style="display:flex;align-items:center;justify-content:space-between;">
         <div>
           <div class="xbox-modal-title">Profile</div>
-          <div style="font-size:11px;color:rgba(224,242,254,0.7);margin-top:2px;">Prayas TV · Profile Settings</div>
+          <div style="font-size:11px;color:rgba(224,242,254,0.7);margin-top:2px;">WindowsTV · Profile Settings</div>
         </div>
         <button id="close-profile-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -6544,7 +7522,7 @@
             <img id="profile-pic-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
             <div class="xbox-initials-badge" id="modal-initials-badge"
               style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#0f172a;background:radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.85) 30%, rgba(186, 230, 253, 0.6) 65%, rgba(125, 211, 252, 0.45) 100%), rgba(255, 255, 255, 0.1);text-shadow:0 1px 2px rgba(255,255,255,0.9);user-select:none;">
-              P</div>
+              W</div>
             <div class="avatar-overlay">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
                 stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6605,10 +7583,256 @@
           <div id="wallpaper-status-hint" style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:6px;">Compressed &amp; added locally. Active on next boot.</div>
         </div>
 
+        <div class="profile-account-divider"></div>
+
+        <!-- Account Actions: Switch User & Password -->
+        <div class="profile-account-row">
+          <button type="button" id="switch-user-btn" class="xbox-favorite-btn profile-action-accent" tabindex="0" title="Switch or create a profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Switch User</span>
+          </button>
+          <button type="button" id="manage-password-btn" class="xbox-favorite-btn" tabindex="0" title="Set or change this profile's password">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span id="manage-password-btn-text">Set Password</span>
+          </button>
+          <button type="button" id="lock-profile-btn" class="xbox-favorite-btn" tabindex="0" title="Lock profile now">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Lock</span>
+          </button>
+        </div>
+
         <input type="file" id="profile-pic-input" accept="image/*" style="display:none;">
       </div>
     </div>
   </div>
+
+  <!-- Switch User Modal -->
+  <div id="switch-user-modal" class="hidden">
+    <div class="wtv-glass-dialog">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title">Switch User</div>
+          <div class="wtv-glass-dialog-subtitle">Choose a profile or create a brand-new one</div>
+        </div>
+        <button type="button" id="close-switch-user-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div id="switch-profiles-grid" class="switch-profiles-grid"></div>
+        <div class="switch-hint">Arrow keys to choose · Enter to switch · Esc to close</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Profile Modal -->
+  <div id="create-profile-modal" class="hidden">
+    <div class="wtv-glass-dialog compact">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title">New Profile</div>
+          <div class="wtv-glass-dialog-subtitle">Starts fresh with its own apps, wallpaper &amp; settings</div>
+        </div>
+        <button type="button" id="close-create-profile-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div class="create-avatar-picker">
+          <div class="switch-profile-avatar" id="new-profile-avatar-preview" style="cursor:pointer;" title="Upload avatar (optional)">
+            <span id="new-profile-avatar-initials">N</span>
+            <img id="new-profile-avatar-img" src="" alt="" style="display:none;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:#fff;">Profile Picture</div>
+            <div style="font-size:11.5px;color:rgba(224,242,254,0.6);margin:2px 0 8px;">Optional — click the circle to choose</div>
+            <input type="file" id="new-profile-pic-input" accept="image/*" style="display:none;">
+          </div>
+        </div>
+
+        <div class="wtv-field">
+          <label for="new-profile-name-input">Profile Name</label>
+          <input type="text" id="new-profile-name-input" class="wtv-input" placeholder="e.g., Alex" maxlength="32" autocomplete="off">
+        </div>
+
+        <div class="wtv-field">
+          <label for="new-profile-password-input">Password (optional)</label>
+          <div class="wtv-input-wrap">
+            <input type="password" id="new-profile-password-input" class="wtv-input has-toggle" placeholder="Required once when switching in" autocomplete="new-password">
+            <button type="button" id="new-profile-eye-btn" class="wtv-eye-btn" title="Show/hide password" aria-label="Show/hide password">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="wtv-field" id="new-profile-confirm-field">
+          <label for="new-profile-confirm-input">Confirm Password</label>
+          <input type="password" id="new-profile-confirm-input" class="wtv-input" placeholder="Re-enter password" autocomplete="new-password">
+        </div>
+
+        <div id="create-profile-error" class="wtv-form-error"></div>
+
+        <div class="wtv-dialog-actions">
+          <button type="button" id="btn-create-profile-cancel" class="wtv-btn">Cancel</button>
+          <button type="button" id="btn-create-profile-save" class="wtv-btn wtv-btn-primary">Create Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Prompt Modal (shown once when switching to a protected profile) -->
+  <div id="switch-user-password-modal" class="hidden">
+    <div class="wtv-glass-dialog compact" id="switch-user-password-dialog">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title" id="pwd-prompt-title">Unlock Profile</div>
+          <div class="wtv-glass-dialog-subtitle" id="pwd-prompt-subtitle">Enter password once to switch</div>
+        </div>
+        <button type="button" id="close-switch-pwd-btn" class="xbox-modal-close-btn" title="Cancel" aria-label="Cancel" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div class="pwd-hero">
+          <div class="pwd-avatar-wrap">
+            <div class="switch-profile-avatar" id="pwd-prompt-avatar">
+              <span id="pwd-prompt-initials">W</span>
+              <img id="pwd-prompt-img" src="" alt="" style="display:none;">
+            </div>
+            <div class="switch-profile-lock-badge" style="width:26px;height:26px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+          </div>
+          <div id="pwd-prompt-name" style="font-size:18px;font-weight:700;color:#fff;">Profile</div>
+        </div>
+
+        <div class="wtv-field">
+          <label for="switch-password-input">Password</label>
+          <div class="wtv-input-wrap">
+            <input type="password" id="switch-password-input" class="wtv-input has-toggle" placeholder="Enter password" autocomplete="current-password">
+            <button type="button" id="switch-pwd-eye-btn" class="wtv-eye-btn" title="Show/hide password" aria-label="Show/hide password">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="switch-password-error" class="wtv-form-error"></div>
+
+        <div class="wtv-dialog-actions">
+          <button type="button" id="btn-switch-pwd-cancel" class="wtv-btn">Cancel</button>
+          <button type="button" id="btn-switch-pwd-unlock" class="wtv-btn wtv-btn-primary">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Current Profile Password Modal -->
+  <div id="profile-password-modal" class="hidden">
+    <div class="wtv-glass-dialog compact">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title" id="prof-pwd-modal-title">Profile Password</div>
+          <div class="wtv-glass-dialog-subtitle" id="prof-pwd-modal-subtitle">Protect this profile when switching users</div>
+        </div>
+        <button type="button" id="close-prof-pwd-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div class="wtv-field" id="prof-pwd-current-field">
+          <label for="prof-pwd-current-input">Current Password</label>
+          <input type="password" id="prof-pwd-current-input" class="wtv-input" placeholder="Enter current password" autocomplete="current-password">
+        </div>
+        <div class="wtv-field">
+          <label for="prof-pwd-new-input">New Password</label>
+          <input type="password" id="prof-pwd-new-input" class="wtv-input" placeholder="Enter new password" autocomplete="new-password">
+        </div>
+        <div class="wtv-field">
+          <label for="prof-pwd-confirm-input">Confirm New Password</label>
+          <input type="password" id="prof-pwd-confirm-input" class="wtv-input" placeholder="Re-enter new password" autocomplete="new-password">
+        </div>
+        <div id="prof-pwd-error" class="wtv-form-error"></div>
+        <div class="wtv-dialog-actions">
+          <button type="button" id="btn-prof-pwd-remove" class="wtv-btn wtv-btn-danger hidden">Remove Lock</button>
+          <button type="button" id="btn-prof-pwd-cancel" class="wtv-btn">Cancel</button>
+          <button type="button" id="btn-prof-pwd-save" class="wtv-btn wtv-btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Updates Modal (Velopack) -->
+  <div id="updates-modal" class="hidden">
+    <div class="wtv-glass-dialog compact">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title">Software Updates</div>
+          <div class="wtv-glass-dialog-subtitle" id="updates-version-subtitle">WindowsTV · Checking version...</div>
+        </div>
+        <button type="button" id="close-updates-x-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div id="updates-status-text" style="font-size:14px;color:#e2e8f0;line-height:1.5;">Ready to check for updates.</div>
+        <div class="updates-progress-track hidden" id="updates-progress-track">
+          <div class="updates-progress-fill" id="updates-progress-fill"></div>
+        </div>
+        <div id="updates-progress-label" style="font-size:12px;color:rgba(224,242,254,0.65);min-height:18px;"></div>
+        <div class="wtv-dialog-actions" style="margin-top:14px;">
+          <button type="button" id="btn-updates-close" class="wtv-btn">Close</button>
+          <button type="button" id="btn-updates-primary" class="wtv-btn wtv-btn-primary">Check for Updates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Update Applying Transition Overlay -->
+  <div id="update-applying-overlay" class="hidden">
+    <div style="font-size:32px;font-weight:700;letter-spacing:-0.4px;" id="update-applying-title">Updating WindowsTV</div>
+    <div style="font-size:15px;color:rgba(224,242,254,0.72);">Installing update — restarting momentarily...</div>
+  </div>
+
+  <!-- Profile Switch Toast -->
+  <div id="profile-switch-toast"></div>
 
   <script>
     window._systemUsername = window._systemUsername || '';
@@ -6634,9 +7858,248 @@
       const heroTitle = document.getElementById('hero-title');
       const heroAvatar = document.getElementById('hero-avatar');
 
+      const PROFILES_KEY = 'wtv_profiles';
+      const ACTIVE_PROFILE_KEY = 'wtv_active_profile_id';
+      const PROFILE_DATA_PREFIX = 'wtv_profile_data_';
+      const PER_PROFILE_KEYS = [
+        'profileUsername',
+        'profilePic',
+        'customApps',
+        'recentApps',
+        'favoriteWallpaper',
+        'hideAppNames',
+        'showDashboard',
+        'showClockSeconds',
+        'theme'
+      ];
+
+      function generateSalt() {
+        const bytes = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      // Pure-JS SHA-256 fallback so hashing works even on file:// origins where crypto.subtle may be disabled
+      function sha256HexFallback(ascii) {
+        function rr(v, n) { return (v >>> n) | (v << (32 - n)); }
+        const utf8 = unescape(encodeURIComponent(ascii));
+        const words = [];
+        const bitLen = utf8.length * 8;
+        for (let i = 0; i < utf8.length; i++) {
+          words[i >> 2] |= (utf8.charCodeAt(i) & 0xff) << (24 - (i % 4) * 8);
+        }
+        words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+        words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen;
+
+        const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const W = new Array(64);
+        for (let i = 0; i < words.length; i += 16) {
+          for (let j = 0; j < 16; j++) W[j] = words[i + j] | 0;
+          for (let j = 16; j < 64; j++) {
+            const s0 = rr(W[j-15], 7) ^ rr(W[j-15], 18) ^ (W[j-15] >>> 3);
+            const s1 = rr(W[j-2], 17) ^ rr(W[j-2], 19) ^ (W[j-2] >>> 10);
+            W[j] = (W[j-16] + s0 + W[j-7] + s1) | 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let j = 0; j < 64; j++) {
+            const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + K[j] + W[j]) | 0;
+            const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0;
+            d = c; c = b; b = a; a = (t1 + t2) | 0;
+          }
+          H[0] = (H[0]+a)|0; H[1] = (H[1]+b)|0; H[2] = (H[2]+c)|0; H[3] = (H[3]+d)|0;
+          H[4] = (H[4]+e)|0; H[5] = (H[5]+f)|0; H[6] = (H[6]+g)|0; H[7] = (H[7]+h)|0;
+        }
+        return H.map(x => ((x >>> 0).toString(16)).padStart(8, '0')).join('');
+      }
+
+      async function hashPassword(password, salt) {
+        const input = `${salt}:${password}`;
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          try {
+            const data = new TextEncoder().encode(input);
+            const buf = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          } catch (_) { /* fall back below */ }
+        }
+        return sha256HexFallback(input);
+      }
+
+      function readProfilesList() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PROFILES_KEY) || '[]');
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (_) {}
+        return [];
+      }
+
+      function writeProfilesList(list) {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      }
+
+      function getActiveProfileId() {
+        return localStorage.getItem(ACTIVE_PROFILE_KEY) || 'default';
+      }
+
+      function getActiveProfile() {
+        const list = readProfilesList();
+        const id = getActiveProfileId();
+        return list.find(p => p.id === id) || list[0] || null;
+      }
+
+      function ensureDefaultProfileInitialized() {
+        let list = readProfilesList();
+        if (list.length === 0) {
+          const initialName = localStorage.getItem('profileUsername') || '';
+          const initialPic = localStorage.getItem('profilePic') || '';
+          list = [{
+            id: 'default',
+            name: initialName,
+            avatar: initialPic,
+            passwordHash: '',
+            passwordSalt: '',
+            createdAt: Date.now()
+          }];
+          writeProfilesList(list);
+          localStorage.setItem(ACTIVE_PROFILE_KEY, 'default');
+        } else if (!localStorage.getItem(ACTIVE_PROFILE_KEY) || !list.some(p => p.id === localStorage.getItem(ACTIVE_PROFILE_KEY))) {
+          localStorage.setItem(ACTIVE_PROFILE_KEY, list[0].id);
+        }
+      }
+
+      function captureCurrentProfileSnapshot() {
+        const snap = {};
+        for (const k of PER_PROFILE_KEYS) {
+          const val = localStorage.getItem(k);
+          if (val !== null) snap[k] = val;
+        }
+        return snap;
+      }
+
+      function saveActiveProfileSnapshot() {
+        const id = getActiveProfileId();
+        localStorage.setItem(PROFILE_DATA_PREFIX + id, JSON.stringify(captureCurrentProfileSnapshot()));
+      }
+
+      function applyProfileSnapshotToLiveStorage(snap) {
+        const data = snap && typeof snap === 'object' ? snap : {};
+        for (const k of PER_PROFILE_KEYS) {
+          if (Object.prototype.hasOwnProperty.call(data, k) && data[k] !== null && data[k] !== undefined) {
+            localStorage.setItem(k, data[k]);
+          } else {
+            localStorage.removeItem(k);
+          }
+        }
+      }
+
+      function syncActiveProfileMetadata() {
+        const list = readProfilesList();
+        const id = getActiveProfileId();
+        const idx = list.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        list[idx].name = localStorage.getItem('profileUsername') || '';
+        list[idx].avatar = localStorage.getItem('profilePic') || '';
+        writeProfilesList(list);
+        updatePasswordButtonLabel();
+      }
+
+      function getProfileDisplayName(profile) {
+        if (!profile) return 'User';
+        if (profile.name && profile.name.trim()) return profile.name.trim();
+        if (profile.id === 'default') return window._systemUsername || 'Default';
+        return 'Profile';
+      }
+
+      function updatePasswordButtonLabel() {
+        const lbl = document.getElementById('manage-password-btn-text');
+        const active = getActiveProfile();
+        if (lbl) {
+          lbl.textContent = (active && active.passwordHash) ? 'Change Password' : 'Set Password';
+        }
+      }
+
+      let toastTimerId = null;
+      function showProfileToast(msg) {
+        const toast = document.getElementById('profile-switch-toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(() => toast.classList.remove('show'), 2300);
+      }
+
+      function performProfileSwitch(targetId, closeAll = true) {
+        const list = readProfilesList();
+        const target = list.find(p => p.id === targetId);
+        if (!target) return;
+
+        // Save outgoing profile's complete state before loading target
+        saveActiveProfileSnapshot();
+        syncActiveProfileMetadata();
+
+        // Load incoming profile's snapshot into active localStorage keys
+        let incomingSnap = {};
+        try {
+          incomingSnap = JSON.parse(localStorage.getItem(PROFILE_DATA_PREFIX + targetId) || '{}');
+        } catch (_) { incomingSnap = {}; }
+
+        // Ensure username/avatar stay consistent with profile entry
+        if (!Object.prototype.hasOwnProperty.call(incomingSnap, 'profileUsername') && target.name) {
+          incomingSnap.profileUsername = target.name;
+        }
+        if (!Object.prototype.hasOwnProperty.call(incomingSnap, 'profilePic') && target.avatar) {
+          incomingSnap.profilePic = target.avatar;
+        }
+        if (!Object.prototype.hasOwnProperty.call(incomingSnap, 'theme')) {
+          incomingSnap.theme = 'light';
+        }
+
+        applyProfileSnapshotToLiveStorage(incomingSnap);
+        localStorage.setItem(ACTIVE_PROFILE_KEY, targetId);
+
+        updateUIWithProfile(true);
+        updatePasswordButtonLabel();
+        if (typeof window._reloadLauncherProfileData === 'function') {
+          window._reloadLauncherProfileData();
+        }
+        if (typeof window.updateFavoriteButtonUI === 'function') {
+          window.updateFavoriteButtonUI();
+        }
+
+        if (closeAll) {
+          document.getElementById('switch-user-password-modal')?.classList.add('hidden');
+          document.getElementById('create-profile-modal')?.classList.add('hidden');
+          document.getElementById('switch-user-modal')?.classList.add('hidden');
+          profileModal?.classList.add('hidden');
+        }
+
+        showProfileToast(`Switched to ${getProfileDisplayName(target)}`);
+      }
+
+      ensureDefaultProfileInitialized();
+      saveActiveProfileSnapshot();
+
       // --- Helper: get initials (up to 2 chars) ---
       function getInitials(name) {
-        if (!name) return 'P';
+        if (!name) return 'W';
         const parts = name.trim().split(/\s+/);
         if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
         return name.trim().slice(0, 2).toUpperCase();
@@ -6654,7 +8117,7 @@
         const uname = localStorage.getItem('profileUsername');
         const effectiveName = uname || window._systemUsername || '';
         const upic = localStorage.getItem('profilePic');
-        const initials = getInitials(effectiveName || 'P');
+        const initials = getInitials(effectiveName || 'W');
 
         if (uname) {
           if (navAppTitle) navAppTitle.textContent = `${uname} TV`;
@@ -6662,7 +8125,7 @@
           if (heroTitle) heroTitle.textContent = window.getTimeBasedGreeting ? window.getTimeBasedGreeting(uname) : `Welcome, ${uname}`;
           if (syncInput && usernameInput) usernameInput.value = uname;
         } else {
-          if (navAppTitle) navAppTitle.textContent = 'Prayas TV';
+          if (navAppTitle) navAppTitle.textContent = 'WindowsTV';
           if (heroSubtitle) heroSubtitle.textContent = 'Home';
           if (heroTitle) heroTitle.textContent = window.getTimeBasedGreeting ? window.getTimeBasedGreeting(effectiveName) : (effectiveName ? `Welcome, ${effectiveName}` : 'Welcome,');
           if (syncInput && usernameInput) usernameInput.value = '';
@@ -6707,6 +8170,718 @@
 
       window._refreshProfileUI = updateUIWithProfile;
       updateUIWithProfile(true);
+      updatePasswordButtonLabel();
+
+      // --- Switch User, Create Profile & Password Modals ---
+      const switchUserBtn = document.getElementById('switch-user-btn');
+      const managePasswordBtn = document.getElementById('manage-password-btn');
+      const lockProfileBtn = document.getElementById('lock-profile-btn');
+      const switchUserModal = document.getElementById('switch-user-modal');
+      const closeSwitchUserBtn = document.getElementById('close-switch-user-btn');
+      const switchProfilesGrid = document.getElementById('switch-profiles-grid');
+
+      const createProfileModal = document.getElementById('create-profile-modal');
+      const closeCreateProfileBtn = document.getElementById('close-create-profile-btn');
+      const newProfileAvatarPreview = document.getElementById('new-profile-avatar-preview');
+      const newProfileAvatarInitials = document.getElementById('new-profile-avatar-initials');
+      const newProfileAvatarImg = document.getElementById('new-profile-avatar-img');
+      const newProfilePicInput = document.getElementById('new-profile-pic-input');
+      const newProfileNameInput = document.getElementById('new-profile-name-input');
+      const newProfilePasswordInput = document.getElementById('new-profile-password-input');
+      const newProfileConfirmInput = document.getElementById('new-profile-confirm-input');
+      const newProfileEyeBtn = document.getElementById('new-profile-eye-btn');
+      const createProfileError = document.getElementById('create-profile-error');
+      const btnCreateProfileCancel = document.getElementById('btn-create-profile-cancel');
+      const btnCreateProfileSave = document.getElementById('btn-create-profile-save');
+      let pendingNewProfileAvatar = '';
+
+      const switchPwdModal = document.getElementById('switch-user-password-modal');
+      const switchPwdDialog = document.getElementById('switch-user-password-dialog');
+      const closeSwitchPwdBtn = document.getElementById('close-switch-pwd-btn');
+      const pwdPromptTitle = document.getElementById('pwd-prompt-title');
+      const pwdPromptSubtitle = document.getElementById('pwd-prompt-subtitle');
+      const pwdPromptInitials = document.getElementById('pwd-prompt-initials');
+      const pwdPromptImg = document.getElementById('pwd-prompt-img');
+      const pwdPromptName = document.getElementById('pwd-prompt-name');
+      const switchPasswordInput = document.getElementById('switch-password-input');
+      const switchPwdEyeBtn = document.getElementById('switch-pwd-eye-btn');
+      const switchPasswordError = document.getElementById('switch-password-error');
+      const btnSwitchPwdCancel = document.getElementById('btn-switch-pwd-cancel');
+      const btnSwitchPwdUnlock = document.getElementById('btn-switch-pwd-unlock');
+      let pendingPwdProfile = null;
+      let pendingPwdCallback = null;
+      let isPwdHardLocked = false;
+
+      const profPwdModal = document.getElementById('profile-password-modal');
+      const closeProfPwdBtn = document.getElementById('close-prof-pwd-btn');
+      const profPwdModalTitle = document.getElementById('prof-pwd-modal-title');
+      const profPwdModalSubtitle = document.getElementById('prof-pwd-modal-subtitle');
+      const profPwdCurrentField = document.getElementById('prof-pwd-current-field');
+      const profPwdCurrentInput = document.getElementById('prof-pwd-current-input');
+      const profPwdNewInput = document.getElementById('prof-pwd-new-input');
+      const profPwdConfirmInput = document.getElementById('prof-pwd-confirm-input');
+      const profPwdError = document.getElementById('prof-pwd-error');
+      const btnProfPwdRemove = document.getElementById('btn-prof-pwd-remove');
+      const btnProfPwdCancel = document.getElementById('btn-prof-pwd-cancel');
+      const btnProfPwdSave = document.getElementById('btn-prof-pwd-save');
+
+      function setAvatarContent(initialsEl, imgEl, name, avatar) {
+        if (avatar) {
+          if (imgEl) { imgEl.src = avatar; imgEl.style.display = 'block'; }
+          if (initialsEl) initialsEl.style.display = 'none';
+        } else {
+          if (imgEl) imgEl.style.display = 'none';
+          if (initialsEl) { initialsEl.style.display = 'inline'; initialsEl.textContent = getInitials(name || 'W'); }
+        }
+      }
+
+      function togglePasswordVisibility(inputEl) {
+        if (!inputEl) return;
+        inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+      }
+
+      function renderSwitchUserGrid() {
+        if (!switchProfilesGrid) return;
+        syncActiveProfileMetadata();
+        const profiles = readProfilesList();
+        const activeId = getActiveProfileId();
+        switchProfilesGrid.innerHTML = '';
+
+        profiles.forEach(p => {
+          const isActive = p.id === activeId;
+          const displayName = getProfileDisplayName(p);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'switch-profile-card' + (isActive ? ' is-active' : '');
+          card.tabIndex = 0;
+
+          if (p.id !== 'default') {
+            const delBtn = document.createElement('span');
+            delBtn.className = 'switch-profile-delete-btn';
+            delBtn.title = 'Delete profile';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              requestDeleteProfile(p.id);
+            });
+            card.appendChild(delBtn);
+          }
+
+          const avatarWrap = document.createElement('div');
+          avatarWrap.style.position = 'relative';
+          const av = document.createElement('div');
+          av.className = 'switch-profile-avatar';
+          if (p.avatar) {
+            const img = document.createElement('img');
+            img.src = p.avatar;
+            img.alt = displayName;
+            av.appendChild(img);
+          } else {
+            av.textContent = getInitials(displayName);
+          }
+          avatarWrap.appendChild(av);
+
+          if (p.passwordHash) {
+            const lock = document.createElement('div');
+            lock.className = 'switch-profile-lock-badge';
+            lock.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+            avatarWrap.appendChild(lock);
+          }
+          card.appendChild(avatarWrap);
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'switch-profile-name';
+          nameEl.textContent = displayName;
+          card.appendChild(nameEl);
+
+          const pill = document.createElement('div');
+          pill.className = 'switch-profile-pill' + (isActive ? ' active' : '');
+          pill.textContent = isActive ? 'Active' : (p.passwordHash ? 'Locked' : 'Switch');
+          card.appendChild(pill);
+
+          card.addEventListener('click', () => requestProfileSwitch(p.id));
+          switchProfilesGrid.appendChild(card);
+        });
+
+        // Add "+ New Profile" card
+        const addCard = document.createElement('button');
+        addCard.type = 'button';
+        addCard.className = 'switch-profile-card add-profile-card';
+        addCard.tabIndex = 0;
+        addCard.innerHTML =
+          '<div class="switch-profile-avatar add-avatar">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+          '</div>' +
+          '<div class="switch-profile-name">New Profile</div>' +
+          '<div class="switch-profile-pill">Add</div>';
+        addCard.addEventListener('click', openCreateProfileModal);
+        switchProfilesGrid.appendChild(addCard);
+      }
+
+      window.openSwitchUserModal = function () {
+        if (!switchUserModal) return;
+        if (window.soundManager) window.soundManager.play('select');
+        renderSwitchUserGrid();
+        switchUserModal.classList.remove('hidden');
+        const firstCard = switchProfilesGrid?.querySelector('.switch-profile-card');
+        if (firstCard) firstCard.focus();
+      };
+
+      window.closeSwitchUserModal = function () {
+        if (!switchUserModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        switchUserModal.classList.add('hidden');
+        if (profileModal && !profileModal.classList.contains('hidden') && switchUserBtn) {
+          switchUserBtn.focus();
+        }
+      };
+
+      function openPasswordPrompt(profile, title, subtitle, unlockLabel, onSuccess, hardLock = false) {
+        if (!switchPwdModal || !profile) return;
+        pendingPwdProfile = profile;
+        pendingPwdCallback = onSuccess;
+        isPwdHardLocked = !!hardLock;
+        const displayName = getProfileDisplayName(profile);
+        if (pwdPromptTitle) pwdPromptTitle.textContent = title || 'Unlock Profile';
+        if (pwdPromptSubtitle) pwdPromptSubtitle.textContent = subtitle || 'Enter password once to switch';
+        if (pwdPromptName) pwdPromptName.textContent = displayName;
+        setAvatarContent(pwdPromptInitials, pwdPromptImg, displayName, profile.avatar);
+        if (btnSwitchPwdUnlock) btnSwitchPwdUnlock.textContent = unlockLabel || 'Unlock';
+        if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.toggle('hidden', isPwdHardLocked);
+        if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.toggle('hidden', isPwdHardLocked);
+        if (switchPasswordInput) {
+          switchPasswordInput.value = '';
+          switchPasswordInput.type = 'password';
+        }
+        if (switchPasswordError) switchPasswordError.textContent = '';
+        switchPwdModal.classList.remove('hidden');
+        setTimeout(() => switchPasswordInput?.focus(), 20);
+      }
+
+      window.closePasswordPrompt = function () {
+        if (!switchPwdModal || isPwdHardLocked) return;
+        if (window.soundManager) window.soundManager.play('back');
+        switchPwdModal.classList.add('hidden');
+        pendingPwdProfile = null;
+        pendingPwdCallback = null;
+        if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.remove('hidden');
+        if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.remove('hidden');
+        if (switchUserModal && !switchUserModal.classList.contains('hidden')) {
+          switchProfilesGrid?.querySelector('.switch-profile-card')?.focus();
+        }
+      };
+
+      async function verifyAndRunPasswordPrompt() {
+        if (!pendingPwdProfile || !switchPasswordInput) return;
+        const entered = switchPasswordInput.value;
+        if (!entered) {
+          if (switchPasswordError) switchPasswordError.textContent = 'Please enter the password.';
+          triggerPwdShake();
+          return;
+        }
+        const computed = await hashPassword(entered, pendingPwdProfile.passwordSalt || '');
+        if (computed !== pendingPwdProfile.passwordHash) {
+          if (window.soundManager) window.soundManager.play('back');
+          if (switchPasswordError) switchPasswordError.textContent = 'Incorrect password. Please try again.';
+          switchPasswordInput.select();
+          triggerPwdShake();
+          return;
+        }
+        const cb = pendingPwdCallback;
+        pendingPwdProfile = null;
+        pendingPwdCallback = null;
+        isPwdHardLocked = false;
+        if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.remove('hidden');
+        if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.remove('hidden');
+        switchPwdModal.classList.add('hidden');
+        if (window.soundManager) window.soundManager.play('select');
+        if (typeof cb === 'function') cb();
+      }
+
+      function triggerPwdShake() {
+        if (!switchPwdDialog) return;
+        switchPwdDialog.classList.remove('pwd-shake');
+        void switchPwdDialog.offsetWidth;
+        switchPwdDialog.classList.add('pwd-shake');
+      }
+
+      function requestProfileSwitch(profileId) {
+        const activeId = getActiveProfileId();
+        if (profileId === activeId) {
+          window.closeSwitchUserModal();
+          return;
+        }
+        const target = readProfilesList().find(p => p.id === profileId);
+        if (!target) return;
+        if (target.passwordHash) {
+          openPasswordPrompt(
+            target,
+            'Unlock Profile',
+            'Enter password once to switch to this profile',
+            'Unlock',
+            () => performProfileSwitch(profileId, true)
+          );
+        } else {
+          if (window.soundManager) window.soundManager.play('select');
+          performProfileSwitch(profileId, true);
+        }
+      }
+
+      function deleteProfileById(profileId) {
+        if (profileId === 'default') return;
+        let list = readProfilesList();
+        const wasActive = getActiveProfileId() === profileId;
+        list = list.filter(p => p.id !== profileId);
+        writeProfilesList(list);
+        localStorage.removeItem(PROFILE_DATA_PREFIX + profileId);
+        if (wasActive) {
+          const fallback = list[0]?.id || 'default';
+          let fallbackSnap = {};
+          try { fallbackSnap = JSON.parse(localStorage.getItem(PROFILE_DATA_PREFIX + fallback) || '{}'); } catch (_) {}
+          if (!Object.prototype.hasOwnProperty.call(fallbackSnap, 'theme')) {
+            fallbackSnap.theme = 'light';
+          }
+          applyProfileSnapshotToLiveStorage(fallbackSnap);
+          localStorage.setItem(ACTIVE_PROFILE_KEY, fallback);
+          updateUIWithProfile(true);
+          updatePasswordButtonLabel();
+          if (typeof window._reloadLauncherProfileData === 'function') window._reloadLauncherProfileData();
+          if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
+        }
+        renderSwitchUserGrid();
+        showProfileToast('Profile removed');
+      }
+
+      function requestDeleteProfile(profileId) {
+        const list = readProfilesList();
+        const target = list.find(p => p.id === profileId);
+        if (!target || target.id === 'default') return;
+        const needDefaultUnlock = (getActiveProfileId() === profileId) && (() => {
+          const def = list.find(p => p.id === 'default');
+          return !!(def && def.passwordHash);
+        })();
+        const proceed = () => {
+          if (needDefaultUnlock) {
+            const def = readProfilesList().find(p => p.id === 'default');
+            if (def && def.passwordHash) {
+              openPasswordPrompt(def, 'Unlock Default Profile', 'Enter Default profile password to switch back', 'Unlock', () => deleteProfileById(profileId));
+              return;
+            }
+          }
+          deleteProfileById(profileId);
+        };
+        if (target.passwordHash) {
+          openPasswordPrompt(
+            target,
+            'Confirm Deletion',
+            'Enter this profile\'s password to delete it',
+            'Delete',
+            proceed
+          );
+        } else {
+          proceed();
+        }
+      }
+
+      function openCreateProfileModal() {
+        if (!createProfileModal) return;
+        if (window.soundManager) window.soundManager.play('select');
+        pendingNewProfileAvatar = '';
+        if (newProfileNameInput) newProfileNameInput.value = '';
+        if (newProfilePasswordInput) { newProfilePasswordInput.value = ''; newProfilePasswordInput.type = 'password'; }
+        if (newProfileConfirmInput) newProfileConfirmInput.value = '';
+        if (newProfilePicInput) newProfilePicInput.value = '';
+        if (createProfileError) createProfileError.textContent = '';
+        setAvatarContent(newProfileAvatarInitials, newProfileAvatarImg, 'N', '');
+        createProfileModal.classList.remove('hidden');
+        setTimeout(() => newProfileNameInput?.focus(), 20);
+      }
+
+      window.closeCreateProfileModal = function () {
+        if (!createProfileModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        createProfileModal.classList.add('hidden');
+        if (switchUserModal && !switchUserModal.classList.contains('hidden')) {
+          switchProfilesGrid?.querySelector('.add-profile-card')?.focus();
+        }
+      };
+
+      async function saveNewProfile() {
+        const name = (newProfileNameInput?.value || '').trim();
+        const pwd = newProfilePasswordInput?.value || '';
+        const confirmPwd = newProfileConfirmInput?.value || '';
+
+        if (!name) {
+          if (createProfileError) createProfileError.textContent = 'Please enter a profile name.';
+          newProfileNameInput?.focus();
+          return;
+        }
+        if (pwd && pwd !== confirmPwd) {
+          if (createProfileError) createProfileError.textContent = 'Passwords do not match.';
+          newProfileConfirmInput?.focus();
+          return;
+        }
+
+        // Save outgoing profile before creating & switching into the new blank one
+        saveActiveProfileSnapshot();
+        syncActiveProfileMetadata();
+
+        let salt = '';
+        let hash = '';
+        if (pwd) {
+          salt = generateSalt();
+          hash = await hashPassword(pwd, salt);
+        }
+
+        const newId = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        const newProfile = {
+          id: newId,
+          name: name,
+          avatar: pendingNewProfileAvatar || '',
+          passwordHash: hash,
+          passwordSalt: salt,
+          createdAt: Date.now()
+        };
+
+        const list = readProfilesList();
+        list.push(newProfile);
+        writeProfilesList(list);
+
+        // Fresh empty snapshot for the new profile
+        const freshSnap = {
+          profileUsername: name,
+          customApps: '[]',
+          recentApps: '[]',
+          theme: 'light'
+        };
+        if (pendingNewProfileAvatar) {
+          freshSnap.profilePic = pendingNewProfileAvatar;
+        }
+        localStorage.setItem(PROFILE_DATA_PREFIX + newId, JSON.stringify(freshSnap));
+
+        if (window.soundManager) window.soundManager.play('select');
+        performProfileSwitch(newId, true);
+      }
+
+      window.openManagePasswordModal = function () {
+        if (!profPwdModal) return;
+        const active = getActiveProfile();
+        if (!active) return;
+        if (window.soundManager) window.soundManager.play('select');
+        const hasPwd = !!active.passwordHash;
+        if (profPwdModalTitle) profPwdModalTitle.textContent = hasPwd ? 'Change Password' : 'Set Password';
+        if (profPwdModalSubtitle) profPwdModalSubtitle.textContent = hasPwd ? 'Update or remove password lock for this profile' : 'Require this password once when switching into this profile';
+        if (profPwdCurrentField) profPwdCurrentField.classList.toggle('hidden', !hasPwd);
+        if (btnProfPwdRemove) btnProfPwdRemove.classList.toggle('hidden', !hasPwd);
+        if (profPwdCurrentInput) profPwdCurrentInput.value = '';
+        if (profPwdNewInput) profPwdNewInput.value = '';
+        if (profPwdConfirmInput) profPwdConfirmInput.value = '';
+        if (profPwdError) profPwdError.textContent = '';
+        profPwdModal.classList.remove('hidden');
+        setTimeout(() => (hasPwd ? profPwdCurrentInput : profPwdNewInput)?.focus(), 20);
+      };
+
+      window.closeManagePasswordModal = function () {
+        if (!profPwdModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        profPwdModal.classList.add('hidden');
+        if (profileModal && !profileModal.classList.contains('hidden') && managePasswordBtn) {
+          managePasswordBtn.focus();
+        }
+      };
+
+      async function saveActiveProfilePassword() {
+        const list = readProfilesList();
+        const id = getActiveProfileId();
+        const idx = list.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        const active = list[idx];
+        const hasPwd = !!active.passwordHash;
+
+        if (hasPwd) {
+          const cur = profPwdCurrentInput?.value || '';
+          const check = await hashPassword(cur, active.passwordSalt || '');
+          if (check !== active.passwordHash) {
+            if (profPwdError) profPwdError.textContent = 'Current password is incorrect.';
+            profPwdCurrentInput?.focus();
+            return;
+          }
+        }
+
+        const nextPwd = profPwdNewInput?.value || '';
+        const nextConfirm = profPwdConfirmInput?.value || '';
+        if (!nextPwd) {
+          if (profPwdError) profPwdError.textContent = 'Enter a new password (or click Remove Lock).';
+          profPwdNewInput?.focus();
+          return;
+        }
+        if (nextPwd !== nextConfirm) {
+          if (profPwdError) profPwdError.textContent = 'New passwords do not match.';
+          profPwdConfirmInput?.focus();
+          return;
+        }
+
+        const salt = generateSalt();
+        list[idx].passwordSalt = salt;
+        list[idx].passwordHash = await hashPassword(nextPwd, salt);
+        writeProfilesList(list);
+        updatePasswordButtonLabel();
+        profPwdModal.classList.add('hidden');
+        if (window.soundManager) window.soundManager.play('select');
+        showProfileToast(hasPwd ? 'Password updated' : 'Profile password set');
+      }
+
+      async function removeActiveProfilePassword() {
+        const list = readProfilesList();
+        const id = getActiveProfileId();
+        const idx = list.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        const active = list[idx];
+        if (active.passwordHash) {
+          const cur = profPwdCurrentInput?.value || '';
+          const check = await hashPassword(cur, active.passwordSalt || '');
+          if (check !== active.passwordHash) {
+            if (profPwdError) profPwdError.textContent = 'Enter current password to remove lock.';
+            profPwdCurrentInput?.focus();
+            return;
+          }
+        }
+        list[idx].passwordSalt = '';
+        list[idx].passwordHash = '';
+        writeProfilesList(list);
+        updatePasswordButtonLabel();
+        profPwdModal.classList.add('hidden');
+        if (window.soundManager) window.soundManager.play('select');
+        showProfileToast('Password lock removed');
+      }
+
+      window.lockActiveProfile = function () {
+        const active = getActiveProfile();
+        if (!active) return;
+        if (!active.passwordHash) {
+          showProfileToast('Set a password first to lock this profile');
+          window.openManagePasswordModal();
+          return;
+        }
+        profileModal?.classList.add('hidden');
+        if (window.soundManager) window.soundManager.play('select');
+        openPasswordPrompt(
+          active,
+          'Profile Locked',
+          'Enter your password to unlock',
+          'Unlock',
+          () => {
+            showProfileToast('Profile unlocked');
+          },
+          true
+        );
+      };
+
+      if (switchUserBtn) switchUserBtn.addEventListener('click', window.openSwitchUserModal);
+      if (managePasswordBtn) managePasswordBtn.addEventListener('click', window.openManagePasswordModal);
+      if (lockProfileBtn) lockProfileBtn.addEventListener('click', window.lockActiveProfile);
+
+      // --- Velopack Software Updates UI Controller ---
+      const updatesModal = document.getElementById('updates-modal');
+      const updatesBadge = document.getElementById('update-status-badge');
+      const updatesBadgeText = document.getElementById('update-status-badge-text');
+      const updatesSubtitle = document.getElementById('updates-version-subtitle');
+      const updatesStatusText = document.getElementById('updates-status-text');
+      const updatesProgressTrack = document.getElementById('updates-progress-track');
+      const updatesProgressFill = document.getElementById('updates-progress-fill');
+      const updatesProgressLabel = document.getElementById('updates-progress-label');
+      const btnUpdatesPrimary = document.getElementById('btn-updates-primary');
+      const btnUpdatesClose = document.getElementById('btn-updates-close');
+      const closeUpdatesXBtn = document.getElementById('close-updates-x-btn');
+      const updateApplyingOverlay = document.getElementById('update-applying-overlay');
+      const updateApplyingTitle = document.getElementById('update-applying-title');
+
+      let currentUpdateState = 'idle';
+
+      window.openUpdatesModal = function () {
+        if (!updatesModal) return;
+        if (window.soundManager) window.soundManager.play('select');
+        updatesModal.classList.remove('hidden');
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage('get_update_status');
+          if (currentUpdateState === 'idle' || currentUpdateState === 'up_to_date' || currentUpdateState === 'error') {
+            window.chrome.webview.postMessage('check_updates');
+          }
+        }
+        btnUpdatesPrimary?.focus();
+      };
+
+      window.closeUpdatesModal = function () {
+        if (!updatesModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        updatesModal.classList.add('hidden');
+      };
+
+      window.onUpdateStatus = function (data) {
+        if (!data || typeof data !== 'object') return;
+        currentUpdateState = data.state || 'idle';
+        const curVer = data.currentVersion ? `v${data.currentVersion}` : 'WindowsTV';
+        const availVer = data.availableVersion ? `v${data.availableVersion}` : '';
+        const pct = Math.max(0, Math.min(100, Number(data.progress || 0)));
+
+        if (updatesSubtitle) {
+          updatesSubtitle.textContent = availVer ? `${curVer} → ${availVer}` : `Current version: ${curVer}`;
+        }
+        if (updatesStatusText && data.message) {
+          updatesStatusText.textContent = data.message;
+        }
+
+        if (updatesProgressTrack && updatesProgressFill && updatesProgressLabel) {
+          if (currentUpdateState === 'downloading') {
+            updatesProgressTrack.classList.remove('hidden');
+            updatesProgressFill.style.width = `${pct}%`;
+            updatesProgressLabel.textContent = `${pct}% downloaded`;
+          } else if (currentUpdateState === 'ready') {
+            updatesProgressTrack.classList.remove('hidden');
+            updatesProgressFill.style.width = '100%';
+            updatesProgressLabel.textContent = 'Ready to install and restart';
+          } else {
+            updatesProgressTrack.classList.add('hidden');
+            updatesProgressFill.style.width = '0%';
+            updatesProgressLabel.textContent = '';
+          }
+        }
+
+        if (btnUpdatesPrimary) {
+          if (currentUpdateState === 'checking') {
+            btnUpdatesPrimary.disabled = true;
+            btnUpdatesPrimary.textContent = 'Checking...';
+          } else if (currentUpdateState === 'available') {
+            btnUpdatesPrimary.disabled = false;
+            btnUpdatesPrimary.textContent = availVer ? `Download ${availVer}` : 'Download Update';
+          } else if (currentUpdateState === 'downloading') {
+            btnUpdatesPrimary.disabled = true;
+            btnUpdatesPrimary.textContent = `Downloading ${pct}%`;
+          } else if (currentUpdateState === 'ready') {
+            btnUpdatesPrimary.disabled = false;
+            btnUpdatesPrimary.textContent = 'Restart to Update';
+          } else if (currentUpdateState === 'applying') {
+            btnUpdatesPrimary.disabled = true;
+            btnUpdatesPrimary.textContent = 'Restarting...';
+          } else {
+            btnUpdatesPrimary.disabled = false;
+            btnUpdatesPrimary.textContent = 'Check for Updates';
+          }
+        }
+
+        if (updatesBadge && updatesBadgeText) {
+          if (currentUpdateState === 'available') {
+            updatesBadge.classList.remove('hidden');
+            updatesBadgeText.textContent = availVer ? `Update ${availVer}` : 'Update';
+          } else if (currentUpdateState === 'downloading') {
+            updatesBadge.classList.remove('hidden');
+            updatesBadgeText.textContent = `Updating ${pct}%`;
+          } else if (currentUpdateState === 'ready') {
+            updatesBadge.classList.remove('hidden');
+            updatesBadgeText.textContent = 'Restart to Update';
+          } else {
+            updatesBadge.classList.add('hidden');
+          }
+        }
+
+        if (updateApplyingOverlay && currentUpdateState === 'applying') {
+          if (updateApplyingTitle) {
+            updateApplyingTitle.textContent = availVer ? `Updating WindowsTV to ${availVer}` : 'Updating WindowsTV';
+          }
+          updatesModal?.classList.add('hidden');
+          updateApplyingOverlay.classList.remove('hidden');
+        }
+      };
+
+      if (updatesBadge) updatesBadge.addEventListener('click', window.openUpdatesModal);
+      if (btnUpdatesClose) btnUpdatesClose.addEventListener('click', window.closeUpdatesModal);
+      if (closeUpdatesXBtn) closeUpdatesXBtn.addEventListener('click', window.closeUpdatesModal);
+      if (updatesModal) {
+        updatesModal.addEventListener('click', (e) => {
+          if (e.target === updatesModal) window.closeUpdatesModal();
+        });
+      }
+      if (btnUpdatesPrimary) {
+        btnUpdatesPrimary.addEventListener('click', () => {
+          if (!window.chrome || !window.chrome.webview) return;
+          if (currentUpdateState === 'available') {
+            window.chrome.webview.postMessage('download_update');
+          } else if (currentUpdateState === 'ready') {
+            window.chrome.webview.postMessage('apply_update');
+          } else {
+            window.chrome.webview.postMessage('check_updates');
+          }
+        });
+      }
+      if (closeSwitchUserBtn) closeSwitchUserBtn.addEventListener('click', window.closeSwitchUserModal);
+      if (switchUserModal) {
+        switchUserModal.addEventListener('click', (e) => {
+          if (e.target === switchUserModal) window.closeSwitchUserModal();
+        });
+      }
+
+      if (closeCreateProfileBtn) closeCreateProfileBtn.addEventListener('click', window.closeCreateProfileModal);
+      if (btnCreateProfileCancel) btnCreateProfileCancel.addEventListener('click', window.closeCreateProfileModal);
+      if (btnCreateProfileSave) btnCreateProfileSave.addEventListener('click', saveNewProfile);
+      if (newProfileEyeBtn) newProfileEyeBtn.addEventListener('click', () => togglePasswordVisibility(newProfilePasswordInput));
+      if (newProfileNameInput) {
+        newProfileNameInput.addEventListener('input', () => {
+          if (!pendingNewProfileAvatar) {
+            setAvatarContent(newProfileAvatarInitials, newProfileAvatarImg, newProfileNameInput.value.trim() || 'N', '');
+          }
+        });
+      }
+      if (newProfileAvatarPreview) newProfileAvatarPreview.addEventListener('click', () => newProfilePicInput?.click());
+      if (newProfilePicInput) {
+        newProfilePicInput.onchange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxSize = 256;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+              else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              pendingNewProfileAvatar = canvas.toDataURL('image/jpeg', 0.85);
+              setAvatarContent(newProfileAvatarInitials, newProfileAvatarImg, newProfileNameInput?.value || 'N', pendingNewProfileAvatar);
+              canvas.width = 0; canvas.height = 0;
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+      if (createProfileModal) {
+        createProfileModal.addEventListener('click', (e) => {
+          if (e.target === createProfileModal) window.closeCreateProfileModal();
+        });
+      }
+
+      if (closeSwitchPwdBtn) closeSwitchPwdBtn.addEventListener('click', window.closePasswordPrompt);
+      if (btnSwitchPwdCancel) btnSwitchPwdCancel.addEventListener('click', window.closePasswordPrompt);
+      if (btnSwitchPwdUnlock) btnSwitchPwdUnlock.addEventListener('click', verifyAndRunPasswordPrompt);
+      if (switchPwdEyeBtn) switchPwdEyeBtn.addEventListener('click', () => togglePasswordVisibility(switchPasswordInput));
+      if (switchPwdModal) {
+        switchPwdModal.addEventListener('click', (e) => {
+          if (e.target === switchPwdModal) window.closePasswordPrompt();
+        });
+      }
+
+      if (closeProfPwdBtn) closeProfPwdBtn.addEventListener('click', window.closeManagePasswordModal);
+      if (btnProfPwdCancel) btnProfPwdCancel.addEventListener('click', window.closeManagePasswordModal);
+      if (btnProfPwdSave) btnProfPwdSave.addEventListener('click', saveActiveProfilePassword);
+      if (btnProfPwdRemove) btnProfPwdRemove.addEventListener('click', removeActiveProfilePassword);
+      if (profPwdModal) {
+        profPwdModal.addEventListener('click', (e) => {
+          if (e.target === profPwdModal) window.closeManagePasswordModal();
+        });
+      }
 
       const profileRemoveConfirmModal = document.getElementById('profile-remove-confirm-modal');
       const btnProfileRemoveYes = document.getElementById('btn-profile-remove-yes');
@@ -6730,19 +8905,54 @@
       };
 
       function confirmRemoveProfileToDefault() {
+        const activeId = getActiveProfileId();
         if (window.soundManager) window.soundManager.play('select');
+        if (profileRemoveConfirmModal) profileRemoveConfirmModal.classList.add('hidden');
+
+        if (activeId !== 'default') {
+          const def = readProfilesList().find(p => p.id === 'default');
+          if (def && def.passwordHash) {
+            openPasswordPrompt(
+              def,
+              'Unlock Default Profile',
+              'Enter Default profile password to remove this profile and switch back',
+              'Unlock & Remove',
+              () => deleteProfileById(activeId)
+            );
+            return;
+          }
+          deleteProfileById(activeId);
+          profileModal?.classList.add('hidden');
+          return;
+        }
+
         localStorage.removeItem('profilePic');
         localStorage.removeItem('profileUsername');
+        if (profilePicInput) profilePicInput.value = '';
         updateUIWithProfile(true);
-        if (profileRemoveConfirmModal) profileRemoveConfirmModal.classList.add('hidden');
+        syncActiveProfileMetadata();
+        saveActiveProfileSnapshot();
         if (profileModal && !profileModal.classList.contains('hidden')) {
           const avatarEl = document.getElementById('xbox-avatar-click');
           if (avatarEl) avatarEl.focus();
         }
       }
 
-      if (btnProfileRemoveYes) btnProfileRemoveYes.addEventListener('click', confirmRemoveProfileToDefault);
-      if (btnProfileRemoveNo) btnProfileRemoveNo.addEventListener('click', window.closeProfileRemoveModal);
+      if (btnProfileRemoveYes) {
+        btnProfileRemoveYes.addEventListener('click', confirmRemoveProfileToDefault);
+        btnProfileRemoveYes.addEventListener('mouseenter', () => btnProfileRemoveYes.focus());
+      }
+      if (btnProfileRemoveNo) {
+        btnProfileRemoveNo.addEventListener('click', window.closeProfileRemoveModal);
+        btnProfileRemoveNo.addEventListener('mouseenter', () => btnProfileRemoveNo.focus());
+      }
+      if (profileRemoveConfirmModal) {
+        profileRemoveConfirmModal.addEventListener('click', (e) => {
+          if (e.target === profileRemoveConfirmModal) {
+            window.closeProfileRemoveModal();
+          }
+        });
+      }
 
       // --- Auto-save username on type & change with tick animation (disappears after 3s) ---
       if (usernameInput) {
@@ -6772,6 +8982,8 @@
             localStorage.removeItem('profileUsername');
           }
           updateUIWithProfile(false);
+          syncActiveProfileMetadata();
+          saveActiveProfileSnapshot();
           triggerTickAnim();
         };
 
@@ -6783,6 +8995,7 @@
         profileBtn.onclick = () => {
           if (window.soundManager) window.soundManager.play('select');
           if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
+          updatePasswordButtonLabel();
           profileModal.classList.remove('hidden');
           // Auto-focus the first focusable element inside the profile modal immediately
           const avatarBtn = document.getElementById('xbox-avatar-click');
@@ -7051,6 +9264,8 @@
               // Auto-save immediately to localStorage
               localStorage.setItem('profilePic', avatarBase64);
               updateUIWithProfile(true);
+              syncActiveProfileMetadata();
+              saveActiveProfileSnapshot();
 
               // Memory cleanup
               canvas.width = 0; canvas.height = 0;

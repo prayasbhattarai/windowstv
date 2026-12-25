@@ -24,6 +24,7 @@ namespace TVKKApp
         private double savedZoomFactor = 1.0;
         private RemoteControlServer remoteServer;
         private AltTabManager _altTabManager;
+        private UpdateService _updateService;
         private System.Windows.Forms.Timer _runningAppsTimer;
         private string _lastRunningAppsSignature = "";
         private int _runningAppsRefreshPending = 0;
@@ -402,22 +403,12 @@ namespace TVKKApp
             // CoreWebView2Environment.CreateAsync + EnsureCoreWebView2Async(env))
             // avoids the 0x80070490 "Element not found" crash that occurs when the
             // host HWND isn't fully ready for an explicit environment attach.
-            string userDataFolder = Path.Combine(Application.StartupPath, "tvkk.WebView2Data");
+            string userDataFolder = AppPaths.WebView2DataDir;
             try
             {
                 Directory.CreateDirectory(userDataFolder);
-                string probeFile = Path.Combine(userDataFolder, ".write_test");
-                File.WriteAllText(probeFile, "ok");
-                File.Delete(probeFile);
             }
-            catch
-            {
-                userDataFolder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "PrayasTV",
-                    "tvkk.WebView2Data");
-                try { Directory.CreateDirectory(userDataFolder); } catch { }
-            }
+            catch { }
             string browserFolder = GetWebView2BrowserFolder();
 
             // Clear any stale/corrupted shader caches from previous GPU flags
@@ -439,7 +430,7 @@ namespace TVKKApp
             LogLaunch($"WebView2 CreationProperties set. UDF={userDataFolder}, BrowserFolder={browserFolder ?? "Default"}");
 
             SetTaskbarIcon();
-            recentAppsFile = Path.Combine(Application.StartupPath, "recent.json");
+            recentAppsFile = AppPaths.RecentAppsFile;
             LoadRecentApps();
 
             // Prepare cursor idle timer (but don't start — only runs for youtube-folder apps)
@@ -624,9 +615,33 @@ namespace TVKKApp
                     }
                 });
 
-                // Set zoom settings file paths for both themes
-                zoomSettingsFileDark = Path.Combine(Application.StartupPath, "zoom_settings_dark.txt");
-                zoomSettingsFileLight = Path.Combine(Application.StartupPath, "zoom_settings_light.txt");
+                // Set zoom settings file paths for both themes (persisted in AppPaths.DataRoot)
+                zoomSettingsFileDark = AppPaths.ZoomSettingsDarkFile;
+                zoomSettingsFileLight = AppPaths.ZoomSettingsLightFile;
+
+                // Initialize Velopack auto-updater
+                _updateService = new UpdateService(
+                    payload =>
+                    {
+                        try
+                        {
+                            string json = JsonSerializer.Serialize(payload);
+                            if (!this.IsDisposed && this.IsHandleCreated)
+                            {
+                                this.BeginInvoke(new Action(() =>
+                                {
+                                    try
+                                    {
+                                        webView?.CoreWebView2?.ExecuteScriptAsync(
+                                            $"if (window.onUpdateStatus) window.onUpdateStatus({json});");
+                                    }
+                                    catch { }
+                                }));
+                            }
+                        }
+                        catch { }
+                    },
+                    PrepareForUpdateExit);
 
                 // Load saved zoom level
                 LoadZoomSettings();
@@ -761,6 +776,16 @@ namespace TVKKApp
                         AutoDetectAndPinDefaultApps();
                         SendRunningAppsToWebView(force: true);
                         StartRunningAppsMonitor();
+
+                        // Close any temporary %TEMP% update splash screen now that the updated shell is live
+                        UpdateService.SignalSplashClose();
+
+                        // Push updater state immediately and run a silent background check shortly after boot
+                        _updateService?.PushInitialStatus();
+                        _ = Task.Delay(8000).ContinueWith(_ =>
+                        {
+                            try { _updateService?.CheckForUpdatesAsync(silentIfUpToDate: true); } catch { }
+                        });
 
                         // Ensure WebView2 receives keyboard/D-pad focus immediately on startup
                         // without requiring an initial mouse click.
@@ -1199,12 +1224,29 @@ namespace TVKKApp
             {
                 AutoDetectAndPinDefaultApps();
             }
+            else if (message == "get_update_status")
+            {
+                _updateService?.PushInitialStatus();
+            }
+            else if (message == "check_updates")
+            {
+                _ = _updateService?.CheckForUpdatesAsync(silentIfUpToDate: false);
+            }
+            else if (message == "download_update")
+            {
+                _ = _updateService?.DownloadPendingUpdateAsync();
+            }
+            else if (message == "apply_update")
+            {
+                _updateService?.ApplyPendingUpdateAndRestart();
+            }
             else if (message == "get_wallpapers")
             {
                 Task.Run(() =>
                 {
                     try
                     {
+                        var list = new List<string>();
                         string assetsDir = Path.Combine(Application.StartupPath, "assets");
                         if (Directory.Exists(assetsDir))
                         {
@@ -1212,21 +1254,26 @@ namespace TVKKApp
                                 .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
                                             f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
                                             f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                                .Select(f => f.Substring(Application.StartupPath.Length).Replace('\\', '/').TrimStart('/')).ToArray();
-                            
-                            string json = JsonSerializer.Serialize(files);
-                            this.BeginInvoke(new Action(() =>
-                            {
-                                webView?.CoreWebView2?.ExecuteScriptAsync($"if(window.receiveWallpapers) window.receiveWallpapers({json});");
-                            }));
+                                .Select(f => f.Substring(Application.StartupPath.Length).Replace('\\', '/').TrimStart('/'));
+                            list.AddRange(files);
                         }
-                        else
+
+                        string customDir = AppPaths.CustomWallpapersDir;
+                        if (Directory.Exists(customDir))
                         {
-                            this.BeginInvoke(new Action(() =>
-                            {
-                                webView?.CoreWebView2?.ExecuteScriptAsync("if(window.receiveWallpapers) window.receiveWallpapers([]);");
-                            }));
+                            var customFiles = Directory.GetFiles(customDir, "*.*", SearchOption.AllDirectories)
+                                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
+                                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
+                                            f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                                .Select(f => new Uri(f).AbsoluteUri);
+                            list.AddRange(customFiles);
                         }
+
+                        string json = JsonSerializer.Serialize(list.ToArray());
+                        this.BeginInvoke(new Action(() =>
+                        {
+                            webView?.CoreWebView2?.ExecuteScriptAsync($"if(window.receiveWallpapers) window.receiveWallpapers({json});");
+                        }));
                     }
                     catch (Exception ex)
                     {
@@ -1264,15 +1311,15 @@ namespace TVKKApp
                         }
                         
                         byte[] imageBytes = Convert.FromBase64String(payload);
-                        string assetsDir = Path.Combine(Application.StartupPath, "assets");
+                        string customDir = AppPaths.CustomWallpapersDir;
                         if (!string.IsNullOrEmpty(themeSubfolder))
                         {
-                            assetsDir = Path.Combine(assetsDir, themeSubfolder);
+                            customDir = Path.Combine(customDir, themeSubfolder);
                         }
-                        if (!Directory.Exists(assetsDir)) Directory.CreateDirectory(assetsDir);
+                        if (!Directory.Exists(customDir)) Directory.CreateDirectory(customDir);
                         
                         string fileName = "custom_wall_" + Guid.NewGuid().ToString("N") + ".jpg";
-                        string filePath = Path.Combine(assetsDir, fileName);
+                        string filePath = Path.Combine(customDir, fileName);
                         File.WriteAllBytes(filePath, imageBytes);
                     }
                     catch (Exception ex)
@@ -1287,11 +1334,23 @@ namespace TVKKApp
                 {
                     try
                     {
-                        string relPath = Uri.UnescapeDataString(message.Substring("delete_wallpaper:".Length))
-                            .Replace('/', Path.DirectorySeparatorChar)
-                            .TrimStart(Path.DirectorySeparatorChar);
-                        if (string.IsNullOrWhiteSpace(relPath)) return;
+                        string raw = Uri.UnescapeDataString(message.Substring("delete_wallpaper:".Length));
+                        if (string.IsNullOrWhiteSpace(raw)) return;
 
+                        if (raw.StartsWith("file:///", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string filePath = Path.GetFullPath(new Uri(raw).LocalPath);
+                            string customRoot = Path.GetFullPath(AppPaths.CustomWallpapersDir)
+                                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                            if (filePath.StartsWith(customRoot, StringComparison.OrdinalIgnoreCase) && File.Exists(filePath))
+                            {
+                                File.Delete(filePath);
+                            }
+                            return;
+                        }
+
+                        string relPath = raw.Replace('/', Path.DirectorySeparatorChar)
+                            .TrimStart(Path.DirectorySeparatorChar);
                         string assetsRoot = Path.GetFullPath(Path.Combine(Application.StartupPath, "assets"))
                             .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                         string targetPath = Path.GetFullPath(Path.Combine(Application.StartupPath, relPath));
@@ -2213,7 +2272,7 @@ namespace TVKKApp
                 // Try to get nice name and icon from programs cache
                 try
                 {
-                    string cachePath = Path.Combine(Application.StartupPath, "programs_cache.json");
+                    string cachePath = AppPaths.ProgramsCacheFile;
                     if (File.Exists(cachePath))
                     {
                         string cacheJson = File.ReadAllText(cachePath);
@@ -2934,6 +2993,15 @@ namespace TVKKApp
         {
             try
             {
+                // Under Velopack, always register the stable root stub (one folder above current\)
+                // in Winlogon\Shell so updates replacing current\ never break the shell path.
+                if (AppPaths.IsVelopackInstalled)
+                {
+                    string stub = AppPaths.GetShellExecutablePath(Application.ExecutablePath);
+                    if (!string.IsNullOrEmpty(stub) && File.Exists(stub))
+                        return stub;
+                }
+
                 string currentExe = Application.ExecutablePath;
                 if (!string.IsNullOrEmpty(currentExe) &&
                     currentExe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
@@ -2952,6 +3020,34 @@ namespace TVKKApp
             }
             catch { }
             return null;
+        }
+
+        private void PrepareForUpdateExit()
+        {
+            try { _appCts.Cancel(); } catch { }
+            try { remoteServer?.Stop(); } catch { }
+            try { _warmupTimer?.Stop(); _warmupTimer?.Dispose(); } catch { }
+            try { _statsTimer?.Stop(); _statsTimer?.Dispose(); } catch { }
+            try { _zoomSaveTimer?.Stop(); _zoomSaveTimer?.Dispose(); } catch { }
+            try { _runningAppsTimer?.Stop(); _runningAppsTimer?.Dispose(); } catch { }
+            try { cursorIdleTimer?.Stop(); cursorIdleTimer?.Dispose(); } catch { }
+            try { _altTabManager?.Dispose(); } catch { }
+            try { _cpuCounter?.Dispose(); } catch { }
+            try { _ramCounter?.Dispose(); } catch { }
+            try
+            {
+                foreach (var c in _gpuCounters)
+                    try { c?.Dispose(); } catch { }
+            }
+            catch { }
+            try
+            {
+                if (this.InvokeRequired)
+                    this.Invoke(new Action(() => { try { webView?.Dispose(); } catch { } }));
+                else
+                    webView?.Dispose();
+            }
+            catch { }
         }
 
         private void SetWindowsShell(string shellValue, bool restartAfter)
@@ -3186,7 +3282,7 @@ namespace TVKKApp
                 }
 
                 // Fallback: load from the old unified zoom settings file if it exists
-                string oldFile = Path.Combine(Application.StartupPath, "zoom_settings.txt");
+                string oldFile = AppPaths.ZoomSettingsLegacyFile;
                 if (File.Exists(oldFile))
                 {
                     string content = File.ReadAllText(oldFile).Trim();
@@ -3228,7 +3324,7 @@ namespace TVKKApp
             {
                 if (File.Exists(zoomSettingsFileDark)) File.Delete(zoomSettingsFileDark);
                 if (File.Exists(zoomSettingsFileLight)) File.Delete(zoomSettingsFileLight);
-                string oldFile = Path.Combine(Application.StartupPath, "zoom_settings.txt");
+                string oldFile = AppPaths.ZoomSettingsLegacyFile;
                 if (File.Exists(oldFile)) File.Delete(oldFile);
             }
             catch (Exception ex)
@@ -4155,7 +4251,7 @@ namespace TVKKApp
                         int diameter = size - (padding * 2);
                         Rectangle rect = new Rectangle(padding, padding, diameter, diameter);
 
-                        // Draw Xbox green gradient circle matching Prayas TV gamertag theme
+                        // Draw Xbox green gradient circle matching WindowsTV gamertag theme
                         using (var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
                             rect,
                             Color.FromArgb(0x10, 0x7C, 0x10),
@@ -4171,8 +4267,8 @@ namespace TVKKApp
                             g.DrawEllipse(pen, rect);
                         }
 
-                        // Elegant bold P symbol inside circle
-                        string text = "P";
+                        // Elegant bold W symbol inside circle
+                        string text = "W";
                         using (Font font = new Font("Segoe UI", 16f, FontStyle.Bold))
                         {
                             SizeF textSize = g.MeasureString(text, font);
@@ -4201,13 +4297,13 @@ namespace TVKKApp
         {
             try
             {
-                string logFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tvkk_launch.log");
+                string logFile = AppPaths.LaunchLogFile;
                 
                 // Rotate log if it exceeds 10 MB to prevent unbounded disk growth
                 var fi = new FileInfo(logFile);
                 if (fi.Exists && fi.Length > 10 * 1024 * 1024)
                 {
-                    string oldLog = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tvkk_launch.old.log");
+                    string oldLog = Path.Combine(AppPaths.DataRoot, "tvkk_launch.old.log");
                     try { File.Delete(oldLog); } catch { }
                     try { File.Move(logFile, oldLog); } catch { }
                 }
@@ -4222,7 +4318,7 @@ namespace TVKKApp
         {
             try
             {
-                string logFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log");
+                string logFile = AppPaths.CrashLogFile;
                 File.AppendAllText(logFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {type}:\r\n{detail}\r\n\r\n");
             }
             catch { }

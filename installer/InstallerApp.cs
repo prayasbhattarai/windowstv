@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace PrayasTVSetup
+namespace WindowsTVSetup
 {
     internal static class Program
     {
@@ -82,9 +82,17 @@ namespace PrayasTVSetup
         private const string WinlogonKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
         private const string Magic = "PTVSETUP";
 
+        private Panel _pageUac;
         private Panel _pageWelcome;
         private Panel _pageProgress;
         private Panel _pageFinish;
+
+        private PictureBox _picUacReference;
+        private Image _uacReferenceImage;
+        private Button _btnOpenUac;
+        private Button _btnUacNext;
+        private Button _btnUacCancel;
+        private bool _uacOpenedOnce = false;
 
         private TextBox _txtInstallDir;
         private Button _btnBrowse;
@@ -107,8 +115,8 @@ namespace PrayasTVSetup
 
         public SetupWizardForm()
         {
-            Text = "Prayas TV Setup";
-            Size = new Size(560, 410);
+            Text = "WindowsTV Setup";
+            Size = new Size(600, 610);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -116,10 +124,144 @@ namespace PrayasTVSetup
             ForeColor = Color.White;
             Font = new Font("Segoe UI", 9.5f);
 
+            BuildUacPage();
             BuildWelcomePage();
             BuildProgressPage();
             BuildFinishPage();
-            ShowPage(_pageWelcome);
+            ShowPage(_pageUac);
+
+            Shown += (s, e) =>
+            {
+                if (!_uacOpenedOnce)
+                {
+                    _uacOpenedOnce = true;
+                    OpenUacSettings(false);
+                }
+            };
+            FormClosed += (s, e) =>
+            {
+                if (_picUacReference != null) _picUacReference.Image = null;
+                if (_uacReferenceImage != null)
+                {
+                    _uacReferenceImage.Dispose();
+                    _uacReferenceImage = null;
+                }
+            };
+        }
+
+        private void BuildUacPage()
+        {
+            _pageUac = new Panel { Dock = DockStyle.Fill };
+            _pageUac.Controls.Add(CreateHeader(
+                "User Account Control Settings",
+                "Step 1 of Setup — Configure Windows UAC before installing WindowsTV."));
+
+            var lblInstruction = new Label
+            {
+                Text = "Please set User Account Control Settings to \"Never notify\" (Not recommended.) as shown in the reference image below, then click OK and Continue.",
+                Location = new Point(24, 86),
+                Size = new Size(536, 40),
+                ForeColor = Color.FromArgb(230, 234, 242),
+                Font = new Font("Segoe UI", 9.5f)
+            };
+
+            _picUacReference = new PictureBox
+            {
+                Location = new Point(24, 132),
+                Size = new Size(536, 370),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            try
+            {
+                using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("uac_reference.png"))
+                {
+                    if (stream != null)
+                    {
+                        using (var ms = new MemoryStream())
+                        {
+                            stream.CopyTo(ms);
+                            ms.Position = 0;
+                            _uacReferenceImage = Image.FromStream(ms);
+                            _picUacReference.Image = _uacReferenceImage;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            _btnOpenUac = new Button
+            {
+                Text = "Open UAC Settings",
+                Location = new Point(24, 518),
+                Size = new Size(156, 34),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(46, 52, 66),
+                ForeColor = Color.White
+            };
+            _btnOpenUac.FlatAppearance.BorderColor = Color.FromArgb(74, 82, 102);
+            _btnOpenUac.Click += (s, e) => OpenUacSettings(true);
+
+            _btnUacNext = new Button
+            {
+                Text = "Continue",
+                Location = new Point(370, 518),
+                Size = new Size(96, 34),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(16, 124, 16),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI Semibold", 9.5f, FontStyle.Bold)
+            };
+            _btnUacNext.FlatAppearance.BorderSize = 0;
+            _btnUacNext.Click += (s, e) => ShowPage(_pageWelcome);
+
+            _btnUacCancel = new Button
+            {
+                Text = "Cancel",
+                Location = new Point(474, 518),
+                Size = new Size(86, 34),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(46, 52, 66),
+                ForeColor = Color.White
+            };
+            _btnUacCancel.FlatAppearance.BorderColor = Color.FromArgb(74, 82, 102);
+            _btnUacCancel.Click += (s, e) => Close();
+
+            _pageUac.Controls.AddRange(new Control[]
+            {
+                lblInstruction, _picUacReference, _btnOpenUac, _btnUacNext, _btnUacCancel
+            });
+            Controls.Add(_pageUac);
+        }
+
+        private void OpenUacSettings(bool showError)
+        {
+            try
+            {
+                string uacExe = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "UserAccountControlSettings.exe");
+                var psi = new ProcessStartInfo
+                {
+                    FileName = File.Exists(uacExe) ? uacExe : "UserAccountControlSettings.exe",
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
+            }
+            catch (Exception ex)
+            {
+                if (showError)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Could not open User Account Control Settings:\n\n" + ex.Message,
+                        "WindowsTV Setup",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
         }
 
         private Panel CreateHeader(string title, string subtitle)
@@ -155,7 +297,7 @@ namespace PrayasTVSetup
         private void BuildWelcomePage()
         {
             _pageWelcome = new Panel { Dock = DockStyle.Fill };
-            _pageWelcome.Controls.Add(CreateHeader("Welcome to Prayas TV Setup", "Choose where to install Prayas TV Launcher & Tools."));
+            _pageWelcome.Controls.Add(CreateHeader("Welcome to WindowsTV Setup", "Choose where to install WindowsTV Launcher & Tools."));
 
             var lblDir = new Label
             {
@@ -167,13 +309,13 @@ namespace PrayasTVSetup
 
             string defaultDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Prayas TV");
+                "WindowsTV");
 
             _txtInstallDir = new TextBox
             {
                 Text = defaultDir,
                 Location = new Point(26, 122),
-                Size = new Size(406, 26),
+                Size = new Size(432, 26),
                 BackColor = Color.FromArgb(34, 38, 48),
                 ForeColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle
@@ -182,7 +324,7 @@ namespace PrayasTVSetup
             _btnBrowse = new Button
             {
                 Text = "Browse...",
-                Location = new Point(442, 121),
+                Location = new Point(468, 121),
                 Size = new Size(88, 28),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(46, 52, 66),
@@ -194,13 +336,13 @@ namespace PrayasTVSetup
                 using (var fbd = new FolderBrowserDialog())
                 {
                     fbd.SelectedPath = _txtInstallDir.Text;
-                    fbd.Description = "Select Prayas TV installation folder";
+                    fbd.Description = "Select WindowsTV installation folder";
                     if (fbd.ShowDialog(this) == DialogResult.OK)
                     {
                         string chosen = fbd.SelectedPath;
-                        if (!chosen.EndsWith("Prayas TV", StringComparison.OrdinalIgnoreCase))
+                        if (!chosen.EndsWith("WindowsTV", StringComparison.OrdinalIgnoreCase))
                         {
-                            chosen = Path.Combine(chosen, "Prayas TV");
+                            chosen = Path.Combine(chosen, "WindowsTV");
                         }
                         _txtInstallDir.Text = chosen;
                     }
@@ -217,7 +359,7 @@ namespace PrayasTVSetup
             };
             _chkStartMenuShortcuts = new CheckBox
             {
-                Text = "Create Start Menu shortcuts (Prayas TV, Shell Swapper, Setup PC)",
+                Text = "Create Start Menu shortcuts (WindowsTV, Shell Swapper, Setup PC)",
                 Checked = true,
                 AutoSize = true,
                 Location = new Point(26, 198),
@@ -235,8 +377,8 @@ namespace PrayasTVSetup
             _btnInstall = new Button
             {
                 Text = "Install",
-                Location = new Point(344, 318),
-                Size = new Size(92, 32),
+                Location = new Point(374, 518),
+                Size = new Size(92, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(16, 124, 16),
                 ForeColor = Color.White,
@@ -248,8 +390,8 @@ namespace PrayasTVSetup
             _btnCancel = new Button
             {
                 Text = "Cancel",
-                Location = new Point(444, 318),
-                Size = new Size(86, 32),
+                Location = new Point(474, 518),
+                Size = new Size(86, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(46, 52, 66),
                 ForeColor = Color.White
@@ -269,7 +411,7 @@ namespace PrayasTVSetup
         private void BuildProgressPage()
         {
             _pageProgress = new Panel { Dock = DockStyle.Fill, Visible = false };
-            _pageProgress.Controls.Add(CreateHeader("Installing Prayas TV", "Please wait while files are extracted to your PC..."));
+            _pageProgress.Controls.Add(CreateHeader("Installing WindowsTV", "Please wait while files are extracted to your PC..."));
 
             _lblProgressStatus = new Label
             {
@@ -283,7 +425,7 @@ namespace PrayasTVSetup
             _progressBar = new ProgressBar
             {
                 Location = new Point(26, 144),
-                Size = new Size(496, 24),
+                Size = new Size(530, 24),
                 Minimum = 0,
                 Maximum = 100
             };
@@ -292,7 +434,7 @@ namespace PrayasTVSetup
             {
                 Text = "",
                 Location = new Point(26, 178),
-                Size = new Size(496, 40),
+                Size = new Size(530, 40),
                 ForeColor = Color.FromArgb(170, 178, 194)
             };
 
@@ -303,11 +445,11 @@ namespace PrayasTVSetup
         private void BuildFinishPage()
         {
             _pageFinish = new Panel { Dock = DockStyle.Fill, Visible = false };
-            _pageFinish.Controls.Add(CreateHeader("Installation Complete", "Prayas TV has been installed. Choose your Windows Shell option:"));
+            _pageFinish.Controls.Add(CreateHeader("Installation Complete", "WindowsTV has been installed. Choose your Windows Shell option:"));
 
             var lblQuestion = new Label
             {
-                Text = "Do you want to replace the Windows Shell with Prayas TV now or later?",
+                Text = "Do you want to replace the Windows Shell with WindowsTV now or later?",
                 Location = new Point(26, 98),
                 Size = new Size(500, 24),
                 Font = new Font("Segoe UI Semibold", 10f, FontStyle.Bold),
@@ -325,7 +467,7 @@ namespace PrayasTVSetup
 
             _radReplaceNow = new RadioButton
             {
-                Text = "Replace Shell Now (boot directly into Prayas TV on next sign-in)",
+                Text = "Replace Shell Now (boot directly into WindowsTV on next sign-in)",
                 Checked = false,
                 AutoSize = true,
                 Location = new Point(28, 168),
@@ -342,7 +484,7 @@ namespace PrayasTVSetup
 
             _chkLaunchAfter = new CheckBox
             {
-                Text = "Launch Prayas TV now",
+                Text = "Launch WindowsTV now",
                 Checked = true,
                 AutoSize = true,
                 Location = new Point(28, 244),
@@ -360,8 +502,8 @@ namespace PrayasTVSetup
             _btnFinish = new Button
             {
                 Text = "Finish",
-                Location = new Point(434, 318),
-                Size = new Size(96, 32),
+                Location = new Point(464, 518),
+                Size = new Size(96, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(16, 124, 16),
                 ForeColor = Color.White,
@@ -379,6 +521,7 @@ namespace PrayasTVSetup
 
         private void ShowPage(Panel target)
         {
+            _pageUac.Visible = (target == _pageUac);
             _pageWelcome.Visible = (target == _pageWelcome);
             _pageProgress.Visible = (target == _pageProgress);
             _pageFinish.Visible = (target == _pageFinish);
@@ -389,7 +532,7 @@ namespace PrayasTVSetup
             string targetDir = _txtInstallDir.Text.Trim();
             if (string.IsNullOrEmpty(targetDir))
             {
-                MessageBox.Show(this, "Please select a valid installation folder.", "Prayas TV Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Please select a valid installation folder.", "WindowsTV Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -410,7 +553,7 @@ namespace PrayasTVSetup
             catch (Exception ex)
             {
                 ControlBox = true;
-                MessageBox.Show(this, "Installation failed:\n\n" + ex.Message, "Prayas TV Setup Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "Installation failed:\n\n" + ex.Message, "WindowsTV Setup Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 ShowPage(_pageWelcome);
             }
         }
@@ -504,21 +647,21 @@ namespace PrayasTVSetup
             if (createDesktop && File.Exists(mainExe))
             {
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
-                CreateShortcut(Path.Combine(desktop, "Prayas TV.lnk"), mainExe, targetDir, "Prayas TV Launcher");
+                CreateShortcut(Path.Combine(desktop, "WindowsTV.lnk"), mainExe, targetDir, "WindowsTV Launcher");
             }
 
             if (createStartMenu)
             {
                 string startDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
-                    "Prayas TV");
+                    "WindowsTV");
                 Directory.CreateDirectory(startDir);
                 if (File.Exists(mainExe))
-                    CreateShortcut(Path.Combine(startDir, "Prayas TV.lnk"), mainExe, targetDir, "Prayas TV Launcher");
+                    CreateShortcut(Path.Combine(startDir, "WindowsTV.lnk"), mainExe, targetDir, "WindowsTV Launcher");
                 if (File.Exists(swapperExe))
                     CreateShortcut(Path.Combine(startDir, "Shell Swapper.lnk"), swapperExe, targetDir, "Windows Shell Swapper");
                 if (File.Exists(setupExe))
-                    CreateShortcut(Path.Combine(startDir, "Setup PC (Reset).lnk"), setupExe, targetDir, "Reset Prayas TV Settings");
+                    CreateShortcut(Path.Combine(startDir, "Setup PC (Reset).lnk"), setupExe, targetDir, "Reset WindowsTV Settings");
             }
         }
 
@@ -627,7 +770,8 @@ namespace PrayasTVSetup
             if (!File.Exists(mainExe)) return;
             UpdateProgressUI("Configuring Windows Firewall...", "Allowing local remote and hotspot connections...");
             RunQuietProcess("netsh", "advfirewall firewall delete rule name=\"Prayas TV\"", 15000);
-            RunQuietProcess("netsh", string.Format("advfirewall firewall add rule name=\"Prayas TV\" dir=in action=allow program=\"{0}\" enable=yes profile=any", mainExe), 15000);
+            RunQuietProcess("netsh", "advfirewall firewall delete rule name=\"WindowsTV\"", 15000);
+            RunQuietProcess("netsh", string.Format("advfirewall firewall add rule name=\"WindowsTV\" dir=in action=allow program=\"{0}\" enable=yes profile=any", mainExe), 15000);
         }
 
         private static void RunQuietProcess(string fileName, string arguments, int timeoutMs)
@@ -690,7 +834,7 @@ namespace PrayasTVSetup
                 string shellValue = "\"" + mainExe + "\"";
                 var confirm = MessageBox.Show(
                     this,
-                    "Are you sure you want to replace the Windows Shell with:\n" + shellValue + "\n\nThis will launch Prayas TV instead of the standard Windows Desktop on next login.",
+                    "Are you sure you want to replace the Windows Shell with:\n" + shellValue + "\n\nThis will launch WindowsTV instead of the standard Windows Desktop on next login.",
                     "Confirm Shell Replacement",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
@@ -705,7 +849,7 @@ namespace PrayasTVSetup
                     }
                     MessageBox.Show(
                         this,
-                        "Windows Shell updated to Prayas TV!\nIt will take effect after you sign out or restart.",
+                        "Windows Shell updated to WindowsTV!\nIt will take effect after you sign out or restart.",
                         "Shell Replaced",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);

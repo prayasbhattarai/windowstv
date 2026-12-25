@@ -979,7 +979,7 @@ public class MainActivity extends AppCompatActivity {
     private void launchQrScanner() {
         ScanOptions options = new ScanOptions();
         options.setDesiredBarcodeFormats(ScanOptions.QR_CODE);
-        options.setPrompt("Scan the QR code shown on Prayas TV");
+        options.setPrompt("Scan the QR code shown on WindowsTV");
         options.setBeepEnabled(false);
         options.setOrientationLocked(true);
         qrScanLauncher.launch(options);
@@ -1296,7 +1296,7 @@ public class MainActivity extends AppCompatActivity {
         }
         currentConnectedUrl = url;
         if (webView == null || webView.getVisibility() != View.VISIBLE) {
-            setStatusText("Linking to Prayas TV...");
+            setStatusText("Linking to WindowsTV...");
         }
 
         // Resolve target IP for instant raw UDP transmission (< 1ms)
@@ -1372,7 +1372,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showLoading(boolean show) {
-        showLoading(show, "Linking to Prayas TV...");
+        showLoading(show, "Linking to WindowsTV...");
     }
 
     private void showLoading(boolean show, String message) {
@@ -1476,7 +1476,7 @@ public class MainActivity extends AppCompatActivity {
             if (webView == null || webView.getVisibility() != View.VISIBLE) {
                 setStatusText(isHotspotAttempt
                         ? "Connecting via PC Hotspot..."
-                        : (preferWifiMode ? "Switching to Wi-Fi..." : "Linking to Prayas TV..."));
+                        : (preferWifiMode ? "Switching to Wi-Fi..." : "Linking to WindowsTV..."));
             }
         }
 

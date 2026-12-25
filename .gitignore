@@ -1,0 +1,14 @@
+# Velopack release output (upload these files to GitHub Releases instead)
+/Releases/
+/installer/_velopack_publish/
+/installer/_staging/
+/installer/payload.zip
+/installer/WindowsTV_Setup_stub.exe
+/installer/PrayasTV_Setup_stub.exe
+
+# Runtime caches & logs
+/tvkk.WebView2Data/
+/tvkkv4.1.exe.WebView2/
+*.log
+/source/obj/
+/ShellSwapper/obj/

@@ -1,4 +1,4 @@
-/PrayasTV_Setup.exe filter=lfs diff=lfs merge=lfs -text
+/WindowsTV_Setup.exe filter=lfs diff=lfs merge=lfs -text
 /installer/prereqs/MicrosoftEdgeWebView2RuntimeInstallerX64.exe filter=lfs diff=lfs merge=lfs -text
 /jdk-17/jdk-17.0.12+7/lib/modules filter=lfs diff=lfs merge=lfs -text
 /youtubeTV\]/adblockedyt/VacuumTube.exe filter=lfs diff=lfs merge=lfs -text
