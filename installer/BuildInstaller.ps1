@@ -15,9 +15,13 @@ $stagingDir = Join-Path $installerDir "_staging"
 
 $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $uacImage = Join-Path $installerDir "uac_reference.png"
+$iconPath = Join-Path $RootDir "windowstv.ico"
 $resourceArgs = @()
 if (Test-Path $uacImage) {
     $resourceArgs += "/resource:$uacImage,uac_reference.png"
+}
+if (Test-Path $iconPath) {
+    $resourceArgs += "/win32icon:$iconPath"
 }
 & $csc /nologo /target:winexe /win32manifest:"$installerDir\installer.manifest" `
     $resourceArgs `

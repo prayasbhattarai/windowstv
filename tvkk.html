@@ -1490,22 +1490,44 @@
     }
 
     /* ===== Velopack Auto-Updater UI (Apple Liquid Glass) ===== */
+    @keyframes updateBadgeGlow {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 4px rgba(125, 211, 252, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.8), 0 0 10px rgba(34, 197, 94, 0.45);
+      }
+    }
+
     #update-status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
+      gap: 7px;
+      padding: 7px 16px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 600;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(34, 197, 94, 0.24));
+      border: 1.5px solid rgba(125, 211, 252, 0.78);
+      color: #f0f9ff;
+      font-size: 13px;
+      font-weight: 700;
       letter-spacing: 0.03em;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+      outline: none;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: updateBadgeGlow 2.4s ease-in-out infinite;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    #update-status-badge:hover,
+    #update-status-badge:focus,
+    #update-status-badge.nav-btn-active {
+      background: linear-gradient(135deg, #0284c7, #16a34a);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 28px rgba(56, 189, 248, 0.9);
+      animation: none;
     }
 
     #update-status-badge.hidden {
@@ -2445,6 +2467,35 @@
       background: rgba(220, 38, 38, 0.85);
       border-color: #ffffff;
       color: #ffffff;
+    }
+
+    /* High-contrast, unmistakable focus state for Software Updates modal */
+    #updates-modal .wtv-btn:focus,
+    #updates-modal .wtv-btn:focus-visible {
+      outline: none;
+      border-color: #ffffff;
+      transform: scale(1.07);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9), 0 0 28px rgba(56, 189, 248, 0.85);
+    }
+
+    #updates-modal #btn-updates-close:focus,
+    #updates-modal #btn-updates-close:focus-visible {
+      background: rgba(255, 255, 255, 0.30);
+      color: #ffffff;
+    }
+
+    #updates-modal #btn-updates-primary:focus,
+    #updates-modal #btn-updates-primary:focus-visible {
+      filter: brightness(1.14);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 0 30px rgba(34, 197, 94, 0.9);
+    }
+
+    #updates-modal #close-updates-x-btn:focus,
+    #updates-modal #close-updates-x-btn:focus-visible {
+      outline: none;
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.26);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
     }
 
     .pwd-hero {
@@ -3408,7 +3459,7 @@
                 </button>
 
                 <!-- Update Available Pill -->
-                <div id="update-status-badge" class="hidden" title="Click to view WindowsTV update">
+                <div id="update-status-badge" class="hidden" role="button" tabindex="0" title="Press Enter or click to view WindowsTV update">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
@@ -3873,7 +3924,21 @@
 
       let currentIndex = 0;
       let navIndex = 0;
-      let navItems = [document.getElementById('system-btn'), document.getElementById('silent-toggle'), document.getElementById('nav-search-container'), document.getElementById('profile-btn'), document.getElementById('settings-btn')];
+      window.getTopNavBtns = function () {
+        const updateBadge = document.getElementById('update-status-badge');
+        const list = [
+          document.getElementById('system-btn'),
+          document.getElementById('silent-toggle'),
+          document.getElementById('nav-search-container'),
+          document.getElementById('profile-btn')
+        ];
+        if (updateBadge && !updateBadge.classList.contains('hidden')) {
+          list.push(updateBadge);
+        }
+        list.push(document.getElementById('settings-btn'));
+        return list.filter(Boolean);
+      };
+      let navItems = window.getTopNavBtns();
 
       // --- Full Reset Variables ---
       const fullResetConfirmModal = document.getElementById('full-reset-confirm-modal');
@@ -5407,7 +5472,7 @@
       }
 
       // Re-sync navItems (theme-toggle removed)
-      navItems = [document.getElementById('system-btn'), document.getElementById('silent-toggle'), document.getElementById('nav-search-container'), document.getElementById('profile-btn'), document.getElementById('settings-btn')];
+      navItems = window.getTopNavBtns();
       // --- Silent Mode Toggle ---
       const silentToggle = document.getElementById('silent-toggle');
       function updateSilentUI() {
@@ -5665,16 +5730,7 @@
         const rowChanged = lastRow !== currentRow;
 
         // Always manage Navbar selection: clean up buttons and highlight only if on currentRow === -1
-        if (!window.cachedNavBtns) {
-          window.cachedNavBtns = [
-            document.getElementById('system-btn'),
-            document.getElementById('silent-toggle'),
-            document.getElementById('nav-search-container'),
-            document.getElementById('profile-btn'),
-            document.getElementById('settings-btn')
-          ];
-        }
-        const navBtns = window.cachedNavBtns;
+        const navBtns = window.getTopNavBtns();
         navBtns.forEach(btn => btn && btn.classList.remove('nav-btn-active'));
 
         if (currentRow === -1) {
@@ -5684,7 +5740,7 @@
           if (selectedNav) selectedNav.classList.add('nav-btn-active');
         } else {
           // If returning down to apps, blur any focused navbar button to prevent DOM focus rings
-          if (document.activeElement && (document.activeElement.id === 'system-btn' || document.activeElement.id === 'silent-toggle' || document.activeElement.id === 'nav-search-container')) {
+          if (document.activeElement && (document.activeElement.id === 'system-btn' || document.activeElement.id === 'silent-toggle' || document.activeElement.id === 'nav-search-container' || document.activeElement.id === 'update-status-badge')) {
             document.activeElement.blur();
           }
         }
@@ -5985,23 +6041,37 @@
         if (updatesModal && !updatesModal.classList.contains('hidden')) {
           const btnPrimary = document.getElementById('btn-updates-primary');
           const btnClose = document.getElementById('btn-updates-close');
-          const btns = [btnClose, btnPrimary].filter(b => b && !b.disabled);
+          const btnCloseX = document.getElementById('close-updates-x-btn');
+          const btns = [btnClose, btnPrimary, btnCloseX].filter(b => b && !b.disabled);
           if (e.key === 'Escape') {
             e.preventDefault();
+            e.stopPropagation();
             if (typeof window.closeUpdatesModal === 'function') window.closeUpdatesModal();
           } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
             e.preventDefault();
+            e.stopPropagation();
             if (btns.length > 0) {
               const cur = btns.indexOf(document.activeElement);
-              btns[(cur + 1) % btns.length]?.focus();
+              let nextIdx;
+              if (cur === -1) {
+                nextIdx = 0;
+              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                nextIdx = (cur - 1 + btns.length) % btns.length;
+              } else {
+                nextIdx = (cur + 1) % btns.length;
+              }
+              btns[nextIdx]?.focus();
               soundManager.play('navigate');
             }
           } else if (e.key === 'Enter') {
             e.preventDefault();
+            e.stopPropagation();
             if (document.activeElement && btns.includes(document.activeElement)) {
               document.activeElement.click();
             } else if (btnPrimary && !btnPrimary.disabled) {
               btnPrimary.click();
+            } else if (btnClose) {
+              btnClose.click();
             }
           }
           return;
@@ -6374,7 +6444,8 @@
         if (e.key === 'ArrowRight') {
           e.preventDefault();
           if (currentRow === -1) {
-            navIndex = (navIndex + 1) % navItems.length;
+            const topBtns = window.getTopNavBtns();
+            navIndex = (navIndex + 1) % topBtns.length;
           } else {
             const items = getItemsForRow(currentRow);
             colIndex = (colIndex + 1) % items.length;
@@ -6383,7 +6454,8 @@
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
           if (currentRow === -1) {
-            navIndex = (navIndex - 1 + navItems.length) % navItems.length;
+            const topBtns = window.getTopNavBtns();
+            navIndex = (navIndex - 1 + topBtns.length) % topBtns.length;
           } else {
             const items = getItemsForRow(currentRow);
             colIndex = (colIndex - 1 + items.length) % items.length;
@@ -6434,7 +6506,7 @@
         } else if (e.key === 'Delete' || e.key === 'Del') {
           e.preventDefault();
           if (currentRow === -1) {
-            const navBtns = window.cachedNavBtns || navItems;
+            const navBtns = window.getTopNavBtns();
             const selectedNav = navBtns && navBtns[navIndex];
             if (selectedNav && selectedNav.id === 'profile-btn') {
               if (typeof window.openProfileRemoveModal === 'function') window.openProfileRemoveModal();
@@ -6449,13 +6521,7 @@
         } else if (e.key === 'Enter') {
           e.preventDefault();
           if (currentRow === -1) {
-            const navBtns = window.cachedNavBtns || [
-              document.getElementById('system-btn'),
-              document.getElementById('silent-toggle'),
-              document.getElementById('nav-search-container'),
-              document.getElementById('profile-btn'),
-              document.getElementById('settings-btn')
-            ];
+            const navBtns = window.getTopNavBtns();
             const selectedNavItem = navBtns[navIndex];
             if (selectedNavItem && selectedNavItem.id === 'nav-search-container') {
               // Launch EverythingSearchPro when Enter is pressed on search
@@ -8709,7 +8775,11 @@
             window.chrome.webview.postMessage('check_updates');
           }
         }
-        btnUpdatesPrimary?.focus();
+        if (btnUpdatesPrimary && !btnUpdatesPrimary.disabled) {
+          btnUpdatesPrimary.focus();
+        } else if (btnUpdatesClose) {
+          btnUpdatesClose.focus();
+        }
       };
 
       window.closeUpdatesModal = function () {
@@ -8768,9 +8838,17 @@
             btnUpdatesPrimary.disabled = false;
             btnUpdatesPrimary.textContent = 'Check for Updates';
           }
+          if (updatesModal && !updatesModal.classList.contains('hidden')) {
+            if (!btnUpdatesPrimary.disabled) {
+              if (document.activeElement !== btnUpdatesClose) btnUpdatesPrimary.focus();
+            } else if (btnUpdatesClose) {
+              btnUpdatesClose.focus();
+            }
+          }
         }
 
         if (updatesBadge && updatesBadgeText) {
+          const wasHidden = updatesBadge.classList.contains('hidden');
           if (currentUpdateState === 'available') {
             updatesBadge.classList.remove('hidden');
             updatesBadgeText.textContent = availVer ? `Update ${availVer}` : 'Update';
@@ -8782,6 +8860,10 @@
             updatesBadgeText.textContent = 'Restart to Update';
           } else {
             updatesBadge.classList.add('hidden');
+          }
+          if (wasHidden !== updatesBadge.classList.contains('hidden')) {
+            if (typeof window.getTopNavBtns === 'function') navItems = window.getTopNavBtns();
+            if (typeof updateSelection === 'function') updateSelection();
           }
         }
 

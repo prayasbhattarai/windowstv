@@ -16,7 +16,9 @@ namespace TVKKApp
         {
             // MUST be the very first call in Main so Velopack install/update/uninstall
             // hooks execute and exit early without launching the shell UI or Volume2.
-            VelopackApp.Build().Run();
+            VelopackApp.Build()
+                .OnAfterInstallFastCallback((v) => AutoSetShellAndRestartOnInstall())
+                .Run();
 
             MainForm.LogLaunch("==================================================");
             MainForm.LogLaunch("TVKK application starting...");
@@ -52,6 +54,61 @@ namespace TVKKApp
             Application.SetCompatibleTextRenderingDefault(false);
             MainForm.LogLaunch("Running Application.Run(new MainForm())...");
             Application.Run(new MainForm());
+        }
+
+        private static void AutoSetShellAndRestartOnInstall()
+        {
+            try
+            {
+                string shellExe = AppPaths.GetShellExecutablePath();
+                if (string.IsNullOrEmpty(shellExe)) return;
+                string shellValue = $"\"{shellExe}\"";
+                MainForm.LogLaunch($"Velopack OnAfterInstallFastCallback: setting Shell to {shellValue} and restarting...");
+
+                try
+                {
+                    using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                        @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon", true))
+                    {
+                        if (key != null)
+                        {
+                            key.SetValue("Shell", shellValue);
+                            string shutdownExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "shutdown.exe");
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = shutdownExe,
+                                Arguments = "/r /f /t 0",
+                                UseShellExecute = false,
+                                CreateNoWindow = true
+                            });
+                            return;
+                        }
+                    }
+                }
+                catch (UnauthorizedAccessException) { }
+                catch (System.Security.SecurityException) { }
+
+                // Fallback: elevate via UAC to update HKLM Winlogon\Shell and reboot
+                string cmdExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+                string shutdownPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "shutdown.exe");
+                string escapedValue = shellValue.Replace("\"", "\\\"");
+                string args = $"/c reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{escapedValue}\" /f && \"{shutdownPath}\" /r /f /t 0";
+                using (var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = cmdExe,
+                    Arguments = args,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+                }))
+                {
+                    proc?.WaitForExit(30000);
+                }
+            }
+            catch (Exception ex)
+            {
+                MainForm.LogLaunch($"AutoSetShellAndRestartOnInstall failed: {ex.Message}");
+            }
         }
 
         private static void HandleCriticalCrash(Exception ex)

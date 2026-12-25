@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "4.1.1",
+    [string]$Version = "4.1.2",
     [string]$RootDir = (Split-Path $PSScriptRoot -Parent),
     [string]$PackId = "WindowsTV",
     [string]$PackTitle = "WindowsTV",
@@ -96,7 +96,10 @@ $vpkArgs = @(
 )
 
 # Attach app icon if available
-$iconPath = Join-Path $RootDir "power buttons\power_23724.ico"
+$iconPath = Join-Path $RootDir "windowstv.ico"
+if (-not (Test-Path $iconPath)) {
+    $iconPath = Join-Path $RootDir "power buttons\power_23724.ico"
+}
 if (Test-Path $iconPath) {
     $vpkArgs += @("--icon", $iconPath)
 }

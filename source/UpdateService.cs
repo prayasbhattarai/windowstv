@@ -1,10 +1,12 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using NuGet.Versioning;
 using Velopack;
 using Velopack.Sources;
 
@@ -23,9 +25,11 @@ namespace TVKKApp
         private readonly Action _beforeApplyExit;
         private UpdateManager _manager;
         private UpdateInfo _pendingUpdate;
+        private (string Version, string FileName, long Size)? _devPendingRelease;
         private bool _isChecking;
         private bool _isDownloading;
         private bool _isApplying;
+        private object _lastPayload;
 
         public bool IsInstalled => _manager != null && _manager.IsInstalled;
         public string CurrentVersion => AppPaths.GetCurrentVersionString();
@@ -60,16 +64,22 @@ namespace TVKKApp
 
         public void PushInitialStatus()
         {
+            if (_lastPayload != null)
+            {
+                Emit(_lastPayload);
+                return;
+            }
+
             Emit(new
             {
-                state = _pendingUpdate != null ? "available" : "idle",
+                state = _pendingUpdate != null || _devPendingRelease != null ? "available" : "idle",
                 installed = IsInstalled,
                 currentVersion = CurrentVersion,
-                availableVersion = _pendingUpdate?.TargetFullRelease?.Version?.ToString() ?? "",
+                availableVersion = _pendingUpdate?.TargetFullRelease?.Version?.ToString() ?? _devPendingRelease?.Version ?? "",
                 progress = 0,
                 message = IsInstalled
                     ? "Ready to check for updates"
-                    : "Dev/unpackaged mode — install via Velopack Setup to enable auto-updates"
+                    : "Local test mode — ready to check GitHub Releases"
             });
         }
 
@@ -85,16 +95,7 @@ namespace TVKKApp
                 {
                     if (_manager == null || !_manager.IsInstalled)
                     {
-                        if (!silentIfUpToDate)
-                        {
-                            Emit(new
-                            {
-                                state = "not_installed",
-                                installed = false,
-                                currentVersion = CurrentVersion,
-                                message = "Auto-updates are active when installed via WindowsTV Setup (Velopack)."
-                            });
-                        }
+                        await CheckUpdatesDevModeAsync(silentIfUpToDate).ConfigureAwait(false);
                         return;
                     }
 
@@ -193,7 +194,11 @@ namespace TVKKApp
 
         public Task DownloadPendingUpdateAsync()
         {
-            if (_isDownloading || _isApplying || _pendingUpdate == null || _manager == null || !_manager.IsInstalled)
+            if (_isDownloading || _isApplying)
+                return Task.CompletedTask;
+            if ((_manager == null || !_manager.IsInstalled) && _devPendingRelease != null)
+                return DownloadDevModeAsync();
+            if (_pendingUpdate == null || _manager == null || !_manager.IsInstalled)
                 return Task.CompletedTask;
 
             return Task.Run(async () =>
@@ -213,11 +218,15 @@ namespace TVKKApp
                         message = $"Downloading v{nextVer}..."
                     });
 
-                    await _manager.DownloadUpdatesAsync(_pendingUpdate, progress =>
+                    await _manager.DownloadUpdatesAsync(_pendingUpdate, rawProgress =>
                     {
-                        if (progress != lastReported && (progress == 100 || progress - lastReported >= 2))
+                        int progress = Math.Max(0, Math.Min(100, rawProgress));
+                        if (progress != lastReported)
                         {
                             lastReported = progress;
+                            string msg = progress >= 100
+                                ? $"Preparing v{nextVer}..."
+                                : $"Downloading v{nextVer}... {progress}%";
                             Emit(new
                             {
                                 state = "downloading",
@@ -225,7 +234,7 @@ namespace TVKKApp
                                 currentVersion = CurrentVersion,
                                 availableVersion = nextVer,
                                 progress = progress,
-                                message = $"Downloading v{nextVer}... {progress}%"
+                                message = msg
                             });
                         }
                     }).ConfigureAwait(false);
@@ -262,7 +271,20 @@ namespace TVKKApp
 
         public void ApplyPendingUpdateAndRestart()
         {
-            if (_isApplying || _pendingUpdate == null || _manager == null || !_manager.IsInstalled)
+            if (_isApplying)
+                return;
+            if (_manager == null || !_manager.IsInstalled)
+            {
+                Emit(new
+                {
+                    state = "up_to_date",
+                    installed = false,
+                    currentVersion = CurrentVersion,
+                    message = "Local test download verified! Install via WindowsTV Setup to apply live updates."
+                });
+                return;
+            }
+            if (_pendingUpdate == null)
                 return;
 
             _isApplying = true;
@@ -309,6 +331,179 @@ namespace TVKKApp
                     message = $"Failed to apply update: {ex.Message}"
                 });
             }
+        }
+
+        private async Task CheckUpdatesDevModeAsync(bool silentIfUpToDate)
+        {
+            if (!silentIfUpToDate)
+            {
+                Emit(new
+                {
+                    state = "checking",
+                    installed = false,
+                    currentVersion = CurrentVersion,
+                    message = "Checking GitHub Releases (local test)..."
+                });
+            }
+
+            using (var http = new HttpClient())
+            {
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsTV-Updater/1.0");
+                http.Timeout = TimeSpan.FromSeconds(15);
+                string json = await http.GetStringAsync($"{GithubRepoUrl}/releases/latest/download/releases.win.json").ConfigureAwait(false);
+
+                using (var doc = JsonDocument.Parse(json))
+                {
+                    if (!doc.RootElement.TryGetProperty("Assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
+                        throw new InvalidOperationException("Invalid releases.win.json feed.");
+
+                    SemanticVersion.TryParse(CurrentVersion, out var localVer);
+                    SemanticVersion bestVer = null;
+                    string bestFile = null;
+                    long bestSize = 0;
+
+                    foreach (var asset in assets.EnumerateArray())
+                    {
+                        string type = asset.TryGetProperty("Type", out var tProp) ? tProp.GetString() : "";
+                        if (!string.Equals(type, "Full", StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(type, "Delta", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        string verStr = asset.TryGetProperty("Version", out var vProp) ? vProp.GetString() : null;
+                        string file = asset.TryGetProperty("FileName", out var fProp) ? fProp.GetString() : null;
+                        long size = asset.TryGetProperty("Size", out var sProp) && sProp.TryGetInt64(out long sv) ? sv : 0;
+                        if (string.IsNullOrEmpty(verStr) || string.IsNullOrEmpty(file)) continue;
+
+                        if (SemanticVersion.TryParse(verStr, out var parsed))
+                        {
+                            // Prefer Delta over Full for same version so local download test is fast
+                            if (bestVer == null || parsed > bestVer ||
+                                (parsed == bestVer && string.Equals(type, "Delta", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                bestVer = parsed;
+                                bestFile = file;
+                                bestSize = size;
+                            }
+                        }
+                    }
+
+                    if (bestVer != null && (localVer == null || bestVer > localVer))
+                    {
+                        _devPendingRelease = (bestVer.ToString(), bestFile, bestSize);
+                        Emit(new
+                        {
+                            state = "available",
+                            installed = false,
+                            currentVersion = CurrentVersion,
+                            availableVersion = bestVer.ToString(),
+                            progress = 0,
+                            message = $"Update v{bestVer} is available (local test)."
+                        });
+                    }
+                    else
+                    {
+                        _devPendingRelease = null;
+                        if (!silentIfUpToDate)
+                        {
+                            Emit(new
+                            {
+                                state = "up_to_date",
+                                installed = false,
+                                currentVersion = CurrentVersion,
+                                message = $"You're up to date (v{CurrentVersion}) [Local Test]."
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        private Task DownloadDevModeAsync()
+        {
+            var rel = _devPendingRelease.Value;
+            return Task.Run(async () =>
+            {
+                _isDownloading = true;
+                int lastReported = -1;
+                try
+                {
+                    Emit(new
+                    {
+                        state = "downloading",
+                        installed = false,
+                        currentVersion = CurrentVersion,
+                        availableVersion = rel.Version,
+                        progress = 0,
+                        message = $"Downloading v{rel.Version}..."
+                    });
+
+                    string url = $"{GithubRepoUrl}/releases/download/v{rel.Version}/{Uri.EscapeDataString(rel.FileName)}";
+                    string testDir = Path.Combine(Path.GetTempPath(), "WindowsTV_DevUpdateTest");
+                    Directory.CreateDirectory(testDir);
+                    string destFile = Path.Combine(testDir, rel.FileName);
+
+                    using (var http = new HttpClient())
+                    {
+                        http.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsTV-Updater/1.0");
+                        using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                        {
+                            resp.EnsureSuccessStatusCode();
+                            long total = resp.Content.Headers.ContentLength ?? rel.Size;
+                            using (var src = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (var dst = File.Create(destFile))
+                            {
+                                byte[] buf = new byte[65536];
+                                long readTotal = 0;
+                                int read;
+                                while ((read = await src.ReadAsync(buf, 0, buf.Length).ConfigureAwait(false)) > 0)
+                                {
+                                    await dst.WriteAsync(buf, 0, read).ConfigureAwait(false);
+                                    readTotal += read;
+                                    int pct = total > 0 ? (int)Math.Min(100, (readTotal * 100L) / total) : 0;
+                                    if (pct != lastReported)
+                                    {
+                                        lastReported = pct;
+                                        Emit(new
+                                        {
+                                            state = "downloading",
+                                            installed = false,
+                                            currentVersion = CurrentVersion,
+                                            availableVersion = rel.Version,
+                                            progress = pct,
+                                            message = $"Downloading v{rel.Version}... {pct}%"
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Emit(new
+                    {
+                        state = "ready",
+                        installed = false,
+                        currentVersion = CurrentVersion,
+                        availableVersion = rel.Version,
+                        progress = 100,
+                        message = $"v{rel.Version} downloaded (local test ready)."
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Emit(new
+                    {
+                        state = "error",
+                        installed = false,
+                        currentVersion = CurrentVersion,
+                        availableVersion = rel.Version,
+                        message = $"Download failed: {ex.Message}"
+                    });
+                }
+                finally
+                {
+                    _isDownloading = false;
+                }
+            });
         }
 
         private static void LaunchTempSplash(string targetVersion)
@@ -370,6 +565,7 @@ namespace TVKKApp
 
         private void Emit(object payload)
         {
+            _lastPayload = payload;
             try { _notifyUi?.Invoke(payload); } catch { }
         }
     }

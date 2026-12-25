@@ -6,11 +6,12 @@
     <RollForward>LatestMajor</RollForward>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>tvkkv4.1</AssemblyName>
-    <Version>4.1.1</Version>
+    <Version>4.1.2</Version>
     <RootNamespace>TVKKApp</RootNamespace>
     <OutputPath>..\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\windowstv.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <StartupObject>TVKKApp.Program</StartupObject>
   </PropertyGroup>

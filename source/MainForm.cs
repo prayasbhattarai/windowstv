@@ -3966,18 +3966,20 @@ namespace TVKKApp
 
             try
             {
-                var runPairs = new (Microsoft.Win32.RegistryKey root, string approvedSubKey, string runSubKey)[]
+                var runPairs = new (Microsoft.Win32.RegistryHive hive, Microsoft.Win32.RegistryView view, string approvedSubKey, string runSubKey)[]
                 {
-                    (Microsoft.Win32.Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"),
-                    (Microsoft.Win32.Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"),
-                    (Microsoft.Win32.Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"),
-                    (Microsoft.Win32.Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run")
+                    (Microsoft.Win32.RegistryHive.CurrentUser, Microsoft.Win32.RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"),
+                    (Microsoft.Win32.RegistryHive.CurrentUser, Microsoft.Win32.RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"),
+                    (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"),
+                    (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"),
+                    (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run")
                 };
 
-                foreach (var (root, approvedSubKey, runSubKey) in runPairs)
+                foreach (var (hive, view, approvedSubKey, runSubKey) in runPairs)
                 {
-                    using (var appKey = root.OpenSubKey(approvedSubKey, false))
-                    using (var runKey = root.OpenSubKey(runSubKey, false))
+                    using (var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(hive, view))
+                    using (var appKey = baseKey.OpenSubKey(approvedSubKey, false))
+                    using (var runKey = baseKey.OpenSubKey(runSubKey, false))
                     {
                         if (appKey == null || runKey == null) continue;
                         foreach (string name in appKey.GetValueNames())
@@ -3987,6 +3989,14 @@ namespace TVKKApp
                                 string cmd = runKey.GetValue(name) as string;
                                 string exe = ExtractExePathFromCommand(cmd);
                                 AddTarget(exe);
+
+                                // Also handle Squirrel/Electron launchers (e.g. Update.exe --processStart Discord.exe)
+                                if (!string.IsNullOrEmpty(cmd))
+                                {
+                                    var m = System.Text.RegularExpressions.Regex.Match(cmd, @"--?processStart\s+""?([^""\s]+\.exe)""?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                                    if (m.Success)
+                                        AddTarget(m.Groups[1].Value);
+                                }
                             }
                         }
                     }
@@ -4045,11 +4055,13 @@ namespace TVKKApp
                     if (disabledPaths.Count == 0 && disabledProcNames.Count == 0)
                         return;
 
+                    LogLaunch($"StartupApproved enforcement active for 45s. Disabled targets: {string.Join(", ", disabledProcNames)}");
+
                     DateTime shellStartTime;
                     try { shellStartTime = System.Diagnostics.Process.GetCurrentProcess().StartTime; }
                     catch { shellStartTime = DateTime.Now; }
 
-                    DateTime deadline = DateTime.UtcNow.AddSeconds(12);
+                    DateTime deadline = DateTime.UtcNow.AddSeconds(45);
                     while (!token.IsCancellationRequested && DateTime.UtcNow < deadline)
                     {
                         try
@@ -4091,7 +4103,7 @@ namespace TVKKApp
 
                                     try
                                     {
-                                        if (proc.StartTime > shellStartTime.AddSeconds(15))
+                                        if (proc.StartTime > shellStartTime.AddSeconds(45))
                                             continue;
                                     }
                                     catch { }
