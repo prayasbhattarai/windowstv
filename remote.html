@@ -1000,9 +1000,89 @@
     bindBtn('btn-back', () => {
       sendRawCommand('cmd:back');
     }, 'medium');
+    let hiddenTabMode = false;
+    const switchBtnDefaultHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="14" height="14" rx="2" ry="2"/>
+          <path d="M18 17h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2"/>
+        </svg>
+        Switch`;
+    const tabBtnHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h12"/>
+          <polyline points="11 7 16 12 11 17"/>
+          <line x1="20" y1="6" x2="20" y2="18"/>
+        </svg>
+        Tab`;
+
+    (function initHiddenTabEasterEgg() {
+      const statusPill = document.getElementById('conn-status');
+      const switchBtn = document.getElementById('btn-alttab');
+      if (!statusPill || !switchBtn) return;
+
+      statusPill.style.userSelect = 'none';
+      statusPill.style.webkitUserSelect = 'none';
+
+      let pressTimer = null;
+
+      function triggerSubtleToggleHaptic() {
+        try {
+          if (typeof AndroidHaptics !== 'undefined' && AndroidHaptics.vibrate) {
+            AndroidHaptics.vibrate(25);
+            return;
+          }
+          if (typeof AndroidHaptics !== 'undefined' && AndroidHaptics.haptic) {
+            AndroidHaptics.haptic('light');
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (typeof Android !== 'undefined' && Android.vibrate) {
+            Android.vibrate(25);
+            return;
+          }
+          if (typeof Android !== 'undefined' && Android.haptic) {
+            Android.haptic('light');
+            return;
+          }
+        } catch (e) {}
+        try {
+          if (navigator.vibrate) navigator.vibrate(25);
+        } catch (e) {}
+      }
+
+      function startPress() {
+        cancelPress();
+        pressTimer = setTimeout(() => {
+          pressTimer = null;
+          hiddenTabMode = !hiddenTabMode;
+          switchBtn.innerHTML = hiddenTabMode ? tabBtnHtml : switchBtnDefaultHtml;
+          triggerSubtleToggleHaptic();
+        }, 600);
+      }
+
+      function cancelPress() {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      }
+
+      statusPill.addEventListener('touchstart', startPress, { passive: true });
+      statusPill.addEventListener('touchend', cancelPress, { passive: true });
+      statusPill.addEventListener('touchcancel', cancelPress, { passive: true });
+      statusPill.addEventListener('touchmove', cancelPress, { passive: true });
+      statusPill.addEventListener('mousedown', startPress);
+      statusPill.addEventListener('mouseup', cancelPress);
+      statusPill.addEventListener('mouseleave', cancelPress);
+      statusPill.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+
     bindBtn('btn-alttab', () => {
-      sendRawCommand('cmd:alttab');
-    }, 'medium');
+      sendRawCommand(hiddenTabMode ? 'cmd:tab' : 'cmd:alttab');
+    }, 'light');
     bindBtn('btn-delete',      () => sendRawCommand('cmd:delete'), 'heavy');
 
     // Shutdown (double-tap guard with heavy haptic feedback on button)
@@ -1026,16 +1106,18 @@
       }
     }, 'heavy');
 
-    // ── Tab switching (UI switch - no vibration) ──────────────────────
+    // ── Tab switching (UI switch - subtle vibration on change) ───────
     function switchTab(mode) {
       const dpadBtn     = document.getElementById('tab-btn-dpad');
       const trackpadBtn = document.getElementById('tab-btn-trackpad');
       const dpadView    = document.getElementById('dpad-view');
       const trackpadView= document.getElementById('trackpad-view');
       if (mode === 'dpad') {
+        if (!dpadBtn.classList.contains('active')) triggerHaptic('light');
         dpadBtn.classList.add('active'); trackpadBtn.classList.remove('active');
         dpadView.classList.remove('hidden'); trackpadView.classList.add('hidden');
       } else {
+        if (!trackpadBtn.classList.contains('active')) triggerHaptic('light');
         dpadBtn.classList.remove('active'); trackpadBtn.classList.add('active');
         dpadView.classList.add('hidden'); trackpadView.classList.remove('hidden');
       }
