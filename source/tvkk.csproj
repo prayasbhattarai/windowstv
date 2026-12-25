@@ -6,7 +6,7 @@
     <RollForward>LatestMajor</RollForward>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>tvkkv4.1</AssemblyName>
-    <Version>4.1.0</Version>
+    <Version>4.1.1</Version>
     <RootNamespace>TVKKApp</RootNamespace>
     <OutputPath>..\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "4.1.0",
+    [string]$Version = "4.1.1",
     [string]$RootDir = (Split-Path $PSScriptRoot -Parent),
     [string]$PackId = "WindowsTV",
     [string]$PackTitle = "WindowsTV",

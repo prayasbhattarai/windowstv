@@ -5981,6 +5981,32 @@
           return;
         }
 
+        const updatesModal = document.getElementById('updates-modal');
+        if (updatesModal && !updatesModal.classList.contains('hidden')) {
+          const btnPrimary = document.getElementById('btn-updates-primary');
+          const btnClose = document.getElementById('btn-updates-close');
+          const btns = [btnClose, btnPrimary].filter(b => b && !b.disabled);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeUpdatesModal === 'function') window.closeUpdatesModal();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (btns.length > 0) {
+              const cur = btns.indexOf(document.activeElement);
+              btns[(cur + 1) % btns.length]?.focus();
+              soundManager.play('navigate');
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (document.activeElement && btns.includes(document.activeElement)) {
+              document.activeElement.click();
+            } else if (btnPrimary && !btnPrimary.disabled) {
+              btnPrimary.click();
+            }
+          }
+          return;
+        }
+
         if (additionalSettingsModal && !additionalSettingsModal.classList.contains('hidden')) {
           const curAction = additionalSettingsOptions[additionalSettingsIndex]?.getAttribute('data-action');
           if (e.key === 'ArrowDown' && curAction === 'add-game-mode' && gameModeInstructionBtn && !gameModeInstructionBtn.classList.contains('hidden')) {
@@ -6056,32 +6082,6 @@
           if (e.key === 'Escape' || e.key === 'Enter') {
             window.closeRemoteModal();
             e.preventDefault();
-          }
-          return;
-        }
-
-        const updatesModal = document.getElementById('updates-modal');
-        if (updatesModal && !updatesModal.classList.contains('hidden')) {
-          const btnPrimary = document.getElementById('btn-updates-primary');
-          const btnClose = document.getElementById('btn-updates-close');
-          const btns = [btnClose, btnPrimary].filter(b => b && !b.disabled);
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            if (typeof window.closeUpdatesModal === 'function') window.closeUpdatesModal();
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-            e.preventDefault();
-            if (btns.length > 0) {
-              const cur = btns.indexOf(document.activeElement);
-              btns[(cur + 1) % btns.length]?.focus();
-              soundManager.play('navigate');
-            }
-          } else if (e.key === 'Enter') {
-            e.preventDefault();
-            if (document.activeElement && btns.includes(document.activeElement)) {
-              document.activeElement.click();
-            } else if (btnPrimary && !btnPrimary.disabled) {
-              btnPrimary.click();
-            }
           }
           return;
         }
