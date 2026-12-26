@@ -2115,7 +2115,9 @@
     #switch-user-modal,
     #create-profile-modal,
     #profile-password-modal,
-    #switch-user-password-modal {
+    #switch-user-password-modal,
+    #firebase-config-modal,
+    #reset-password-modal {
       position: fixed;
       inset: 0;
       display: flex;
@@ -2134,12 +2136,76 @@
     #create-profile-modal { z-index: 1220 !important; }
     #profile-password-modal { z-index: 1230 !important; }
     #switch-user-password-modal { z-index: 1250 !important; }
+    #reset-password-modal { z-index: 1260 !important; }
+    #firebase-config-modal { z-index: 1270 !important; }
 
     #switch-user-modal.hidden,
     #create-profile-modal.hidden,
     #profile-password-modal.hidden,
-    #switch-user-password-modal.hidden {
+    #switch-user-password-modal.hidden,
+    #firebase-config-modal.hidden,
+    #reset-password-modal.hidden {
       display: none !important;
+    }
+
+    .wtv-account-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wtv-account-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wtv-account-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .wtv-account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wtv-forgot-link {
+      background: none;
+      border: none;
+      color: #7dd3fc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      margin-top: 4px;
+      border-radius: 8px;
+      outline: none;
+      align-self: flex-start;
+    }
+
+    .wtv-forgot-link:hover,
+    .wtv-forgot-link:focus {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.18);
+      text-decoration: underline;
     }
 
     .wtv-glass-dialog {
@@ -6175,19 +6241,99 @@
           return;
         }
 
+        const fbCfgModal = document.getElementById('firebase-config-modal');
+        if (fbCfgModal && !fbCfgModal.classList.contains('hidden')) {
+          const order = [
+            document.getElementById('fb-cfg-apikey'),
+            document.getElementById('fb-cfg-clientid'),
+            document.getElementById('fb-cfg-secret'),
+            document.getElementById('btn-fb-cfg-cancel'),
+            document.getElementById('btn-fb-cfg-save')
+          ].filter(Boolean);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeFirebaseConfigModal === 'function') window.closeFirebaseConfigModal();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const cur = order.indexOf(document.activeElement);
+            const next = e.key === 'ArrowDown' ? (cur + 1) % order.length : (cur - 1 + order.length) % order.length;
+            order[next]?.focus();
+            soundManager.play('navigate');
+          } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.activeElement?.tagName === 'BUTTON') {
+            e.preventDefault();
+            const btns = [document.getElementById('btn-fb-cfg-cancel'), document.getElementById('btn-fb-cfg-save')].filter(Boolean);
+            const c = btns.indexOf(document.activeElement);
+            btns[(c + 1) % btns.length]?.focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter') {
+            if (document.activeElement === document.getElementById('btn-fb-cfg-cancel')) {
+              e.preventDefault();
+              document.getElementById('btn-fb-cfg-cancel').click();
+            } else if (document.activeElement?.tagName !== 'INPUT') {
+              e.preventDefault();
+              document.getElementById('btn-fb-cfg-save')?.click();
+            }
+          }
+          return;
+        }
+
+        const resetPwdModal = document.getElementById('reset-password-modal');
+        if (resetPwdModal && !resetPwdModal.classList.contains('hidden')) {
+          const order = [
+            document.getElementById('reset-pwd-new-input'),
+            document.getElementById('reset-pwd-confirm-input'),
+            document.getElementById('btn-reset-pwd-remove'),
+            document.getElementById('btn-reset-pwd-cancel'),
+            document.getElementById('btn-reset-pwd-save')
+          ].filter(Boolean);
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (typeof window.closeResetPasswordModal === 'function') window.closeResetPasswordModal();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const cur = order.indexOf(document.activeElement);
+            const next = e.key === 'ArrowDown' ? (cur + 1) % order.length : (cur - 1 + order.length) % order.length;
+            order[next]?.focus();
+            soundManager.play('navigate');
+          } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.activeElement?.tagName === 'BUTTON') {
+            e.preventDefault();
+            const btns = order.filter(el => el.tagName === 'BUTTON');
+            const c = btns.indexOf(document.activeElement);
+            if (btns.length > 0) btns[(c + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length]?.focus();
+            soundManager.play('navigate');
+          } else if (e.key === 'Enter') {
+            if (document.activeElement?.tagName === 'BUTTON') {
+              e.preventDefault();
+              document.activeElement.click();
+            } else {
+              e.preventDefault();
+              document.getElementById('btn-reset-pwd-save')?.click();
+            }
+          }
+          return;
+        }
+
         const swPwdModal = document.getElementById('switch-user-password-modal');
         if (swPwdModal && !swPwdModal.classList.contains('hidden')) {
           const inp = document.getElementById('switch-password-input');
           const btnUnlock = document.getElementById('btn-switch-pwd-unlock');
           const btnCancel = document.getElementById('btn-switch-pwd-cancel');
+          const btnSwitchAcc = document.getElementById('btn-switch-pwd-switch-account');
+          const btnForgot = document.getElementById('btn-switch-pwd-forgot');
           const eyeBtn = document.getElementById('switch-pwd-eye-btn');
+          const secondaryBtn = (btnSwitchAcc && !btnSwitchAcc.classList.contains('hidden'))
+            ? btnSwitchAcc
+            : ((btnCancel && !btnCancel.classList.contains('hidden')) ? btnCancel : null);
           if (e.key === 'Escape') {
             e.preventDefault();
             if (typeof window.closePasswordPrompt === 'function') window.closePasswordPrompt();
           } else if (e.key === 'Enter') {
-            if (document.activeElement === btnCancel) {
+            if (secondaryBtn && document.activeElement === secondaryBtn) {
               e.preventDefault();
-              btnCancel.click();
+              secondaryBtn.click();
+            } else if (btnForgot && document.activeElement === btnForgot) {
+              e.preventDefault();
+              btnForgot.click();
             } else if (document.activeElement === eyeBtn) {
               e.preventDefault();
               eyeBtn.click();
@@ -6197,7 +6343,7 @@
             }
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
-            const order = [inp, btnCancel, btnUnlock].filter(Boolean);
+            const order = [inp, btnForgot && !btnForgot.classList.contains('hidden') ? btnForgot : null, secondaryBtn, btnUnlock].filter(Boolean);
             const cur = order.indexOf(document.activeElement);
             const next = e.key === 'ArrowDown'
               ? (cur + 1) % order.length
@@ -6205,10 +6351,10 @@
             if (order[next]) order[next].focus();
             soundManager.play('navigate');
           } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
-            (document.activeElement === btnCancel || document.activeElement === btnUnlock)) {
+            ((secondaryBtn && document.activeElement === secondaryBtn) || document.activeElement === btnUnlock)) {
             e.preventDefault();
-            if (document.activeElement === btnCancel && btnUnlock) btnUnlock.focus();
-            else if (btnCancel) btnCancel.focus();
+            if (document.activeElement === secondaryBtn && btnUnlock) btnUnlock.focus();
+            else if (secondaryBtn) secondaryBtn.focus();
             soundManager.play('navigate');
           }
           return;
@@ -6358,6 +6504,7 @@
               document.getElementById('switch-user-btn'),
               document.getElementById('manage-password-btn'),
               document.getElementById('lock-profile-btn'),
+              document.getElementById('wtv-google-auth-btn'),
               document.getElementById('close-profile-btn')
             ].filter(el => el !== null);
             
@@ -7701,6 +7848,22 @@
           </button>
         </div>
 
+        <!-- WindowsTV Account (Firebase Gmail Recovery) -->
+        <div class="wtv-account-box" id="wtv-account-box">
+          <div class="wtv-account-info">
+            <div class="wtv-account-avatar" id="wtv-account-avatar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <div id="wtv-account-title" style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">WindowsTV Account</div>
+              <div id="wtv-account-subtitle" style="font-size:11px;color:rgba(224,242,254,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sign in with Gmail for password recovery</div>
+            </div>
+          </div>
+          <button type="button" id="wtv-google-auth-btn" class="xbox-favorite-btn profile-action-accent" tabindex="0" title="Sign in with Google / Firebase">
+            <span id="wtv-google-auth-btn-text">Sign in with Google</span>
+          </button>
+        </div>
+
         <input type="file" id="profile-pic-input" accept="image/*" style="display:none;">
       </div>
     </div>
@@ -7832,10 +7995,85 @@
         </div>
 
         <div id="switch-password-error" class="wtv-form-error"></div>
+        <button type="button" id="btn-switch-pwd-forgot" class="wtv-forgot-link" tabindex="0">Forgot Password? Reset with Gmail</button>
 
         <div class="wtv-dialog-actions">
+          <button type="button" id="btn-switch-pwd-switch-account" class="wtv-btn hidden">Switch Account</button>
           <button type="button" id="btn-switch-pwd-cancel" class="wtv-btn">Cancel</button>
           <button type="button" id="btn-switch-pwd-unlock" class="wtv-btn wtv-btn-primary">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Profile Password Modal (after Firebase Gmail verification) -->
+  <div id="reset-password-modal" class="hidden">
+    <div class="wtv-glass-dialog compact">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title">Reset Profile Password</div>
+          <div class="wtv-glass-dialog-subtitle" id="reset-pwd-subtitle">Verified via WindowsTV Gmail Account</div>
+        </div>
+        <button type="button" id="close-reset-pwd-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div class="wtv-field">
+          <label for="reset-pwd-new-input">New Password</label>
+          <input type="password" id="reset-pwd-new-input" class="wtv-input" placeholder="Enter new password" autocomplete="new-password">
+        </div>
+        <div class="wtv-field">
+          <label for="reset-pwd-confirm-input">Confirm New Password</label>
+          <input type="password" id="reset-pwd-confirm-input" class="wtv-input" placeholder="Re-enter new password" autocomplete="new-password">
+        </div>
+        <div id="reset-pwd-error" class="wtv-form-error"></div>
+        <div class="wtv-dialog-actions">
+          <button type="button" id="btn-reset-pwd-remove" class="wtv-btn wtv-btn-danger">Remove Lock</button>
+          <button type="button" id="btn-reset-pwd-cancel" class="wtv-btn">Cancel</button>
+          <button type="button" id="btn-reset-pwd-save" class="wtv-btn wtv-btn-primary">Save &amp; Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Setup Modal (shown if firebase_config.json is missing) -->
+  <div id="firebase-config-modal" class="hidden">
+    <div class="wtv-glass-dialog compact">
+      <div class="wtv-glass-dialog-header">
+        <div>
+          <div class="wtv-glass-dialog-title">Configure Firebase Auth</div>
+          <div class="wtv-glass-dialog-subtitle">Saved locally to %LocalAppData%\WindowsTV\UserData\firebase_config.json</div>
+        </div>
+        <button type="button" id="close-fb-cfg-btn" class="xbox-modal-close-btn" title="Close" aria-label="Close" tabindex="0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="wtv-glass-dialog-body">
+        <div class="wtv-field">
+          <label for="fb-cfg-apikey">Firebase Web API Key</label>
+          <input type="text" id="fb-cfg-apikey" class="wtv-input" placeholder="AIzaSy..." autocomplete="off">
+        </div>
+        <div class="wtv-field">
+          <label for="fb-cfg-clientid">Google OAuth Client ID</label>
+          <input type="text" id="fb-cfg-clientid" class="wtv-input" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
+        </div>
+        <div class="wtv-field">
+          <label for="fb-cfg-secret">Google OAuth Client Secret (optional for Desktop/Web client)</label>
+          <input type="password" id="fb-cfg-secret" class="wtv-input" placeholder="GOCSPX-..." autocomplete="off">
+        </div>
+        <div id="fb-cfg-error" class="wtv-form-error"></div>
+        <div class="wtv-dialog-actions">
+          <button type="button" id="btn-fb-cfg-cancel" class="wtv-btn">Cancel</button>
+          <button type="button" id="btn-fb-cfg-save" class="wtv-btn wtv-btn-primary">Save &amp; Continue</button>
         </div>
       </div>
     </div>
@@ -7945,6 +8183,7 @@
 
       const PROFILES_KEY = 'wtv_profiles';
       const ACTIVE_PROFILE_KEY = 'wtv_active_profile_id';
+      const PROFILE_LOCKED_KEY = 'wtv_profile_locked';
       const PROFILE_DATA_PREFIX = 'wtv_profile_data_';
       const PER_PROFILE_KEYS = [
         'profileUsername',
@@ -8159,6 +8398,7 @@
 
         applyProfileSnapshotToLiveStorage(incomingSnap);
         localStorage.setItem(ACTIVE_PROFILE_KEY, targetId);
+        localStorage.removeItem(PROFILE_LOCKED_KEY);
 
         updateUIWithProfile(true);
         updatePasswordButtonLabel();
@@ -8292,6 +8532,7 @@
       const switchPwdEyeBtn = document.getElementById('switch-pwd-eye-btn');
       const switchPasswordError = document.getElementById('switch-password-error');
       const btnSwitchPwdCancel = document.getElementById('btn-switch-pwd-cancel');
+      const btnSwitchPwdSwitchAccount = document.getElementById('btn-switch-pwd-switch-account');
       const btnSwitchPwdUnlock = document.getElementById('btn-switch-pwd-unlock');
       let pendingPwdProfile = null;
       let pendingPwdCallback = null;
@@ -8417,6 +8658,10 @@
         if (!switchUserModal) return;
         if (window.soundManager) window.soundManager.play('back');
         switchUserModal.classList.add('hidden');
+        if (localStorage.getItem(PROFILE_LOCKED_KEY) === 'true') {
+          window.showPersistedLockScreen();
+          return;
+        }
         if (profileModal && !profileModal.classList.contains('hidden') && switchUserBtn) {
           switchUserBtn.focus();
         }
@@ -8435,6 +8680,7 @@
         if (btnSwitchPwdUnlock) btnSwitchPwdUnlock.textContent = unlockLabel || 'Unlock';
         if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.toggle('hidden', isPwdHardLocked);
         if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.toggle('hidden', isPwdHardLocked);
+        if (btnSwitchPwdSwitchAccount) btnSwitchPwdSwitchAccount.classList.toggle('hidden', !isPwdHardLocked);
         if (switchPasswordInput) {
           switchPasswordInput.value = '';
           switchPasswordInput.type = 'password';
@@ -8452,6 +8698,7 @@
         pendingPwdCallback = null;
         if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.remove('hidden');
         if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.remove('hidden');
+        if (btnSwitchPwdSwitchAccount) btnSwitchPwdSwitchAccount.classList.add('hidden');
         if (switchUserModal && !switchUserModal.classList.contains('hidden')) {
           switchProfilesGrid?.querySelector('.switch-profile-card')?.focus();
         }
@@ -8479,6 +8726,7 @@
         isPwdHardLocked = false;
         if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.remove('hidden');
         if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.remove('hidden');
+        if (btnSwitchPwdSwitchAccount) btnSwitchPwdSwitchAccount.classList.add('hidden');
         switchPwdModal.classList.add('hidden');
         if (window.soundManager) window.soundManager.play('select');
         if (typeof cb === 'function') cb();
@@ -8494,6 +8742,11 @@
       function requestProfileSwitch(profileId) {
         const activeId = getActiveProfileId();
         if (profileId === activeId) {
+          if (localStorage.getItem(PROFILE_LOCKED_KEY) === 'true') {
+            switchUserModal?.classList.add('hidden');
+            window.showPersistedLockScreen();
+            return;
+          }
           window.closeSwitchUserModal();
           return;
         }
@@ -8710,6 +8963,9 @@
         const salt = generateSalt();
         list[idx].passwordSalt = salt;
         list[idx].passwordHash = await hashPassword(nextPwd, salt);
+        if (window._firebaseAccountEmail && !list[idx].linkedEmail) {
+          list[idx].linkedEmail = window._firebaseAccountEmail;
+        }
         writeProfilesList(list);
         updatePasswordButtonLabel();
         profPwdModal.classList.add('hidden');
@@ -8741,6 +8997,29 @@
         showProfileToast('Password lock removed');
       }
 
+      window.showPersistedLockScreen = function () {
+        if (localStorage.getItem(PROFILE_LOCKED_KEY) !== 'true') return false;
+        const active = getActiveProfile();
+        if (!active || !active.passwordHash) {
+          localStorage.removeItem(PROFILE_LOCKED_KEY);
+          return false;
+        }
+        profileModal?.classList.add('hidden');
+        switchUserModal?.classList.add('hidden');
+        openPasswordPrompt(
+          active,
+          'Profile Locked',
+          'Enter your password to unlock or switch account',
+          'Unlock',
+          () => {
+            localStorage.removeItem(PROFILE_LOCKED_KEY);
+            showProfileToast('Profile unlocked');
+          },
+          true
+        );
+        return true;
+      };
+
       window.lockActiveProfile = function () {
         const active = getActiveProfile();
         if (!active) return;
@@ -8749,23 +9028,294 @@
           window.openManagePasswordModal();
           return;
         }
+        localStorage.setItem(PROFILE_LOCKED_KEY, 'true');
         profileModal?.classList.add('hidden');
         if (window.soundManager) window.soundManager.play('select');
-        openPasswordPrompt(
-          active,
-          'Profile Locked',
-          'Enter your password to unlock',
-          'Unlock',
-          () => {
-            showProfileToast('Profile unlocked');
-          },
-          true
-        );
+        window.showPersistedLockScreen();
       };
+
+      if (btnSwitchPwdSwitchAccount) {
+        btnSwitchPwdSwitchAccount.addEventListener('click', () => {
+          if (!switchPwdModal) return;
+          if (window.soundManager) window.soundManager.play('select');
+          switchPwdModal.classList.add('hidden');
+          pendingPwdProfile = null;
+          pendingPwdCallback = null;
+          isPwdHardLocked = false;
+          window.openSwitchUserModal();
+        });
+      }
 
       if (switchUserBtn) switchUserBtn.addEventListener('click', window.openSwitchUserModal);
       if (managePasswordBtn) managePasswordBtn.addEventListener('click', window.openManagePasswordModal);
       if (lockProfileBtn) lockProfileBtn.addEventListener('click', window.lockActiveProfile);
+
+      // --- WindowsTV Account (Firebase Gmail) & Forgot Password Reset ---
+      const wtvAccountTitle = document.getElementById('wtv-account-title');
+      const wtvAccountSubtitle = document.getElementById('wtv-account-subtitle');
+      const wtvAccountAvatar = document.getElementById('wtv-account-avatar');
+      const wtvGoogleAuthBtn = document.getElementById('wtv-google-auth-btn');
+      const wtvGoogleAuthBtnText = document.getElementById('wtv-google-auth-btn-text');
+      const btnSwitchPwdForgot = document.getElementById('btn-switch-pwd-forgot');
+
+      const resetPwdModal = document.getElementById('reset-password-modal');
+      const closeResetPwdBtn = document.getElementById('close-reset-pwd-btn');
+      const resetPwdSubtitle = document.getElementById('reset-pwd-subtitle');
+      const resetPwdNewInput = document.getElementById('reset-pwd-new-input');
+      const resetPwdConfirmInput = document.getElementById('reset-pwd-confirm-input');
+      const resetPwdError = document.getElementById('reset-pwd-error');
+      const btnResetPwdRemove = document.getElementById('btn-reset-pwd-remove');
+      const btnResetPwdCancel = document.getElementById('btn-reset-pwd-cancel');
+      const btnResetPwdSave = document.getElementById('btn-reset-pwd-save');
+
+      const fbCfgModal = document.getElementById('firebase-config-modal');
+      const closeFbCfgBtn = document.getElementById('close-fb-cfg-btn');
+      const fbCfgApiKey = document.getElementById('fb-cfg-apikey');
+      const fbCfgClientId = document.getElementById('fb-cfg-clientid');
+      const fbCfgSecret = document.getElementById('fb-cfg-secret');
+      const fbCfgError = document.getElementById('fb-cfg-error');
+      const btnFbCfgCancel = document.getElementById('btn-fb-cfg-cancel');
+      const btnFbCfgSave = document.getElementById('btn-fb-cfg-save');
+
+      let pendingResetTargetProfile = null;
+      let pendingResetCallback = null;
+      let pendingAuthPurpose = 'signin';
+      window._firebaseAccountEmail = localStorage.getItem('wtv_firebase_email') || '';
+
+      function renderFirebaseAccountUI(data) {
+        const email = data?.email || '';
+        const displayName = data?.displayName || '';
+        const photoUrl = data?.photoUrl || '';
+        if (data?.state === 'signed_in' && email) {
+          window._firebaseAccountEmail = email;
+          localStorage.setItem('wtv_firebase_email', email);
+          if (wtvAccountTitle) wtvAccountTitle.textContent = displayName || 'WindowsTV Account';
+          if (wtvAccountSubtitle) wtvAccountSubtitle.textContent = email + ' · Recovery active';
+          if (wtvGoogleAuthBtnText) wtvGoogleAuthBtnText.textContent = 'Sign Out';
+          if (wtvAccountAvatar) {
+            if (photoUrl) {
+              wtvAccountAvatar.innerHTML = `<img src="${photoUrl.replace(/"/g, '&quot;')}" alt="">`;
+            } else {
+              wtvAccountAvatar.innerHTML = `<span style="font-size:13px;font-weight:700;color:#7dd3fc;">${(email[0] || 'G').toUpperCase()}</span>`;
+            }
+          }
+          // Auto-link active profile if it doesn't have a linkedEmail yet
+          const list = readProfilesList();
+          const aid = getActiveProfileId();
+          const idx = list.findIndex(p => p.id === aid);
+          if (idx !== -1 && !list[idx].linkedEmail) {
+            list[idx].linkedEmail = email;
+            writeProfilesList(list);
+          }
+        } else if (data?.state === 'signing_in') {
+          if (wtvGoogleAuthBtnText) wtvGoogleAuthBtnText.textContent = 'Signing in...';
+          if (wtvAccountSubtitle) wtvAccountSubtitle.textContent = 'Complete Google sign-in in browser...';
+        } else {
+          window._firebaseAccountEmail = '';
+          localStorage.removeItem('wtv_firebase_email');
+          if (wtvAccountTitle) wtvAccountTitle.textContent = 'WindowsTV Account';
+          if (wtvAccountSubtitle) wtvAccountSubtitle.textContent = 'Sign in with Gmail for password recovery';
+          if (wtvGoogleAuthBtnText) wtvGoogleAuthBtnText.textContent = 'Sign in with Google';
+          if (wtvAccountAvatar) {
+            wtvAccountAvatar.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+          }
+        }
+      }
+
+      window.openFirebaseConfigModal = function (purpose = 'signin') {
+        pendingAuthPurpose = purpose;
+        if (!fbCfgModal) return;
+        if (fbCfgError) fbCfgError.textContent = '';
+        fbCfgModal.classList.remove('hidden');
+        setTimeout(() => fbCfgApiKey?.focus(), 20);
+      };
+
+      window.closeFirebaseConfigModal = function () {
+        if (!fbCfgModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        fbCfgModal.classList.add('hidden');
+      };
+
+      function openResetPasswordModal(profile, verifiedEmail) {
+        if (!resetPwdModal || !profile) return;
+        if (resetPwdSubtitle) resetPwdSubtitle.textContent = `Verified via ${verifiedEmail}`;
+        if (resetPwdNewInput) resetPwdNewInput.value = '';
+        if (resetPwdConfirmInput) resetPwdConfirmInput.value = '';
+        if (resetPwdError) resetPwdError.textContent = '';
+        resetPwdModal.classList.remove('hidden');
+        setTimeout(() => resetPwdNewInput?.focus(), 20);
+      }
+
+      window.closeResetPasswordModal = function () {
+        if (!resetPwdModal) return;
+        if (window.soundManager) window.soundManager.play('back');
+        resetPwdModal.classList.add('hidden');
+        pendingResetTargetProfile = null;
+        pendingResetCallback = null;
+      };
+
+      window.onFirebaseAuthStatus = function (data) {
+        if (!data || typeof data !== 'object') return;
+        if (data.state === 'needs_config') {
+          window.openFirebaseConfigModal(data.purpose || 'signin');
+          return;
+        }
+        renderFirebaseAccountUI(data);
+
+        if (data.purpose === 'error' && data.message) {
+          if (switchPwdModal && !switchPwdModal.classList.contains('hidden') && switchPasswordError) {
+            switchPasswordError.textContent = data.message;
+          } else {
+            showProfileToast(data.message);
+          }
+          return;
+        }
+
+        if (data.state === 'signed_in' && data.purpose === 'reset_verify' && pendingResetTargetProfile) {
+          const expected = (pendingResetTargetProfile.linkedEmail || window._firebaseAccountEmail || '').trim().toLowerCase();
+          const actual = (data.email || '').trim().toLowerCase();
+          if (expected && actual !== expected) {
+            if (switchPasswordError) {
+              switchPasswordError.textContent = `Signed in as ${data.email}, which does not match linked account (${expected}).`;
+            }
+            return;
+          }
+          openResetPasswordModal(pendingResetTargetProfile, data.email);
+        } else if (data.state === 'signed_in' && data.purpose === 'signin') {
+          showProfileToast(`Signed in as ${data.email}`);
+        }
+      };
+
+      if (wtvGoogleAuthBtn) {
+        wtvGoogleAuthBtn.addEventListener('click', () => {
+          if (!window.chrome || !window.chrome.webview) return;
+          if (window._firebaseAccountEmail) {
+            window.chrome.webview.postMessage('firebase_signout');
+            showProfileToast('Signed out of WindowsTV Account');
+          } else {
+            window.chrome.webview.postMessage('firebase_google_signin');
+          }
+        });
+      }
+
+      if (btnSwitchPwdForgot) {
+        btnSwitchPwdForgot.addEventListener('click', () => {
+          if (!pendingPwdProfile) return;
+          const expectedEmail = (pendingPwdProfile.linkedEmail || window._firebaseAccountEmail || '').trim();
+          if (!expectedEmail) {
+            if (switchPasswordError) {
+              switchPasswordError.textContent = 'No Gmail linked to this profile. Sign in with Google in Profile settings first.';
+            }
+            triggerPwdShake();
+            return;
+          }
+          if (!window.chrome || !window.chrome.webview) return;
+          pendingResetTargetProfile = pendingPwdProfile;
+          pendingResetCallback = pendingPwdCallback;
+          if (switchPasswordError) switchPasswordError.textContent = `Verifying ${expectedEmail} via Google...`;
+          window.chrome.webview.postMessage('firebase_google_reset_verify:' + expectedEmail);
+        });
+      }
+
+      if (closeResetPwdBtn) closeResetPwdBtn.addEventListener('click', window.closeResetPasswordModal);
+      if (btnResetPwdCancel) btnResetPwdCancel.addEventListener('click', window.closeResetPasswordModal);
+      if (btnResetPwdSave) {
+        btnResetPwdSave.addEventListener('click', async () => {
+          if (!pendingResetTargetProfile) return;
+          const p1 = resetPwdNewInput?.value || '';
+          const p2 = resetPwdConfirmInput?.value || '';
+          if (!p1) {
+            if (resetPwdError) resetPwdError.textContent = 'Enter a new password or click Remove Lock.';
+            resetPwdNewInput?.focus();
+            return;
+          }
+          if (p1 !== p2) {
+            if (resetPwdError) resetPwdError.textContent = 'Passwords do not match.';
+            resetPwdConfirmInput?.focus();
+            return;
+          }
+          const list = readProfilesList();
+          const idx = list.findIndex(p => p.id === pendingResetTargetProfile.id);
+          if (idx !== -1) {
+            const salt = generateSalt();
+            list[idx].passwordSalt = salt;
+            list[idx].passwordHash = await hashPassword(p1, salt);
+            if (window._firebaseAccountEmail && !list[idx].linkedEmail) {
+              list[idx].linkedEmail = window._firebaseAccountEmail;
+            }
+            writeProfilesList(list);
+          }
+          const cb = pendingResetCallback;
+          resetPwdModal.classList.add('hidden');
+          switchPwdModal?.classList.add('hidden');
+          isPwdHardLocked = false;
+          localStorage.removeItem(PROFILE_LOCKED_KEY);
+          pendingPwdProfile = null;
+          pendingPwdCallback = null;
+          pendingResetTargetProfile = null;
+          pendingResetCallback = null;
+          if (window.soundManager) window.soundManager.play('select');
+          if (typeof cb === 'function') cb();
+          showProfileToast('Profile password reset');
+        });
+      }
+      if (btnResetPwdRemove) {
+        btnResetPwdRemove.addEventListener('click', () => {
+          if (!pendingResetTargetProfile) return;
+          const list = readProfilesList();
+          const idx = list.findIndex(p => p.id === pendingResetTargetProfile.id);
+          if (idx !== -1) {
+            list[idx].passwordSalt = '';
+            list[idx].passwordHash = '';
+            writeProfilesList(list);
+            updatePasswordButtonLabel();
+          }
+          const cb = pendingResetCallback;
+          resetPwdModal.classList.add('hidden');
+          switchPwdModal?.classList.add('hidden');
+          isPwdHardLocked = false;
+          localStorage.removeItem(PROFILE_LOCKED_KEY);
+          pendingPwdProfile = null;
+          pendingPwdCallback = null;
+          pendingResetTargetProfile = null;
+          pendingResetCallback = null;
+          if (window.soundManager) window.soundManager.play('select');
+          if (typeof cb === 'function') cb();
+          showProfileToast('Profile lock removed');
+        });
+      }
+
+      if (closeFbCfgBtn) closeFbCfgBtn.addEventListener('click', window.closeFirebaseConfigModal);
+      if (btnFbCfgCancel) btnFbCfgCancel.addEventListener('click', window.closeFirebaseConfigModal);
+      if (btnFbCfgSave) {
+        btnFbCfgSave.addEventListener('click', () => {
+          const apiKey = (fbCfgApiKey?.value || '').trim();
+          const clientId = (fbCfgClientId?.value || '').trim();
+          const clientSecret = (fbCfgSecret?.value || '').trim();
+          if (!apiKey || !clientId) {
+            if (fbCfgError) fbCfgError.textContent = 'Both Firebase Web API Key and Google OAuth Client ID are required.';
+            return;
+          }
+          if (!window.chrome || !window.chrome.webview) return;
+          window.chrome.webview.postMessage('firebase_save_config:' + JSON.stringify({ apiKey, clientId, clientSecret }));
+          fbCfgModal.classList.add('hidden');
+          if (pendingAuthPurpose === 'reset_verify' && pendingResetTargetProfile) {
+            const hint = (pendingResetTargetProfile.linkedEmail || '').trim();
+            window.chrome.webview.postMessage('firebase_google_reset_verify:' + hint);
+          } else {
+            window.chrome.webview.postMessage('firebase_google_signin');
+          }
+        });
+      }
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage('get_firebase_account');
+      }
+
+      // Re-engage lock screen immediately on boot/restart if profile was left locked
+      if (localStorage.getItem(PROFILE_LOCKED_KEY) === 'true') {
+        setTimeout(() => window.showPersistedLockScreen(), 30);
+      }
 
       // --- Velopack Software Updates UI Controller ---
       const updatesModal = document.getElementById('updates-modal');

@@ -12,3 +12,7 @@
 *.log
 /source/obj/
 /ShellSwapper/obj/
+
+# Local Firebase Auth credentials / session
+/firebase_config.json
+/firebase_account.json

@@ -25,6 +25,7 @@ namespace TVKKApp
         private RemoteControlServer remoteServer;
         private AltTabManager _altTabManager;
         private UpdateService _updateService;
+        private FirebaseAuthService _firebaseAuth;
         private System.Windows.Forms.Timer _runningAppsTimer;
         private string _lastRunningAppsSignature = "";
         private int _runningAppsRefreshPending = 0;
@@ -643,6 +644,38 @@ namespace TVKKApp
                     },
                     PrepareForUpdateExit);
 
+                // Initialize Firebase Gmail Account service
+                _firebaseAuth = new FirebaseAuthService(
+                    payload =>
+                    {
+                        try
+                        {
+                            string json = JsonSerializer.Serialize(payload);
+                            if (!this.IsDisposed && this.IsHandleCreated)
+                            {
+                                this.BeginInvoke(new Action(() =>
+                                {
+                                    try
+                                    {
+                                        webView?.CoreWebView2?.ExecuteScriptAsync(
+                                            $"if (window.onFirebaseAuthStatus) window.onFirebaseAuthStatus({json});");
+                                    }
+                                    catch { }
+                                }));
+                            }
+                        }
+                        catch { }
+                    },
+                    () =>
+                    {
+                        try
+                        {
+                            if (!this.IsDisposed && this.IsHandleCreated)
+                                this.BeginInvoke(new Action(() => RegainFocus()));
+                        }
+                        catch { }
+                    });
+
                 // Load saved zoom level
                 LoadZoomSettings();
                 LogLaunch($"Zoom settings loaded: dark={zoomSettingsFileDark}, light={zoomSettingsFileLight}, factor={savedZoomFactor}");
@@ -780,8 +813,9 @@ namespace TVKKApp
                         // Close any temporary %TEMP% update splash screen now that the updated shell is live
                         UpdateService.SignalSplashClose();
 
-                        // Push updater state immediately and run a silent background check shortly after boot
+                        // Push updater and Firebase account state immediately
                         _updateService?.PushInitialStatus();
+                        _firebaseAuth?.PushStatus();
                         _ = Task.Delay(8000).ContinueWith(_ =>
                         {
                             try { _updateService?.CheckForUpdatesAsync(silentIfUpToDate: true); } catch { }
@@ -1239,6 +1273,32 @@ namespace TVKKApp
             else if (message == "apply_update")
             {
                 _updateService?.ApplyPendingUpdateAndRestart();
+            }
+            else if (message == "get_firebase_account")
+            {
+                _firebaseAuth?.PushStatus();
+            }
+            else if (message == "firebase_google_signin")
+            {
+                _ = _firebaseAuth?.StartGoogleSignInAsync("signin");
+            }
+            else if (message.StartsWith("firebase_google_reset_verify:", StringComparison.Ordinal))
+            {
+                string hint = message.Substring("firebase_google_reset_verify:".Length).Trim();
+                _ = _firebaseAuth?.StartGoogleSignInAsync("reset_verify", hint);
+            }
+            else if (message == "firebase_signout")
+            {
+                _firebaseAuth?.SignOut();
+            }
+            else if (message.StartsWith("firebase_save_config:", StringComparison.Ordinal))
+            {
+                string cfgJson = message.Substring("firebase_save_config:".Length);
+                bool saved = _firebaseAuth != null && _firebaseAuth.SaveConfig(cfgJson);
+                if (!saved)
+                {
+                    _firebaseAuth?.PushStatus("error", "Invalid Firebase config. Include apiKey and clientId.");
+                }
             }
             else if (message == "get_wallpapers")
             {

@@ -1,5 +1,5 @@
-param(
-    [string]$Version = "4.1.4",
+﻿param(
+    [string]$Version = "4.1.5",
     [string]$RootDir = (Split-Path $PSScriptRoot -Parent),
     [string]$PackId = "WindowsTV",
     [string]$PackTitle = "WindowsTV",
@@ -52,7 +52,7 @@ $excludeDirs = @(
     'install-0', 'Releases', 'runtimes', '.git'
 )
 $excludeNames = @(
-    'recent.json', 'programs_cache.json',
+    'recent.json', 'programs_cache.json', 'firebase_account.json',
     'zoom_settings_dark.txt', 'zoom_settings_light.txt', 'zoom_settings.txt',
     'WindowsTV_Setup.exe', 'WindowsTV_Setup_stub.exe',
     'PrayasTV_Setup.exe', 'PrayasTV_Setup_stub.exe',
@@ -82,6 +82,16 @@ if (Test-Path $wifiSource) { Remove-Item $wifiSource -Recurse -Force }
 
 # Remove debug symbols from publish dir
 Get-ChildItem $publishDir -Filter "*.pdb" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
+
+# Confirm bundled Firebase Auth config is present (and personal session is excluded)
+$bundledFbCfg = Join-Path $publishDir "firebase_config.json"
+if (Test-Path $bundledFbCfg) {
+    Write-Host "    [OK] Bundled firebase_config.json (zero-setup Google Sign-In enabled for users)"
+} else {
+    Write-Warning "firebase_config.json not found in $RootDir — end users will be prompted to configure Firebase Auth manually."
+}
+$leakedFbAcc = Join-Path $publishDir "firebase_account.json"
+if (Test-Path $leakedFbAcc) { Remove-Item $leakedFbAcc -Force }
 
 Write-Host "==> 4. Packing Velopack release v$Version..."
 $vpkArgs = @(
