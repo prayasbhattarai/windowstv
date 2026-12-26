@@ -224,11 +224,13 @@ public class MainActivity extends AppCompatActivity {
 
         // Prefer hotspot first if supported; otherwise stick with router Wi-Fi / UDP discovery
         checkSavedConnection();
+        AppUpdater.checkOnLaunch(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        AppUpdater.resumePendingInstallIfPermitted(this);
         if (pendingWifiPanelMode != PANEL_NONE) {
             int mode = pendingWifiPanelMode;
             pendingWifiPanelMode = PANEL_NONE;
