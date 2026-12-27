@@ -1274,6 +1274,10 @@ namespace TVKKApp
             {
                 _updateService?.ApplyPendingUpdateAndRestart();
             }
+            else if (message == "launch_game_mode")
+            {
+                _ = LaunchOrInstallPlayniteAsync();
+            }
             else if (message == "get_firebase_account")
             {
                 _firebaseAuth?.PushStatus();
@@ -2932,6 +2936,269 @@ namespace TVKKApp
         }
 
 
+        private volatile bool _isDownloadingPlaynite = false;
+
+        private string FindPlayniteFullscreenExe()
+        {
+            const string exeName = "Playnite.FullscreenApp.exe";
+
+            // 1. Check standard portable / install locations
+            string[] candidates =
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Playnite", exeName),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Playnite", exeName),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Playnite", exeName),
+                Path.Combine(AppPaths.BaseDir, "game mode", "Playnite", exeName)
+            };
+            foreach (string path in candidates)
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                    return path;
+            }
+
+            // 2. Check Windows Uninstall registry keys (handles custom install drives/folders)
+            try
+            {
+                var regLocations = new (Microsoft.Win32.RegistryHive hive, Microsoft.Win32.RegistryView view, string subKey)[]
+                {
+                    (Microsoft.Win32.RegistryHive.CurrentUser, Microsoft.Win32.RegistryView.Default, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+                    (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+                    (Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")
+                };
+                foreach (var (hive, view, subKey) in regLocations)
+                {
+                    using (var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(hive, view))
+                    using (var uninstall = baseKey.OpenSubKey(subKey, false))
+                    {
+                        if (uninstall == null) continue;
+                        foreach (string name in uninstall.GetSubKeyNames())
+                        {
+                            using (var appKey = uninstall.OpenSubKey(name, false))
+                            {
+                                string disp = appKey?.GetValue("DisplayName") as string;
+                                if (string.IsNullOrEmpty(disp) || disp.IndexOf("Playnite", StringComparison.OrdinalIgnoreCase) < 0)
+                                    continue;
+
+                                string installLoc = (appKey.GetValue("InstallLocation") as string)?.Trim().Trim('"');
+                                if (!string.IsNullOrEmpty(installLoc))
+                                {
+                                    string exe = Path.Combine(installLoc, exeName);
+                                    if (File.Exists(exe)) return exe;
+                                }
+
+                                string dispIcon = (appKey.GetValue("DisplayIcon") as string)?.Split(',')[0].Trim().Trim('"');
+                                if (!string.IsNullOrEmpty(dispIcon))
+                                {
+                                    string dir = Path.GetDirectoryName(dispIcon);
+                                    if (!string.IsNullOrEmpty(dir))
+                                    {
+                                        string exe = Path.Combine(dir, exeName);
+                                        if (File.Exists(exe)) return exe;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // 3. Check Start Menu shortcuts (handles any custom install path)
+            try
+            {
+                string[] menuDirs =
+                {
+                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)
+                };
+                foreach (string menuDir in menuDirs)
+                {
+                    if (string.IsNullOrEmpty(menuDir) || !Directory.Exists(menuDir)) continue;
+                    foreach (string lnk in Directory.GetFiles(menuDir, "*Playnite*.lnk", SearchOption.AllDirectories))
+                    {
+                        if (ResolveLnkShortcut(lnk, out string target, out _, out _) && !string.IsNullOrEmpty(target))
+                        {
+                            string dir = Path.GetDirectoryName(target);
+                            if (!string.IsNullOrEmpty(dir))
+                            {
+                                string exe = Path.Combine(dir, exeName);
+                                if (File.Exists(exe)) return exe;
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            return null;
+        }
+
+        private void EmitGameModeStatus(string state, int progress, string message)
+        {
+            try
+            {
+                string json = JsonSerializer.Serialize(new { state, progress, message });
+                if (!this.IsDisposed && this.IsHandleCreated)
+                {
+                    this.BeginInvoke(new Action(() =>
+                    {
+                        try
+                        {
+                            webView?.CoreWebView2?.ExecuteScriptAsync(
+                                $"if (window.onGameModeStatus) window.onGameModeStatus({json});");
+                        }
+                        catch { }
+                    }));
+                }
+            }
+            catch { }
+        }
+
+        private async Task LaunchOrInstallPlayniteAsync()
+        {
+            string existingExe = FindPlayniteFullscreenExe();
+            if (!string.IsNullOrEmpty(existingExe))
+            {
+                try
+                {
+                    EmitGameModeStatus("launching", 100, "Launching Playnite Fullscreen...");
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = existingExe,
+                        WorkingDirectory = Path.GetDirectoryName(existingExe),
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    EmitGameModeStatus("error", 0, $"Failed to launch Playnite: {ex.Message}");
+                }
+                return;
+            }
+
+            if (_isDownloadingPlaynite)
+            {
+                EmitGameModeStatus("downloading", 0, "Playnite download already in progress...");
+                return;
+            }
+
+            _isDownloadingPlaynite = true;
+            try
+            {
+                EmitGameModeStatus("checking", 0, "Fetching latest Playnite release from GitHub...");
+
+                using (var http = new System.Net.Http.HttpClient())
+                {
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsTV-GameMode/1.0");
+                    http.Timeout = TimeSpan.FromMinutes(10);
+
+                    string apiJson = await http.GetStringAsync("https://api.github.com/repos/JosefNemec/Playnite/releases/latest").ConfigureAwait(false);
+                    string tag = "";
+                    string installerUrl = null;
+                    string installerName = "PlayniteSetup.exe";
+                    long totalSize = 0;
+
+                    using (var doc = JsonDocument.Parse(apiJson))
+                    {
+                        tag = doc.RootElement.TryGetProperty("tag_name", out var tProp) ? (tProp.GetString() ?? "") : "";
+                        if (doc.RootElement.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var asset in assets.EnumerateArray())
+                            {
+                                string name = asset.TryGetProperty("name", out var nProp) ? (nProp.GetString() ?? "") : "";
+                                if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    installerName = name;
+                                    installerUrl = asset.TryGetProperty("browser_download_url", out var uProp) ? uProp.GetString() : null;
+                                    totalSize = asset.TryGetProperty("size", out var sProp) && sProp.TryGetInt64(out long sv) ? sv : 0;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (string.IsNullOrEmpty(installerUrl))
+                        throw new InvalidOperationException("Could not find Playnite installer in latest GitHub release.");
+
+                    string tempDir = Path.Combine(Path.GetTempPath(), "WindowsTV_Playnite");
+                    Directory.CreateDirectory(tempDir);
+                    string destExe = Path.Combine(tempDir, installerName);
+
+                    EmitGameModeStatus("downloading", 0, $"Downloading Playnite {tag}...");
+
+                    using (var resp = await http.GetAsync(installerUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                    {
+                        resp.EnsureSuccessStatusCode();
+                        long contentLen = resp.Content.Headers.ContentLength ?? totalSize;
+                        using (var src = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                        using (var dst = File.Create(destExe))
+                        {
+                            byte[] buf = new byte[65536];
+                            long readTotal = 0;
+                            int lastPct = -1;
+                            int read;
+                            while ((read = await src.ReadAsync(buf, 0, buf.Length).ConfigureAwait(false)) > 0)
+                            {
+                                await dst.WriteAsync(buf, 0, read).ConfigureAwait(false);
+                                readTotal += read;
+                                int pct = contentLen > 0 ? (int)Math.Min(100, (readTotal * 100L) / contentLen) : 0;
+                                if (pct != lastPct)
+                                {
+                                    lastPct = pct;
+                                    EmitGameModeStatus("downloading", pct, $"Downloading Playnite {tag}... {pct}%");
+                                }
+                            }
+                        }
+                    }
+
+                    EmitGameModeStatus("installing", 100, "Launching Playnite Installer...");
+                    if (!this.IsDisposed && this.IsHandleCreated)
+                    {
+                        this.Invoke(new Action(() =>
+                        {
+                            try { this.TopMost = false; } catch { }
+                        }));
+                    }
+
+                    using (var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = destExe,
+                        WorkingDirectory = tempDir,
+                        UseShellExecute = true
+                    }))
+                    {
+                        if (proc != null)
+                        {
+                            await proc.WaitForExitAsync().ConfigureAwait(false);
+                        }
+                    }
+
+                    // Refresh pinned apps & UI silently once installer exits
+                    if (!this.IsDisposed && this.IsHandleCreated)
+                    {
+                        this.BeginInvoke(new Action(() =>
+                        {
+                            try
+                            {
+                                AutoDetectAndPinDefaultApps();
+                                RegainFocus();
+                            }
+                            catch { }
+                        }));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MainForm.LogLaunch($"[GameMode] Playnite auto-download failed: {ex.Message}");
+                EmitGameModeStatus("error", 0, $"Playnite setup failed: {ex.Message}");
+            }
+            finally
+            {
+                _isDownloadingPlaynite = false;
+            }
+        }
+
         private void HandleScanPrograms()
         {
             try
@@ -2953,6 +3220,7 @@ namespace TVKKApp
                         webView.CoreWebView2.ExecuteScriptAsync(script);
                     }
                 }
+                AutoDetectAndPinDefaultApps();
             }
             catch (Exception ex)
             {
@@ -3031,10 +3299,25 @@ namespace TVKKApp
                     });
                 }
 
+                string playnitePath = FindPlayniteFullscreenExe();
+                if (!string.IsNullOrEmpty(playnitePath) && File.Exists(playnitePath))
+                {
+                    string icon = ExtractIconAsBase64(playnitePath) ?? "";
+                    pinnedApps.Add(new
+                    {
+                        name = "Playnite",
+                        url = ToPortableAppPath(playnitePath),
+                        icon = icon,
+                        isPlaynite = true,
+                        pinnedOrder = 999
+                    });
+                }
+
                 string json = JsonSerializer.Serialize(pinnedApps);
                 string availJson = JsonSerializer.Serialize(new
                 {
-                    vacuumTube = !string.IsNullOrEmpty(vacuumPath)
+                    vacuumTube = !string.IsNullOrEmpty(vacuumPath),
+                    playnite = !string.IsNullOrEmpty(playnitePath)
                 });
                 string script = $"if (window.ensurePinnedApps) window.ensurePinnedApps({json}, {availJson});";
                 webView.CoreWebView2.ExecuteScriptAsync(script);

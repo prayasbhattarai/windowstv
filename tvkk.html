@@ -4215,10 +4215,31 @@
           if (!vt.icon) vt.icon = "Streaming Homepage Design_files/youtube.ico";
         }
 
-        const others = customApps.filter(app => !isVacuumTube(app));
+        const isPlaynite = (app) => {
+          if (!app) return false;
+          if (app.isPlaynite) return true;
+          const u = (app.url || '').toLowerCase();
+          return u.includes('playnite.fullscreenapp.exe');
+        };
+
+        let pn = customApps.find(isPlaynite);
+        const others = customApps.filter(app => !isVacuumTube(app) && !isPlaynite(app));
         const pinned = [];
         if (vt && (!avail.resolved || avail.vacuumTube || /^https?:\/\//i.test(vt.url || ''))) pinned.push(vt);
-        customApps = [...pinned, ...others];
+        if (pn && (!avail.resolved || avail.playnite)) {
+          if (!pn.name) pn.name = "Playnite";
+          customApps = [...pinned, ...others, pn];
+        } else {
+          customApps = [...pinned, ...others];
+          if (avail.resolved && !avail.playnite && Array.isArray(recentItems)) {
+            const filteredRecent = recentItems.filter(item => !isPlaynite(item));
+            if (filteredRecent.length !== recentItems.length) {
+              recentItems = filteredRecent;
+              saveRecentApps();
+              if (typeof renderRecentApps === 'function') renderRecentApps();
+            }
+          }
+        }
         saveCustomApps();
       }
 
@@ -4247,6 +4268,7 @@
         if (availability && typeof availability === 'object') {
           window._defaultAppAvailability = {
             vacuumTube: !!availability.vacuumTube,
+            playnite: !!availability.playnite,
             resolved: true
           };
         }
@@ -4265,11 +4287,37 @@
                   icon: p.icon || "Streaming Homepage Design_files/youtube.ico"
                 });
               }
+            } else if (p.isPlaynite || (p.url || '').toLowerCase().includes('playnite.fullscreenapp.exe')) {
+              let pn = customApps.find(app => app && (app.isPlaynite || (app.url || '').toLowerCase().includes('playnite.fullscreenapp.exe')));
+              if (pn) {
+                pn.url = p.url || pn.url;
+                if (p.icon) pn.icon = p.icon;
+                pn.name = p.name || pn.name || "Playnite";
+                pn.isPlaynite = true;
+              } else {
+                customApps.push({
+                  name: p.name || "Playnite",
+                  url: p.url,
+                  icon: p.icon || "",
+                  isPlaynite: true
+                });
+              }
             }
           });
         }
         enforcePinnedOrder();
         renderCustomApps();
+
+        const gmSlot = document.querySelector('.game-mode-card-slot');
+        if (gmSlot && window._defaultAppAvailability && window._defaultAppAvailability.resolved) {
+          if (window._defaultAppAvailability.playnite) {
+            gmSlot.classList.add('hidden');
+            const gmInstBtn = document.getElementById('game-mode-instruction-btn');
+            if (gmInstBtn) gmInstBtn.classList.add('hidden');
+          } else {
+            gmSlot.classList.remove('hidden');
+          }
+        }
       };
 
       function renderCustomApps() {
@@ -4911,7 +4959,7 @@
           closeAdditionalSettings();
           closeSettings();
           if (window.chrome && window.chrome.webview) {
-            window.chrome.webview.postMessage("launch:https://playnite.link/");
+            window.chrome.webview.postMessage("launch_game_mode");
           } else {
             window.open("https://playnite.link/", "_blank");
           }
@@ -9451,6 +9499,13 @@
       if (window.chrome && window.chrome.webview) {
         window.chrome.webview.postMessage('get_firebase_account');
       }
+
+      window.onGameModeStatus = function (data) {
+        if (!data || typeof data !== 'object') return;
+        if (data.message) {
+          showProfileToast(data.message);
+        }
+      };
 
       // Re-engage lock screen immediately on boot/restart if profile was left locked
       if (localStorage.getItem(PROFILE_LOCKED_KEY) === 'true') {
