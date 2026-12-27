@@ -2,6 +2,7 @@
 /Releases/
 /installer/_velopack_publish/
 /installer/_staging/
+/installer/_msix_staging/
 /installer/payload.zip
 /installer/WindowsTV_Setup_stub.exe
 /installer/PrayasTV_Setup_stub.exe
