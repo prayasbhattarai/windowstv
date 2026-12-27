@@ -1867,10 +1867,11 @@ namespace TVKKApp
                     string aumid = launchExe.Substring("shell:AppsFolder\\".Length).Trim();
                     if (!LaunchStoreAppByAumid(aumid, path))
                     {
+                        string pathJson = JsonSerializer.Serialize(path);
                         this.BeginInvoke(new Action(() =>
                         {
-                            try { webView?.CoreWebView2?.ExecuteScriptAsync("if (window.hideLaunchOverlay) window.hideLaunchOverlay();"); } catch { }
-                            MessageBox.Show(this, $"Could not launch Store app:\n{aumid}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            try { webView?.CoreWebView2?.ExecuteScriptAsync($"if (window.hideLaunchOverlay) window.hideLaunchOverlay(); if (window.removeBrokenApp) window.removeBrokenApp({pathJson});"); } catch { }
+                            MessageBox.Show(this, $"Could not launch Store app:\n{aumid}\n\nIt has been removed from your launcher.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             RegainFocus();
                         }));
                     }
@@ -2239,7 +2240,19 @@ namespace TVKKApp
                 catch (Exception fallbackEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"Fallback HandleLaunch failed for '{path}': {fallbackEx.Message}");
-                    this.BeginInvoke(new Action(() => RegainFocus()));
+                    LogLaunch($"HandleLaunch failed completely for '{path}': {fallbackEx.Message} — removing from launcher.");
+                    string pathJson = JsonSerializer.Serialize(path);
+                    this.BeginInvoke(new Action(() =>
+                    {
+                        try
+                        {
+                            webView?.CoreWebView2?.ExecuteScriptAsync(
+                                $"if (window.hideLaunchOverlay) window.hideLaunchOverlay(); if (window.removeBrokenApp) window.removeBrokenApp({pathJson});");
+                        }
+                        catch { }
+                        RegainFocus();
+                    }));
+                    return;
                 }
             }
 

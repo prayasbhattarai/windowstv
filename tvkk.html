@@ -4219,7 +4219,7 @@
           if (!app) return false;
           if (app.isPlaynite) return true;
           const u = (app.url || '').toLowerCase();
-          return u.includes('playnite.fullscreenapp.exe');
+          return u.includes('playnite.fullscreenapp.exe') || u.includes('playnite.desktopapp.exe');
         };
 
         let pn = customApps.find(isPlaynite);
@@ -4231,10 +4231,10 @@
           customApps = [...pinned, ...others, pn];
         } else {
           customApps = [...pinned, ...others];
-          if (avail.resolved && !avail.playnite && Array.isArray(recentItems)) {
-            const filteredRecent = recentItems.filter(item => !isPlaynite(item));
-            if (filteredRecent.length !== recentItems.length) {
-              recentItems = filteredRecent;
+          if (avail.resolved && !avail.playnite && Array.isArray(recentApps)) {
+            const filteredRecent = recentApps.filter(item => !isPlaynite(item));
+            if (filteredRecent.length !== recentApps.length) {
+              recentApps = filteredRecent;
               saveRecentApps();
               if (typeof renderRecentApps === 'function') renderRecentApps();
             }
@@ -4316,6 +4316,44 @@
             if (gmInstBtn) gmInstBtn.classList.add('hidden');
           } else {
             gmSlot.classList.remove('hidden');
+          }
+        }
+      };
+
+      window.removeBrokenApp = function (brokenUrl) {
+        if (!brokenUrl) return;
+        const norm = (u) => (u || '').trim().replace(/^["']|["']$/g, '').replace(/\//g, '\\').toLowerCase();
+        const target = norm(brokenUrl);
+        if (!target) return;
+        let changed = false;
+
+        if (Array.isArray(customApps)) {
+          const nextCustom = customApps.filter(a => norm(a && a.url) !== target);
+          if (nextCustom.length !== customApps.length) {
+            customApps = nextCustom;
+            saveCustomApps();
+            renderCustomApps();
+            changed = true;
+          }
+        }
+
+        if (Array.isArray(recentApps)) {
+          const nextRecent = recentApps.filter(a => norm(a && a.url) !== target);
+          if (nextRecent.length !== recentApps.length) {
+            recentApps = nextRecent;
+            saveRecentApps();
+            renderRecentApps();
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          if (typeof updateSelection === 'function') updateSelection();
+          if (typeof window.showProfileToast === 'function') {
+            window.showProfileToast('Removed unavailable app from launcher');
+          }
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('get_pinned_apps');
           }
         }
       };
@@ -8476,6 +8514,7 @@
         if (toastTimerId) clearTimeout(toastTimerId);
         toastTimerId = setTimeout(() => toast.classList.remove('show'), 2300);
       }
+      window.showProfileToast = showProfileToast;
 
       function performProfileSwitch(targetId, closeAll = true) {
         const list = readProfilesList();
