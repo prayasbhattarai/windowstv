@@ -1284,8 +1284,26 @@ namespace TVKKApp
             }
             else if (message.StartsWith("firebase_google_reset_verify:", StringComparison.Ordinal))
             {
-                string hint = message.Substring("firebase_google_reset_verify:".Length).Trim();
-                _ = _firebaseAuth?.StartGoogleSignInAsync("reset_verify", hint);
+                string raw = message.Substring("firebase_google_reset_verify:".Length).Trim();
+                string hint = raw;
+                string expectedUid = null;
+                if (raw.StartsWith("{"))
+                {
+                    try
+                    {
+                        using (var doc = JsonDocument.Parse(raw))
+                        {
+                            hint = doc.RootElement.TryGetProperty("email", out var eProp) ? (eProp.GetString() ?? "").Trim() : "";
+                            expectedUid = doc.RootElement.TryGetProperty("uid", out var uProp) ? (uProp.GetString() ?? "").Trim() : null;
+                        }
+                    }
+                    catch { }
+                }
+                _ = _firebaseAuth?.StartGoogleSignInAsync("reset_verify", hint, expectedUid);
+            }
+            else if (message == "firebase_cancel_auth")
+            {
+                _firebaseAuth?.CancelPendingAuth();
             }
             else if (message == "firebase_signout")
             {

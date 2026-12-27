@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -32,6 +33,7 @@ namespace TVKKApp
         {
             public string uid { get; set; } = "";
             public string email { get; set; } = "";
+            public bool emailVerified { get; set; } = false;
             public string displayName { get; set; } = "";
             public string photoUrl { get; set; } = "";
             public string refreshToken { get; set; } = "";
@@ -167,13 +169,20 @@ namespace TVKKApp
 
         public void SignOut()
         {
-            try { _authCts?.Cancel(); } catch { }
+            CancelPendingAuth();
             SaveAccount(null);
             PushStatus("signout", "Signed out of WindowsTV Account.");
         }
 
-        public Task StartGoogleSignInAsync(string purpose = "signin", string loginHintEmail = null)
+        public void CancelPendingAuth()
         {
+            try { _authCts?.Cancel(); } catch { }
+        }
+
+        public Task StartGoogleSignInAsync(string purpose = "signin", string loginHintEmail = null, string expectedUid = null)
+        {
+            bool isResetVerify = string.Equals(purpose, "reset_verify", StringComparison.OrdinalIgnoreCase);
+
             if (!IsConfigured)
             {
                 Emit(new
@@ -186,7 +195,41 @@ namespace TVKKApp
                 return Task.CompletedTask;
             }
 
-            try { _authCts?.Cancel(); } catch { }
+            if (!NetworkInterface.GetIsNetworkAvailable())
+            {
+                Emit(new
+                {
+                    state = _account != null ? "signed_in" : "signed_out",
+                    purpose = "error",
+                    originPurpose = purpose,
+                    configured = true,
+                    uid = _account?.uid ?? "",
+                    email = _account?.email ?? "",
+                    displayName = _account?.displayName ?? "",
+                    photoUrl = _account?.photoUrl ?? "",
+                    message = "No internet connection. Connect to Wi-Fi or Ethernet and try again."
+                });
+                return Task.CompletedTask;
+            }
+
+            if (isResetVerify && string.IsNullOrWhiteSpace(loginHintEmail))
+            {
+                Emit(new
+                {
+                    state = _account != null ? "signed_in" : "signed_out",
+                    purpose = "error",
+                    originPurpose = purpose,
+                    configured = true,
+                    uid = _account?.uid ?? "",
+                    email = _account?.email ?? "",
+                    displayName = _account?.displayName ?? "",
+                    photoUrl = _account?.photoUrl ?? "",
+                    message = "No recovery Gmail is linked to this profile."
+                });
+                return Task.CompletedTask;
+            }
+
+            CancelPendingAuth();
             _authCts = new CancellationTokenSource();
             var ct = _authCts.Token;
 
@@ -197,10 +240,16 @@ namespace TVKKApp
                 {
                     Emit(new
                     {
-                        state = "signing_in",
-                        purpose = purpose,
+                        state = isResetVerify ? (_account != null ? "signed_in" : "signed_out") : "signing_in",
+                        purpose = isResetVerify ? "verifying_reset" : purpose,
                         configured = true,
-                        message = "Complete Google sign-in in the browser window..."
+                        uid = _account?.uid ?? "",
+                        email = _account?.email ?? "",
+                        displayName = _account?.displayName ?? "",
+                        photoUrl = _account?.photoUrl ?? "",
+                        message = isResetVerify
+                            ? "Complete Google verification in your browser..."
+                            : "Complete Google sign-in in the browser window..."
                     });
 
                     int port = GetFreeTcpPort();
@@ -222,6 +271,11 @@ namespace TVKKApp
                     authUrl.Append("&code_challenge=").Append(Uri.EscapeDataString(codeChallenge));
                     authUrl.Append("&code_challenge_method=S256");
                     authUrl.Append("&prompt=select_account");
+                    if (isResetVerify)
+                    {
+                        // Force fresh authentication check for password recovery
+                        authUrl.Append("&max_age=0");
+                    }
                     if (!string.IsNullOrWhiteSpace(loginHintEmail))
                         authUrl.Append("&login_hint=").Append(Uri.EscapeDataString(loginHintEmail.Trim()));
 
@@ -230,45 +284,113 @@ namespace TVKKApp
                     string code = await WaitForOAuthCodeAsync(listener, state, ct).ConfigureAwait(false);
                     try { _bringToFront?.Invoke(); } catch { }
 
+                    if (ct.IsCancellationRequested)
+                        return;
+
                     if (string.IsNullOrEmpty(code))
                     {
                         Emit(new
                         {
                             state = _account != null ? "signed_in" : "signed_out",
                             purpose = "error",
+                            originPurpose = purpose,
                             configured = true,
                             uid = _account?.uid ?? "",
                             email = _account?.email ?? "",
                             displayName = _account?.displayName ?? "",
                             photoUrl = _account?.photoUrl ?? "",
-                            message = "Google sign-in was cancelled or timed out."
+                            message = "Google verification was cancelled or timed out."
                         });
                         return;
                     }
 
                     string googleIdToken = await ExchangeCodeForGoogleIdTokenAsync(code, redirectUri, codeVerifier, ct).ConfigureAwait(false);
-                    FirebaseAccount signedIn = await SignInWithFirebaseIdpAsync(googleIdToken, ct).ConfigureAwait(false);
+                    FirebaseAccount verified = await SignInWithFirebaseIdpAsync(googleIdToken, ct).ConfigureAwait(false);
 
-                    // During password-reset verification, preserve the existing account if user didn't want to switch,
-                    // or update to the verified account when signing in normally.
-                    if (!string.Equals(purpose, "reset_verify", StringComparison.OrdinalIgnoreCase) || _account == null)
+                    if (ct.IsCancellationRequested)
+                        return;
+
+                    if (isResetVerify)
                     {
-                        SaveAccount(signedIn);
+                        if (!verified.emailVerified)
+                        {
+                            Emit(new
+                            {
+                                state = _account != null ? "signed_in" : "signed_out",
+                                purpose = "error",
+                                originPurpose = purpose,
+                                configured = true,
+                                uid = _account?.uid ?? "",
+                                email = _account?.email ?? "",
+                                displayName = _account?.displayName ?? "",
+                                photoUrl = _account?.photoUrl ?? "",
+                                message = "This Google account's email address is not verified."
+                            });
+                            return;
+                        }
+
+                        bool emailMatches = string.Equals(
+                            (verified.email ?? "").Trim(),
+                            loginHintEmail.Trim(),
+                            StringComparison.OrdinalIgnoreCase);
+
+                        bool uidMatches = string.IsNullOrWhiteSpace(expectedUid) ||
+                            string.Equals((verified.uid ?? "").Trim(), expectedUid.Trim(), StringComparison.Ordinal);
+
+                        if (!emailMatches || !uidMatches)
+                        {
+                            Emit(new
+                            {
+                                state = _account != null ? "signed_in" : "signed_out",
+                                purpose = "error",
+                                originPurpose = purpose,
+                                configured = true,
+                                uid = _account?.uid ?? "",
+                                email = _account?.email ?? "",
+                                displayName = _account?.displayName ?? "",
+                                photoUrl = _account?.photoUrl ?? "",
+                                message = "Signed-in Google account does not match this profile's linked recovery account."
+                            });
+                            return;
+                        }
+
+                        // Emit verified reset grant without clobbering the stored global account
+                        Emit(new
+                        {
+                            state = _account != null ? "signed_in" : "signed_out",
+                            purpose = "reset_verify_ok",
+                            configured = true,
+                            verifiedUid = verified.uid,
+                            verifiedEmail = verified.email,
+                            uid = _account?.uid ?? "",
+                            email = _account?.email ?? "",
+                            displayName = _account?.displayName ?? "",
+                            photoUrl = _account?.photoUrl ?? "",
+                            message = $"Verified {verified.email}"
+                        });
+                        return;
                     }
+
+                    // Normal sign-in flow: persist account
+                    SaveAccount(verified);
 
                     Emit(new
                     {
                         state = "signed_in",
                         purpose = purpose,
                         configured = true,
-                        uid = signedIn.uid,
-                        email = signedIn.email,
-                        displayName = signedIn.displayName,
-                        photoUrl = signedIn.photoUrl,
-                        message = $"Signed in as {signedIn.email}"
+                        uid = verified.uid,
+                        email = verified.email,
+                        displayName = verified.displayName,
+                        photoUrl = verified.photoUrl,
+                        message = $"Signed in as {verified.email}"
                     });
                 }
                 catch (OperationCanceledException)
+                {
+                    PushStatus("cancelled", "Sign-in cancelled.");
+                }
+                catch (ObjectDisposedException)
                 {
                     PushStatus("cancelled", "Sign-in cancelled.");
                 }
@@ -279,6 +401,7 @@ namespace TVKKApp
                     {
                         state = _account != null ? "signed_in" : "signed_out",
                         purpose = "error",
+                        originPurpose = purpose,
                         configured = IsConfigured,
                         uid = _account?.uid ?? "",
                         email = _account?.email ?? "",
@@ -345,15 +468,20 @@ namespace TVKKApp
                 {
                     string body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
                     if (!resp.IsSuccessStatusCode)
-                        throw new InvalidOperationException($"Firebase Auth failed ({(int)resp.StatusCode}): {body}");
+                    {
+                        string friendly = ExtractJsonError(body) ?? $"Firebase Auth error ({(int)resp.StatusCode})";
+                        throw new InvalidOperationException(friendly);
+                    }
 
                     using (var doc = JsonDocument.Parse(body))
                     {
                         var root = doc.RootElement;
+                        bool emailVerified = root.TryGetProperty("emailVerified", out var ev) && ev.ValueKind == JsonValueKind.True;
                         return new FirebaseAccount
                         {
                             uid = root.TryGetProperty("localId", out var u) ? u.GetString() ?? "" : "",
                             email = root.TryGetProperty("email", out var em) ? em.GetString() ?? "" : "",
+                            emailVerified = emailVerified,
                             displayName = root.TryGetProperty("displayName", out var dn) ? dn.GetString() ?? "" : "",
                             photoUrl = root.TryGetProperty("photoUrl", out var ph) ? ph.GetString() ?? "" : "",
                             refreshToken = root.TryGetProperty("refreshToken", out var rt) ? rt.GetString() ?? "" : "",
@@ -450,6 +578,25 @@ namespace TVKKApp
                 byte[] hash = sha.ComputeHash(Encoding.ASCII.GetBytes(input));
                 return Base64UrlEncode(hash);
             }
+        }
+
+        private static string ExtractJsonError(string json)
+        {
+            try
+            {
+                using (var doc = JsonDocument.Parse(json))
+                {
+                    if (doc.RootElement.TryGetProperty("error", out var err))
+                    {
+                        if (err.ValueKind == JsonValueKind.Object && err.TryGetProperty("message", out var msg))
+                            return msg.GetString();
+                        if (err.ValueKind == JsonValueKind.String)
+                            return err.GetString();
+                    }
+                }
+            }
+            catch { }
+            return null;
         }
 
         private static string Base64UrlEncode(byte[] bytes)
