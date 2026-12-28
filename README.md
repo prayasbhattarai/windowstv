@@ -35,7 +35,7 @@ Designed to breathe new life into older Windows machines, it combines a C# WinFo
 |---|---|---|
 | OS | Windows 10 | Windows 10 / 11 |
 | CPU | Dual-Core | Quad-Core |
-| RAM | 4 GB | 8 GB |
+| RAM | 2 GB | 4 GB |
 | GPU | DirectX 11 compatible | Dedicated GPU or modern integrated graphics |
 | Storage | HDD | SSD |
 
