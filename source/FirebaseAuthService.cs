@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -40,6 +41,10 @@ namespace TVKKApp
             public long signedInAt { get; set; }
         }
 
+        public const int MaxResetAttemptsPerDay = 5;
+        private static readonly TimeSpan ResetAttemptWindow = TimeSpan.FromHours(24);
+        private static readonly object _attemptsLock = new object();
+
         private readonly Action<object> _notifyUi;
         private readonly Action _bringToFront;
         private FirebaseConfig _config;
@@ -49,6 +54,7 @@ namespace TVKKApp
         private static string UserConfigPath => Path.Combine(AppPaths.DataRoot, "firebase_config.json");
         private static string BundledConfigPath => Path.Combine(AppPaths.BaseDir, "firebase_config.json");
         private static string AccountFilePath => Path.Combine(AppPaths.DataRoot, "firebase_account.json");
+        private static string ResetAttemptsFilePath => Path.Combine(AppPaths.DataRoot, "forgot_password_attempts.json");
 
         public bool IsConfigured =>
             _config != null &&
@@ -118,14 +124,108 @@ namespace TVKKApp
             }
         }
 
+        private struct DATA_BLOB
+        {
+            public int cbData;
+            public IntPtr pbData;
+        }
+
+        private const int CRYPTPROTECT_UI_FORBIDDEN = 0x1;
+
+        [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool CryptProtectData(
+            ref DATA_BLOB pDataIn,
+            string szDataDescr,
+            IntPtr pOptionalEntropy,
+            IntPtr pvReserved,
+            IntPtr pPromptStruct,
+            int dwFlags,
+            ref DATA_BLOB pDataOut);
+
+        [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool CryptUnprotectData(
+            ref DATA_BLOB pDataIn,
+            IntPtr ppszDataDescr,
+            IntPtr pOptionalEntropy,
+            IntPtr pvReserved,
+            IntPtr pPromptStruct,
+            int dwFlags,
+            ref DATA_BLOB pDataOut);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr LocalFree(IntPtr hMem);
+
+        private static byte[] ProtectForCurrentUser(byte[] plainBytes)
+        {
+            DATA_BLOB inBlob = new DATA_BLOB();
+            DATA_BLOB outBlob = new DATA_BLOB();
+            try
+            {
+                inBlob.cbData = plainBytes.Length;
+                inBlob.pbData = Marshal.AllocHGlobal(plainBytes.Length);
+                Marshal.Copy(plainBytes, 0, inBlob.pbData, plainBytes.Length);
+                if (!CryptProtectData(ref inBlob, "WindowsTV Firebase Account", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, ref outBlob))
+                    throw new InvalidOperationException("DPAPI CryptProtectData failed.");
+                byte[] encrypted = new byte[outBlob.cbData];
+                Marshal.Copy(outBlob.pbData, encrypted, 0, outBlob.cbData);
+                return encrypted;
+            }
+            finally
+            {
+                if (inBlob.pbData != IntPtr.Zero) Marshal.FreeHGlobal(inBlob.pbData);
+                if (outBlob.pbData != IntPtr.Zero) LocalFree(outBlob.pbData);
+            }
+        }
+
+        private static byte[] UnprotectForCurrentUser(byte[] protectedBytes)
+        {
+            DATA_BLOB inBlob = new DATA_BLOB();
+            DATA_BLOB outBlob = new DATA_BLOB();
+            try
+            {
+                inBlob.cbData = protectedBytes.Length;
+                inBlob.pbData = Marshal.AllocHGlobal(protectedBytes.Length);
+                Marshal.Copy(protectedBytes, 0, inBlob.pbData, protectedBytes.Length);
+                if (!CryptUnprotectData(ref inBlob, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, ref outBlob))
+                    throw new InvalidOperationException("DPAPI CryptUnprotectData failed.");
+                byte[] plain = new byte[outBlob.cbData];
+                Marshal.Copy(outBlob.pbData, plain, 0, outBlob.cbData);
+                return plain;
+            }
+            finally
+            {
+                if (inBlob.pbData != IntPtr.Zero) Marshal.FreeHGlobal(inBlob.pbData);
+                if (outBlob.pbData != IntPtr.Zero) LocalFree(outBlob.pbData);
+            }
+        }
+
         private void LoadAccount()
         {
             try
             {
                 if (File.Exists(AccountFilePath))
                 {
-                    string json = File.ReadAllText(AccountFilePath, Encoding.UTF8);
-                    _account = JsonSerializer.Deserialize<FirebaseAccount>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    string raw = File.ReadAllText(AccountFilePath, Encoding.UTF8);
+                    bool migrated = false;
+                    using (var doc = JsonDocument.Parse(raw))
+                    {
+                        if (doc.RootElement.TryGetProperty("protected", out var p) && p.ValueKind == JsonValueKind.True &&
+                            doc.RootElement.TryGetProperty("data", out var d) && d.ValueKind == JsonValueKind.String)
+                        {
+                            byte[] enc = Convert.FromBase64String(d.GetString() ?? "");
+                            string plainJson = Encoding.UTF8.GetString(UnprotectForCurrentUser(enc));
+                            _account = JsonSerializer.Deserialize<FirebaseAccount>(plainJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                        }
+                        else
+                        {
+                            _account = JsonSerializer.Deserialize<FirebaseAccount>(raw, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                            migrated = _account != null;
+                        }
+                    }
+                    if (migrated)
+                    {
+                        SaveAccount(_account);
+                    }
                 }
             }
             catch { }
@@ -143,7 +243,10 @@ namespace TVKKApp
                 }
                 else
                 {
-                    File.WriteAllText(AccountFilePath, JsonSerializer.Serialize(acc, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
+                    string plainJson = JsonSerializer.Serialize(acc);
+                    byte[] enc = ProtectForCurrentUser(Encoding.UTF8.GetBytes(plainJson));
+                    string wrapper = JsonSerializer.Serialize(new { @protected = true, data = Convert.ToBase64String(enc) }, new JsonSerializerOptions { WriteIndented = true });
+                    File.WriteAllText(AccountFilePath, wrapper, Encoding.UTF8);
                 }
             }
             catch (Exception ex)
@@ -179,9 +282,116 @@ namespace TVKKApp
             try { _authCts?.Cancel(); } catch { }
         }
 
-        public Task StartGoogleSignInAsync(string purpose = "signin", string loginHintEmail = null, string expectedUid = null)
+        private static string BuildUserQuotaKey(string profileId, string email, string uid)
+        {
+            if (!string.IsNullOrWhiteSpace(uid))
+                return "uid:" + uid.Trim();
+            if (!string.IsNullOrWhiteSpace(email))
+                return "email:" + email.Trim().ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(profileId))
+                return "profile:" + profileId.Trim();
+            return "default";
+        }
+
+        private static Dictionary<string, List<long>> LoadResetAttemptsNoLock()
+        {
+            try
+            {
+                if (File.Exists(ResetAttemptsFilePath))
+                {
+                    string json = File.ReadAllText(ResetAttemptsFilePath, Encoding.UTF8);
+                    var dict = JsonSerializer.Deserialize<Dictionary<string, List<long>>>(json);
+                    if (dict != null) return dict;
+                }
+            }
+            catch { }
+            return new Dictionary<string, List<long>>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static void SaveResetAttemptsNoLock(Dictionary<string, List<long>> dict)
+        {
+            try
+            {
+                Directory.CreateDirectory(AppPaths.DataRoot);
+                File.WriteAllText(ResetAttemptsFilePath, JsonSerializer.Serialize(dict, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
+            }
+            catch (Exception ex)
+            {
+                MainForm.LogLaunch($"[FirebaseAuth] Failed to save reset attempts: {ex.Message}");
+            }
+        }
+
+        private static string FormatRetryAfter(long oldestTimestampMs, long nowMs)
+        {
+            long unlockMs = oldestTimestampMs + (long)ResetAttemptWindow.TotalMilliseconds;
+            long waitMs = Math.Max(0, unlockMs - nowMs);
+            var ts = TimeSpan.FromMilliseconds(waitMs);
+            if (ts.TotalHours >= 1)
+                return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+            if (ts.TotalMinutes >= 1)
+                return $"{(int)Math.Ceiling(ts.TotalMinutes)}m";
+            return "less than 1m";
+        }
+
+        private static (int used, int remaining, string retryAfterText) GetResetQuota(string key, bool recordAttempt)
+        {
+            lock (_attemptsLock)
+            {
+                var dict = LoadResetAttemptsNoLock();
+                long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                long cutoffMs = nowMs - (long)ResetAttemptWindow.TotalMilliseconds;
+
+                if (!dict.TryGetValue(key, out var list) || list == null)
+                    list = new List<long>();
+
+                list.RemoveAll(ts => ts <= cutoffMs || ts > nowMs + 60000);
+
+                if (recordAttempt && list.Count < MaxResetAttemptsPerDay)
+                {
+                    list.Add(nowMs);
+                }
+
+                dict[key] = list;
+                SaveResetAttemptsNoLock(dict);
+
+                int used = list.Count;
+                int remaining = Math.Max(0, MaxResetAttemptsPerDay - used);
+                string retryAfterText = "";
+                if (remaining == 0 && list.Count > 0)
+                {
+                    list.Sort();
+                    retryAfterText = FormatRetryAfter(list[0], nowMs);
+                }
+
+                return (used, remaining, retryAfterText);
+            }
+        }
+
+        public void PushResetQuota(string profileId, string email, string uid)
+        {
+            string key = BuildUserQuotaKey(profileId, email, uid);
+            var (used, remaining, retryAfterText) = GetResetQuota(key, false);
+            Emit(new
+            {
+                state = _account != null ? "signed_in" : "signed_out",
+                purpose = "reset_quota",
+                configured = IsConfigured,
+                profileId = profileId ?? "",
+                used = used,
+                remaining = remaining,
+                limit = MaxResetAttemptsPerDay,
+                retryAfterText = retryAfterText,
+                uid = _account?.uid ?? "",
+                email = _account?.email ?? "",
+                displayName = _account?.displayName ?? "",
+                photoUrl = _account?.photoUrl ?? ""
+            });
+        }
+
+        public Task StartGoogleSignInAsync(string purpose = "signin", string loginHintEmail = null, string expectedUid = null, string profileId = null)
         {
             bool isResetVerify = string.Equals(purpose, "reset_verify", StringComparison.OrdinalIgnoreCase);
+            string quotaKey = isResetVerify ? BuildUserQuotaKey(profileId, loginHintEmail, expectedUid) : null;
 
             if (!IsConfigured)
             {
@@ -229,6 +439,33 @@ namespace TVKKApp
                 return Task.CompletedTask;
             }
 
+            if (isResetVerify)
+            {
+                var (usedBefore, remainingBefore, retryBefore) = GetResetQuota(quotaKey, false);
+                if (remainingBefore <= 0)
+                {
+                    string waitMsg = string.IsNullOrEmpty(retryBefore) ? "24 hours" : retryBefore;
+                    Emit(new
+                    {
+                        state = _account != null ? "signed_in" : "signed_out",
+                        purpose = "error",
+                        originPurpose = purpose,
+                        rateLimited = true,
+                        used = usedBefore,
+                        remaining = 0,
+                        limit = MaxResetAttemptsPerDay,
+                        retryAfterText = waitMsg,
+                        configured = true,
+                        uid = _account?.uid ?? "",
+                        email = _account?.email ?? "",
+                        displayName = _account?.displayName ?? "",
+                        photoUrl = _account?.photoUrl ?? "",
+                        message = $"Daily limit reached ({MaxResetAttemptsPerDay}/{MaxResetAttemptsPerDay} attempts). Try again in {waitMsg}."
+                    });
+                    return Task.CompletedTask;
+                }
+            }
+
             CancelPendingAuth();
             _authCts = new CancellationTokenSource();
             var ct = _authCts.Token;
@@ -238,20 +475,6 @@ namespace TVKKApp
                 HttpListener listener = null;
                 try
                 {
-                    Emit(new
-                    {
-                        state = isResetVerify ? (_account != null ? "signed_in" : "signed_out") : "signing_in",
-                        purpose = isResetVerify ? "verifying_reset" : purpose,
-                        configured = true,
-                        uid = _account?.uid ?? "",
-                        email = _account?.email ?? "",
-                        displayName = _account?.displayName ?? "",
-                        photoUrl = _account?.photoUrl ?? "",
-                        message = isResetVerify
-                            ? "Complete Google verification in your browser..."
-                            : "Complete Google sign-in in the browser window..."
-                    });
-
                     int port = GetFreeTcpPort();
                     string redirectUri = $"http://127.0.0.1:{port}/";
                     string state = CreateRandomUrlSafe(24);
@@ -261,6 +484,32 @@ namespace TVKKApp
                     listener = new HttpListener();
                     listener.Prefixes.Add(redirectUri);
                     listener.Start();
+
+                    int quotaUsed = 0;
+                    int quotaRemaining = MaxResetAttemptsPerDay;
+                    string quotaRetryAfter = "";
+                    if (isResetVerify)
+                    {
+                        (quotaUsed, quotaRemaining, quotaRetryAfter) = GetResetQuota(quotaKey, true);
+                    }
+
+                    Emit(new
+                    {
+                        state = isResetVerify ? (_account != null ? "signed_in" : "signed_out") : "signing_in",
+                        purpose = isResetVerify ? "verifying_reset" : purpose,
+                        configured = true,
+                        used = quotaUsed,
+                        remaining = quotaRemaining,
+                        limit = MaxResetAttemptsPerDay,
+                        retryAfterText = quotaRetryAfter,
+                        uid = _account?.uid ?? "",
+                        email = _account?.email ?? "",
+                        displayName = _account?.displayName ?? "",
+                        photoUrl = _account?.photoUrl ?? "",
+                        message = isResetVerify
+                            ? $"Complete Google verification in your browser... ({quotaRemaining}/{MaxResetAttemptsPerDay} attempts left today)"
+                            : "Complete Google sign-in in the browser window..."
+                    });
 
                     var authUrl = new StringBuilder("https://accounts.google.com/o/oauth2/v2/auth");
                     authUrl.Append("?client_id=").Append(Uri.EscapeDataString(_config.clientId.Trim()));
@@ -419,7 +668,7 @@ namespace TVKKApp
 
         private async Task<string> ExchangeCodeForGoogleIdTokenAsync(string code, string redirectUri, string codeVerifier, CancellationToken ct)
         {
-            using (var http = new HttpClient())
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
             {
                 var form = new Dictionary<string, string>
                 {
@@ -452,7 +701,7 @@ namespace TVKKApp
 
         private async Task<FirebaseAccount> SignInWithFirebaseIdpAsync(string googleIdToken, CancellationToken ct)
         {
-            using (var http = new HttpClient())
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
             {
                 string endpoint = $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key={Uri.EscapeDataString(_config.apiKey.Trim())}";
                 var payload = new
@@ -497,34 +746,55 @@ namespace TVKKApp
             using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
             {
                 timeoutCts.CancelAfter(TimeSpan.FromMinutes(3));
-                var getContextTask = listener.GetContextAsync();
-                var cancelTask = Task.Delay(Timeout.Infinite, timeoutCts.Token);
+                while (!timeoutCts.IsCancellationRequested)
+                {
+                    var getContextTask = listener.GetContextAsync();
+                    var cancelTask = Task.Delay(Timeout.Infinite, timeoutCts.Token);
 
-                var completed = await Task.WhenAny(getContextTask, cancelTask).ConfigureAwait(false);
-                if (completed != getContextTask) return null;
+                    var completed = await Task.WhenAny(getContextTask, cancelTask).ConfigureAwait(false);
+                    if (completed != getContextTask) return null;
 
-                var ctx = await getContextTask.ConfigureAwait(false);
-                string code = ctx.Request.QueryString["code"];
-                string state = ctx.Request.QueryString["state"];
-                string error = ctx.Request.QueryString["error"];
+                    var ctx = await getContextTask.ConfigureAwait(false);
+                    string reqPath = ctx.Request.Url?.AbsolutePath ?? "/";
+                    if (string.Equals(reqPath, "/favicon.ico", StringComparison.OrdinalIgnoreCase))
+                    {
+                        ctx.Response.StatusCode = 204;
+                        ctx.Response.Close();
+                        continue;
+                    }
 
-                bool ok = string.IsNullOrEmpty(error) && !string.IsNullOrEmpty(code) && string.Equals(state, expectedState, StringComparison.Ordinal);
-                string html = ok
-                    ? "<html><body style='background:#0b1220;color:#e2e8f0;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;'><h2>Signed in to WindowsTV</h2><p>You can close this browser window and return to WindowsTV.</p><script>setTimeout(()=>window.close(),1200);</script></div></body></html>"
-                    : "<html><body style='background:#0b1220;color:#fca5a5;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;'><h2>Sign-in Not Completed</h2><p>You can close this tab and try again in WindowsTV.</p></div></body></html>";
+                    string code = ctx.Request.QueryString["code"];
+                    string state = ctx.Request.QueryString["state"];
+                    string error = ctx.Request.QueryString["error"];
 
-                byte[] buf = Encoding.UTF8.GetBytes(html);
-                ctx.Response.ContentType = "text/html; charset=utf-8";
-                ctx.Response.ContentLength64 = buf.Length;
-                await ctx.Response.OutputStream.WriteAsync(buf, 0, buf.Length).ConfigureAwait(false);
-                ctx.Response.OutputStream.Close();
+                    bool ok = string.IsNullOrEmpty(error) && !string.IsNullOrEmpty(code) && string.Equals(state, expectedState, StringComparison.Ordinal);
+                    string html = ok
+                        ? "<html><body style='background:#0b1220;color:#e2e8f0;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;'><h2>Signed in to WindowsTV</h2><p>You can close this browser window and return to WindowsTV.</p><script>setTimeout(()=>window.close(),1200);</script></div></body></html>"
+                        : "<html><body style='background:#0b1220;color:#fca5a5;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;'><h2>Sign-in Not Completed</h2><p>You can close this tab and try again in WindowsTV.</p></div></body></html>";
 
-                return ok ? code : null;
+                    byte[] buf = Encoding.UTF8.GetBytes(html);
+                    ctx.Response.ContentType = "text/html; charset=utf-8";
+                    ctx.Response.ContentLength64 = buf.Length;
+                    await ctx.Response.OutputStream.WriteAsync(buf, 0, buf.Length).ConfigureAwait(false);
+                    ctx.Response.OutputStream.Close();
+
+                    return ok ? code : null;
+                }
+                return null;
             }
         }
 
         private static void LaunchOAuthBrowser(string url)
         {
+            if (string.IsNullOrWhiteSpace(url) ||
+                url.IndexOfAny(new[] { '"', '\r', '\n' }) >= 0 ||
+                !Uri.TryCreate(url, UriKind.Absolute, out Uri parsed) ||
+                parsed.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(parsed.Host, "accounts.google.com", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Blocked invalid OAuth authorization URL.");
+            }
+
             // Prefer Microsoft Edge (works even in Windows Shell Mode when Explorer is not running)
             string[] edgeCandidates =
             {

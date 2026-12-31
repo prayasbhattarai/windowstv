@@ -52,7 +52,7 @@ $excludeDirs = @(
     'install-0', 'Releases', 'runtimes', '.git'
 )
 $excludeNames = @(
-    'recent.json', 'programs_cache.json', 'firebase_account.json',
+    'recent.json', 'programs_cache.json', 'firebase_account.json', 'forgot_password_attempts.json',
     'zoom_settings_dark.txt', 'zoom_settings_light.txt', 'zoom_settings.txt',
     'WindowsTV_Setup.exe', 'WindowsTV_Setup_stub.exe',
     'PrayasTV_Setup.exe', 'PrayasTV_Setup_stub.exe',

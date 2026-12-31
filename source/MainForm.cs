@@ -24,6 +24,7 @@ namespace TVKKApp
         private double savedZoomFactor = 1.0;
         private RemoteControlServer remoteServer;
         private AltTabManager _altTabManager;
+        private LiveThumbnailOverlay _liveThumbOverlay;
         private UpdateService _updateService;
         private FirebaseAuthService _firebaseAuth;
         private System.Windows.Forms.Timer _runningAppsTimer;
@@ -33,6 +34,32 @@ namespace TVKKApp
         private IntPtr _taskbarIconHandle = IntPtr.Zero; // Tracks the GDI HICON we own to prevent handle leak
         private readonly CancellationTokenSource _appCts = new CancellationTokenSource();
         private int _settingsMonitorActive = 0;
+        private int _webViewRecoveryAttempts = 0;
+        private int _webViewNavRetryAttempts = 0;
+        private int _webViewRecoveryInProgress = 0;
+        private const int MaxWebViewRecoveryAttempts = 3;
+
+        private static bool HasRunningProcess(string processName)
+        {
+            Process[] procs = null;
+            try
+            {
+                procs = System.Diagnostics.Process.GetProcessesByName(processName);
+                return procs.Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (procs != null)
+                {
+                    foreach (var p in procs)
+                        try { p?.Dispose(); } catch { }
+                }
+            }
+        }
 
         // --- Resource Monitor ---
         private System.Windows.Forms.Timer _statsTimer;
@@ -71,6 +98,12 @@ namespace TVKKApp
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+        private const byte VK_MENU = 0x12;
+        private const uint KEYEVENTF_KEYUP = 0x0002;
 
         [DllImport("user32.dll")]
         private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
@@ -299,6 +332,19 @@ namespace TVKKApp
             [In] ref Guid riid,
             out IntPtr ppv);
 
+        private static string DetectAllowedWallpaperExtension(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 12) return null;
+            if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
+                return ".jpg";
+            if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
+                return ".png";
+            if (bytes[0] == (byte)'R' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' && bytes[3] == (byte)'F' &&
+                bytes[8] == (byte)'W' && bytes[9] == (byte)'E' && bytes[10] == (byte)'B' && bytes[11] == (byte)'P')
+                return ".webp";
+            return null;
+        }
+
         private static string GetPowerShellExePath()
         {
             string ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
@@ -479,7 +525,7 @@ namespace TVKKApp
                         else
                         {
                             EnsureVolume2Config(baseDir);
-                            if (System.Diagnostics.Process.GetProcessesByName("Volume2").Length == 0)
+                            if (!HasRunningProcess("Volume2"))
                             {
                                 LogLaunch("Auto-launching Volume2.exe...");
                                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -487,7 +533,7 @@ namespace TVKKApp
                                     FileName = volume2Path,
                                     WorkingDirectory = baseDir,
                                     UseShellExecute = false
-                                });
+                                })?.Dispose();
                             }
                         }
                     }
@@ -538,8 +584,18 @@ namespace TVKKApp
                             };
                             using (var proc = System.Diagnostics.Process.Start(psi))
                             {
-                                proc?.WaitForExit(8000); // Wait up to 8s, then move on
-                                LogLaunch($"Bluetooth enable attempt finished (exit code: {proc?.ExitCode}).");
+                                if (proc == null)
+                                {
+                                    LogLaunch("Bluetooth enable attempt failed to start PowerShell process.");
+                                }
+                                else if (proc.WaitForExit(8000))
+                                {
+                                    LogLaunch($"Bluetooth enable attempt finished (exit code: {proc.ExitCode}).");
+                                }
+                                else
+                                {
+                                    LogLaunch("Bluetooth enable attempt timed out after 8s; continuing startup.");
+                                }
                             }
                         }
                         catch (Exception ex)
@@ -587,20 +643,23 @@ namespace TVKKApp
                                     "if(-not $m){exit 2};" +
                                     "if($mcap -ne 'Enabled'){exit 3};" +
                                     "if($m.TetheringOperationalState -eq 'On'){exit 0};" +
-                                    "$r=$m.StartTetheringAsync().AsTask().GetAwaiter().GetResult();" +
-                                    "if($r.Status -eq 'Success'){exit 0};exit 1\"",
+                                    "Add-Type -AssemblyName System.Runtime.WindowsRuntime;" +
+                                    "$asTaskGeneric=([System.WindowsRuntimeSystemExtensions].GetMethods()|Where-Object{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'})[0];" +
+                                    "$t=$asTaskGeneric.MakeGenericMethod([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult]).Invoke($null,@($m.StartTetheringAsync()));" +
+                                    "$null=$t.Wait(12000);" +
+                                    "if($t.IsCompleted -and -not $t.IsFaulted -and ($t.Result.Status -eq 'Success' -or $t.Result.Status -eq 'OperationInProgress')){Start-Sleep -Milliseconds 1500;if($m.TetheringOperationalState -eq 'On'){exit 0}};exit 1\"",
                                 UseShellExecute = false,
                                 CreateNoWindow = true
                             };
                             using (var proc = System.Diagnostics.Process.Start(hsPsi))
                             {
-                                proc?.WaitForExit(10000);
-                                if (proc != null && proc.ExitCode == 0)
+                                bool exited = proc != null && proc.WaitForExit(15000);
+                                if (exited && proc.ExitCode == 0)
                                 {
-                                    LogLaunch("Launcher boot — Mobile Hotspot is active.");
+                                    LogLaunch("Launcher boot — Mobile Hotspot verified active.");
                                     return;
                                 }
-                                if (proc != null && proc.ExitCode == 3)
+                                if (exited && proc.ExitCode == 3)
                                 {
                                     LogLaunch("Launcher boot — Host lacks Mobile Hotspot capability; sticking with Wi-Fi.");
                                     return;
@@ -706,15 +765,23 @@ namespace TVKKApp
                     }
                 }
 
-                // Register ProcessFailed event on CoreWebView2
+                // Register ProcessFailed event on CoreWebView2 with controlled auto-recovery
                 webView.CoreWebView2.ProcessFailed += (s, e) =>
                 {
                     string err = $"WebView2 Process Event: {e.ProcessFailedKind}";
                     LogLaunch(err);
+                    if (_appCts.IsCancellationRequested || this.IsDisposed) return;
+
                     if (e.ProcessFailedKind == Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedKind.BrowserProcessExited)
                     {
                         LogCrash("WebViewBrowserProcessFailed", err);
-                        MessageBox.Show(err, "WebView2 Process Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        ScheduleWebViewRecovery(recreateControl: true, reason: err);
+                    }
+                    else if (e.ProcessFailedKind == Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedKind.RenderProcessExited ||
+                             e.ProcessFailedKind == Microsoft.Web.WebView2.Core.CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
+                    {
+                        LogCrash("WebViewRenderProcessFailed", err);
+                        ScheduleWebViewRecovery(recreateControl: false, reason: err);
                     }
                 };
 
@@ -769,8 +836,10 @@ namespace TVKKApp
                         void Act()
                         {
                             LogLaunch($"Remote server IP address changed -> {ipUrl} ({hostUrl})");
+                            string ipJson = JsonSerializer.Serialize(ipUrl ?? "");
+                            string hostJson = JsonSerializer.Serialize(hostUrl ?? "");
                             webView?.CoreWebView2?.ExecuteScriptAsync(
-                                $"if (window.setRemoteControlInfo) window.setRemoteControlInfo('{ipUrl}', '{hostUrl}');");
+                                $"if (window.setRemoteControlInfo) window.setRemoteControlInfo({ipJson}, {hostJson});");
                         }
                         if (this.InvokeRequired) this.BeginInvoke(new Action(Act)); else Act();
                     };
@@ -788,23 +857,50 @@ namespace TVKKApp
                 { 
                     if (!e.IsSuccess)
                     {
+                        if (_appCts.IsCancellationRequested || this.IsDisposed) return;
                         string err = $"WebView2 Navigation Failed!\nError Status: {e.WebErrorStatus}\nSource: {webView.Source}";
                         LogLaunch($"CRITICAL: {err}");
                         LogCrash("WebViewNavigationFailed", err);
+
+                        if (e.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted &&
+                            _webViewNavRetryAttempts < MaxWebViewRecoveryAttempts)
+                        {
+                            _webViewNavRetryAttempts++;
+                            int delayMs = 400 * _webViewNavRetryAttempts;
+                            LogLaunch($"Retrying WebView2 navigation ({_webViewNavRetryAttempts}/{MaxWebViewRecoveryAttempts}) in {delayMs}ms...");
+                            await Task.Delay(delayMs);
+                            if (!_appCts.IsCancellationRequested && !this.IsDisposed && webView?.CoreWebView2 != null)
+                            {
+                                try
+                                {
+                                    string retryHtml = Path.Combine(Application.StartupPath, "tvkk.html");
+                                    if (File.Exists(retryHtml))
+                                        webView.Source = new Uri(retryHtml);
+                                }
+                                catch { }
+                            }
+                            return;
+                        }
+
                         MessageBox.Show(err, "WebView2 Navigation Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     else
                     {
                         LogLaunch($"WebView2 Navigation Completed successfully. Source: {webView.Source}");
                         _pageReady = true;
+                        _webViewRecoveryAttempts = 0;
+                        _webViewNavRetryAttempts = 0;
                         string defaultUserJson = JsonSerializer.Serialize(Environment.UserName);
                         await webView.CoreWebView2.ExecuteScriptAsync(
                             $"if (window.setDefaultUser) window.setDefaultUser({defaultUserJson});");
                         if (capturedServer != null)
                         {
                             capturedServer.RefreshIpAddress();
+                            string ipJson = JsonSerializer.Serialize(capturedServer.ServerUrl ?? "");
+                            string hostJson = JsonSerializer.Serialize(capturedServer.HostnameUrl ?? "");
+                            string pairJson = JsonSerializer.Serialize(capturedServer.GetPairPayload() ?? "");
                             await webView.CoreWebView2.ExecuteScriptAsync(
-                                $"if (window.setRemoteControlInfo) window.setRemoteControlInfo('{capturedServer.ServerUrl}', '{capturedServer.HostnameUrl}', '{capturedServer.GetPairPayload()}');");
+                                $"if (window.setRemoteControlInfo) window.setRemoteControlInfo({ipJson}, {hostJson}, {pairJson});");
                         }
                         AutoDetectAndPinDefaultApps();
                         SendRunningAppsToWebView(force: true);
@@ -813,34 +909,49 @@ namespace TVKKApp
                         // Close any temporary %TEMP% update splash screen now that the updated shell is live
                         UpdateService.SignalSplashClose();
 
-                        // Push updater and Firebase account state immediately
+                        // Push updater, wallpapers, battery, and Firebase account state immediately
                         _updateService?.PushInitialStatus();
                         _firebaseAuth?.PushStatus();
+                        PushWallpapersToWebView();
+                        PushBatteryStatusNow();
                         _ = Task.Delay(8000).ContinueWith(_ =>
                         {
                             try { _updateService?.CheckForUpdatesAsync(silentIfUpToDate: true); } catch { }
                         });
 
                         // Ensure WebView2 receives keyboard/D-pad focus immediately on startup
-                        // without requiring an initial mouse click.
+                        // without requiring an initial mouse click (especially in Shell/Console mode
+                        // where Winlogon / Volume2 / startup apps may hold foreground lock).
                         RegainFocus();
-                        _ = Task.Delay(250).ContinueWith(_ =>
+                        foreach (int delayMs in new[] { 350, 900, 1800, 3000, 5000, 8000 })
                         {
-                            try
+                            _ = Task.Delay(delayMs).ContinueWith(_ =>
                             {
-                                if (!this.IsDisposed && this.IsHandleCreated)
+                                try
                                 {
-                                    this.BeginInvoke(new Action(() =>
+                                    if (!this.IsDisposed && this.IsHandleCreated)
                                     {
-                                        if (_pageReady && GetForegroundWindow() == this.Handle)
+                                        this.BeginInvoke(new Action(() =>
                                         {
-                                            RegainFocus();
-                                        }
-                                    }));
+                                            bool switcherActive = _altTabManager?.IsSwitcherActive == true;
+                                            if (_pageReady && this.Visible && !switcherActive &&
+                                                (currentRunningProcess == null || currentRunningProcess.HasExited))
+                                            {
+                                                if (GetForegroundWindow() != this.Handle)
+                                                {
+                                                    RegainFocus();
+                                                }
+                                                else
+                                                {
+                                                    FocusWebViewForKeyboard();
+                                                }
+                                            }
+                                        }));
+                                    }
                                 }
-                            }
-                            catch { }
-                        });
+                                catch { }
+                            });
+                        }
                     }
                 };
 
@@ -848,6 +959,7 @@ namespace TVKKApp
                 try
                 {
                     _altTabManager = new AltTabManager(this.Handle);
+                    _liveThumbOverlay = new LiveThumbnailOverlay();
                     _altTabManager.OnShowSwitcher += (json, idx) =>
                     {
                         void Act()
@@ -873,6 +985,7 @@ namespace TVKKApp
                     {
                         void Act()
                         {
+                            _liveThumbOverlay?.HideOverlay();
                             this.TopMost = false;
                             webView?.CoreWebView2?.ExecuteScriptAsync("if(window.confirmAltTab) window.confirmAltTab();");
                         }
@@ -883,6 +996,7 @@ namespace TVKKApp
                     {
                         void Act()
                         {
+                            _liveThumbOverlay?.HideOverlay();
                             this.TopMost = false;
                             webView?.CoreWebView2?.ExecuteScriptAsync("if(window.hideAltTab) window.hideAltTab();");
                             RegainFocus();
@@ -1006,11 +1120,11 @@ namespace TVKKApp
                 {
                     if (command == "zoom_in")
                     {
-                        ApplyZoomDelta(0.05);
+                        ApplyZoomDelta(ZoomStep);
                     }
                     else if (command == "zoom_out")
                     {
-                        ApplyZoomDelta(-0.05);
+                        ApplyZoomDelta(-ZoomStep);
                     }
                     else if (command == "zoom_reset")
                     {
@@ -1041,7 +1155,8 @@ namespace TVKKApp
                     }
                     else
                     {
-                        await webView.CoreWebView2.ExecuteScriptAsync($"if (window.handleRemoteCommand) window.handleRemoteCommand('{command}');");
+                        string cmdJson = JsonSerializer.Serialize(command ?? "");
+                        await webView.CoreWebView2.ExecuteScriptAsync($"if (window.handleRemoteCommand) window.handleRemoteCommand({cmdJson});");
                     }
                 }
                 catch (Exception ex)
@@ -1180,11 +1295,11 @@ namespace TVKKApp
             }
             else if (message == "zoom_in")
             {
-                ApplyZoomDelta(0.05);
+                ApplyZoomDelta(ZoomStep);
             }
             else if (message == "zoom_out")
             {
-                ApplyZoomDelta(-0.05);
+                ApplyZoomDelta(-ZoomStep);
             }
             else if (message == "zoom_reset")
             {
@@ -1235,7 +1350,17 @@ namespace TVKKApp
             }
             else if (message == "cancel_alttab")
             {
+                _liveThumbOverlay?.HideOverlay();
                 _altTabManager?.CancelSelection();
+            }
+            else if (message == "alttab_hide")
+            {
+                _liveThumbOverlay?.HideOverlay();
+            }
+            else if (message.StartsWith("alttab_rects:", StringComparison.Ordinal))
+            {
+                string raw = message.Substring("alttab_rects:".Length);
+                UpdateLiveAltTabOverlay(raw);
             }
             else if (message == "alttab")
             {
@@ -1247,8 +1372,11 @@ namespace TVKKApp
                 string ipUrl = remoteServer?.ServerUrl ?? "";
                 string hostUrl = remoteServer?.HostnameUrl ?? "";
                 string pairPayload = remoteServer?.GetPairPayload() ?? ipUrl;
+                string ipJson = JsonSerializer.Serialize(ipUrl);
+                string hostJson = JsonSerializer.Serialize(hostUrl);
+                string pairJson = JsonSerializer.Serialize(pairPayload);
                 webView?.CoreWebView2?.ExecuteScriptAsync(
-                    $"if (window.setRemoteControlInfo) window.setRemoteControlInfo('{ipUrl}', '{hostUrl}', '{pairPayload}');");
+                    $"if (window.setRemoteControlInfo) window.setRemoteControlInfo({ipJson}, {hostJson}, {pairJson});");
             }
             else if (message == "scan_programs")
             {
@@ -1286,11 +1414,33 @@ namespace TVKKApp
             {
                 _ = _firebaseAuth?.StartGoogleSignInAsync("signin");
             }
+            else if (message.StartsWith("firebase_get_reset_quota:", StringComparison.Ordinal))
+            {
+                string raw = message.Substring("firebase_get_reset_quota:".Length).Trim();
+                string profileId = "";
+                string email = "";
+                string uid = "";
+                if (raw.StartsWith("{"))
+                {
+                    try
+                    {
+                        using (var doc = JsonDocument.Parse(raw))
+                        {
+                            profileId = doc.RootElement.TryGetProperty("profileId", out var pProp) ? (pProp.GetString() ?? "").Trim() : "";
+                            email = doc.RootElement.TryGetProperty("email", out var eProp) ? (eProp.GetString() ?? "").Trim() : "";
+                            uid = doc.RootElement.TryGetProperty("uid", out var uProp) ? (uProp.GetString() ?? "").Trim() : "";
+                        }
+                    }
+                    catch { }
+                }
+                _firebaseAuth?.PushResetQuota(profileId, email, uid);
+            }
             else if (message.StartsWith("firebase_google_reset_verify:", StringComparison.Ordinal))
             {
                 string raw = message.Substring("firebase_google_reset_verify:".Length).Trim();
                 string hint = raw;
                 string expectedUid = null;
+                string profileId = null;
                 if (raw.StartsWith("{"))
                 {
                     try
@@ -1299,11 +1449,12 @@ namespace TVKKApp
                         {
                             hint = doc.RootElement.TryGetProperty("email", out var eProp) ? (eProp.GetString() ?? "").Trim() : "";
                             expectedUid = doc.RootElement.TryGetProperty("uid", out var uProp) ? (uProp.GetString() ?? "").Trim() : null;
+                            profileId = doc.RootElement.TryGetProperty("profileId", out var pProp) ? (pProp.GetString() ?? "").Trim() : null;
                         }
                     }
                     catch { }
                 }
-                _ = _firebaseAuth?.StartGoogleSignInAsync("reset_verify", hint, expectedUid);
+                _ = _firebaseAuth?.StartGoogleSignInAsync("reset_verify", hint, expectedUid, profileId);
             }
             else if (message == "firebase_cancel_auth")
             {
@@ -1324,48 +1475,7 @@ namespace TVKKApp
             }
             else if (message == "get_wallpapers")
             {
-                Task.Run(() =>
-                {
-                    try
-                    {
-                        var list = new List<string>();
-                        string assetsDir = Path.Combine(Application.StartupPath, "assets");
-                        if (Directory.Exists(assetsDir))
-                        {
-                            var files = Directory.GetFiles(assetsDir, "*.*", SearchOption.AllDirectories)
-                                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
-                                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
-                                            f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                                .Select(f => f.Substring(Application.StartupPath.Length).Replace('\\', '/').TrimStart('/'));
-                            list.AddRange(files);
-                        }
-
-                        string customDir = AppPaths.CustomWallpapersDir;
-                        if (Directory.Exists(customDir))
-                        {
-                            var customFiles = Directory.GetFiles(customDir, "*.*", SearchOption.AllDirectories)
-                                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
-                                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
-                                            f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                                .Select(f => new Uri(f).AbsoluteUri);
-                            list.AddRange(customFiles);
-                        }
-
-                        string json = JsonSerializer.Serialize(list.ToArray());
-                        this.BeginInvoke(new Action(() =>
-                        {
-                            webView?.CoreWebView2?.ExecuteScriptAsync($"if(window.receiveWallpapers) window.receiveWallpapers({json});");
-                        }));
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Failed to get wallpapers: {ex.Message}");
-                        this.BeginInvoke(new Action(() =>
-                        {
-                            webView?.CoreWebView2?.ExecuteScriptAsync("if(window.receiveWallpapers) window.receiveWallpapers([]);");
-                        }));
-                    }
-                });
+                PushWallpapersToWebView();
             }
             else if (message.StartsWith("save_wallpaper:"))
             {
@@ -1391,8 +1501,19 @@ namespace TVKKApp
                         {
                             payload = payload.Substring(commaIndex + 1);
                         }
-                        
+
+                        // Guard against oversized payloads (~25 MB decoded max)
+                        if (payload.Length > 34_000_000) return;
                         byte[] imageBytes = Convert.FromBase64String(payload);
+                        if (imageBytes.Length > 25 * 1024 * 1024) return;
+
+                        string ext = DetectAllowedWallpaperExtension(imageBytes);
+                        if (ext == null)
+                        {
+                            LogLaunch("Blocked save_wallpaper with unrecognized image format.");
+                            return;
+                        }
+
                         string customDir = AppPaths.CustomWallpapersDir;
                         if (!string.IsNullOrEmpty(themeSubfolder))
                         {
@@ -1400,7 +1521,7 @@ namespace TVKKApp
                         }
                         if (!Directory.Exists(customDir)) Directory.CreateDirectory(customDir);
                         
-                        string fileName = "custom_wall_" + Guid.NewGuid().ToString("N") + ".jpg";
+                        string fileName = "custom_wall_" + Guid.NewGuid().ToString("N") + ext;
                         string filePath = Path.Combine(customDir, fileName);
                         File.WriteAllBytes(filePath, imageBytes);
                     }
@@ -1520,11 +1641,32 @@ namespace TVKKApp
             _warmupTimer.Start();
         }
 
+        private async void PushBatteryStatusNow()
+        {
+            if (!_pageReady || webView?.CoreWebView2 == null) return;
+            try
+            {
+                var power = System.Windows.Forms.SystemInformation.PowerStatus;
+                bool hasBattery = (power.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.NoSystemBattery) == 0;
+                int battery = -1;
+                bool charging = false;
+                if (hasBattery)
+                {
+                    battery = (int)Math.Round(Math.Min(100f, Math.Max(0f, power.BatteryLifePercent * 100f)));
+                    charging = power.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online ||
+                               (power.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.Charging) != 0;
+                }
+                string batteryJson = $"{{\"battery\":{battery},\"charging\":{(charging ? "true" : "false")}}}";
+                await webView.CoreWebView2.ExecuteScriptAsync($"if (window.receiveSystemStats) receiveSystemStats({batteryJson});");
+            }
+            catch { }
+        }
+
         private async void StatsTimer_Tick(object sender, EventArgs e)
         {
             if (!_statsReady || !_pageReady || webView?.CoreWebView2 == null) return;
             if (this.WindowState == FormWindowState.Minimized || !this.Visible) return;
-            if (GetForegroundWindow() != this.Handle) return;
+            if (!string.IsNullOrEmpty(_lastStatsJson) && GetForegroundWindow() != this.Handle) return;
             if (_isStatsUpdating) return; // Prevent overlapping queries
             _isStatsUpdating = true;
 
@@ -1604,7 +1746,7 @@ namespace TVKKApp
         {
             try
             {
-                if (System.Diagnostics.Process.GetProcessesByName("ShellAppRuntime").Length > 0)
+                if (HasRunningProcess("ShellAppRuntime"))
                     return;
 
                 string runtimePath = Path.Combine(
@@ -1884,10 +2026,22 @@ namespace TVKKApp
                 {
                     string uri = launchExe;
 
+                    if (uri.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) ||
+                        uri.StartsWith("vbscript:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        LogLaunch($"Blocked unsafe URI scheme in HandleLaunch: {uri}");
+                        return;
+                    }
+
                     if (uri.StartsWith("http://",  StringComparison.OrdinalIgnoreCase) ||
                         uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
                         uri.StartsWith("ftp://",   StringComparison.OrdinalIgnoreCase))
                     {
+                        if (uri.IndexOfAny(new[] { '"', '\r', '\n' }) >= 0 || !Uri.TryCreate(uri, UriKind.Absolute, out _))
+                        {
+                            LogLaunch($"Blocked malformed URL in HandleLaunch: {uri}");
+                            return;
+                        }
                         // Look up default browser exe path from registry — no shell needed
                         string browser = GetDefaultBrowserExe();
                         if (!string.IsNullOrEmpty(browser))
@@ -2569,6 +2723,229 @@ namespace TVKKApp
             catch { }
         }
 
+        private void ScheduleWebViewRecovery(bool recreateControl, string reason)
+        {
+            if (_appCts.IsCancellationRequested || this.IsDisposed) return;
+            if (Interlocked.CompareExchange(ref _webViewRecoveryInProgress, 1, 0) != 0)
+                return;
+
+            if (_webViewRecoveryAttempts >= MaxWebViewRecoveryAttempts)
+            {
+                Interlocked.Exchange(ref _webViewRecoveryInProgress, 0);
+                LogLaunch($"WebView2 recovery limit ({MaxWebViewRecoveryAttempts}) reached. Reason: {reason}");
+                try
+                {
+                    if (!this.IsDisposed && this.IsHandleCreated)
+                    {
+                        this.BeginInvoke(new Action(() =>
+                            MessageBox.Show(this,
+                                $"{reason}\n\nAutomatic recovery stopped after {MaxWebViewRecoveryAttempts} attempts.",
+                                "WebView2 Process Failed", MessageBoxButtons.OK, MessageBoxIcon.Error)));
+                    }
+                }
+                catch { }
+                return;
+            }
+
+            _webViewRecoveryAttempts++;
+            int attempt = _webViewRecoveryAttempts;
+            int delayMs = 1000 * (1 << Math.Min(attempt - 1, 2)); // 1s, 2s, 4s
+            _pageReady = false;
+            LogLaunch($"Scheduling WebView2 recovery attempt {attempt}/{MaxWebViewRecoveryAttempts} (recreate={recreateControl}) in {delayMs}ms...");
+
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(delayMs, _appCts.Token).ConfigureAwait(false);
+                    if (_appCts.IsCancellationRequested || this.IsDisposed || !this.IsHandleCreated)
+                        return;
+
+                    this.BeginInvoke(new Action(async () =>
+                    {
+                        try
+                        {
+                            if (_appCts.IsCancellationRequested || this.IsDisposed)
+                                return;
+
+                            if (recreateControl)
+                            {
+                                var oldProps = webView?.CreationProperties;
+                                if (webView != null)
+                                {
+                                    try { webView.ZoomFactorChanged -= WebView_ZoomFactorChanged; } catch { }
+                                    try { this.Controls.Remove(webView); } catch { }
+                                    try { webView.Dispose(); } catch { }
+                                }
+                                var replacement = new Microsoft.Web.WebView2.WinForms.WebView2
+                                {
+                                    AllowExternalDrop = true,
+                                    CreationProperties = oldProps ?? new Microsoft.Web.WebView2.WinForms.CoreWebView2CreationProperties
+                                    {
+                                        BrowserExecutableFolder = GetWebView2BrowserFolder(),
+                                        UserDataFolder = AppPaths.WebView2DataDir,
+                                        AdditionalBrowserArguments = "--disable-smooth-scrolling"
+                                    },
+                                    DefaultBackgroundColor = System.Drawing.Color.FromArgb(12, 13, 18),
+                                    Dock = System.Windows.Forms.DockStyle.Fill,
+                                    Name = "webView",
+                                    ZoomFactor = savedZoomFactor
+                                };
+                                webView = replacement;
+                                this.Controls.Add(webView);
+                                await ReattachRecoveredWebViewAsync();
+                            }
+                            else if (webView?.CoreWebView2 != null)
+                            {
+                                webView.CoreWebView2.Reload();
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            LogLaunch($"WebView2 recovery attempt {attempt} failed: {ex.Message}");
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _webViewRecoveryInProgress, 0);
+                        }
+                    }));
+                }
+                catch (OperationCanceledException)
+                {
+                    Interlocked.Exchange(ref _webViewRecoveryInProgress, 0);
+                }
+                catch (Exception ex)
+                {
+                    LogLaunch($"WebView2 recovery scheduler error: {ex.Message}");
+                    Interlocked.Exchange(ref _webViewRecoveryInProgress, 0);
+                }
+            });
+        }
+
+        private async Task ReattachRecoveredWebViewAsync()
+        {
+            _ = webView.Handle;
+            await webView.EnsureCoreWebView2Async();
+            webView.DefaultBackgroundColor = System.Drawing.Color.FromArgb(12, 13, 18);
+            webView.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+            webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            webView.ZoomFactor = savedZoomFactor;
+            webView.ZoomFactorChanged += WebView_ZoomFactorChanged;
+            webView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
+            webView.CoreWebView2.ProcessFailed += (s, e) =>
+            {
+                string err = $"WebView2 Process Event: {e.ProcessFailedKind}";
+                LogLaunch(err);
+                if (_appCts.IsCancellationRequested || this.IsDisposed) return;
+                if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
+                {
+                    LogCrash("WebViewBrowserProcessFailed", err);
+                    ScheduleWebViewRecovery(recreateControl: true, reason: err);
+                }
+                else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited ||
+                         e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
+                {
+                    LogCrash("WebViewRenderProcessFailed", err);
+                    ScheduleWebViewRecovery(recreateControl: false, reason: err);
+                }
+            };
+            var capturedServer = remoteServer;
+            webView.CoreWebView2.NavigationCompleted += async (s, e) =>
+            {
+                if (!e.IsSuccess)
+                {
+                    LogLaunch($"CRITICAL: Recovered WebView2 navigation failed: {e.WebErrorStatus}");
+                    return;
+                }
+                _pageReady = true;
+                _webViewRecoveryAttempts = 0;
+                _webViewNavRetryAttempts = 0;
+                string defaultUserJson = JsonSerializer.Serialize(Environment.UserName);
+                await webView.CoreWebView2.ExecuteScriptAsync($"if (window.setDefaultUser) window.setDefaultUser({defaultUserJson});");
+                if (capturedServer != null)
+                {
+                    string ipJson = JsonSerializer.Serialize(capturedServer.ServerUrl ?? "");
+                    string hostJson = JsonSerializer.Serialize(capturedServer.HostnameUrl ?? "");
+                    string pairJson = JsonSerializer.Serialize(capturedServer.GetPairPayload() ?? "");
+                    await webView.CoreWebView2.ExecuteScriptAsync($"if (window.setRemoteControlInfo) window.setRemoteControlInfo({ipJson}, {hostJson}, {pairJson});");
+                }
+                AutoDetectAndPinDefaultApps();
+                SendRunningAppsToWebView(force: true);
+                _updateService?.PushInitialStatus();
+                _firebaseAuth?.PushStatus();
+                PushWallpapersToWebView();
+                PushBatteryStatusNow();
+                RegainFocus();
+            };
+
+            string htmlPath = Path.Combine(Application.StartupPath, "tvkk.html");
+            if (File.Exists(htmlPath))
+                webView.Source = new Uri(htmlPath);
+            LogLaunch("WebView2 recovered and reloaded tvkk.html.");
+        }
+
+        private void PushWallpapersToWebView()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    var list = new List<string>();
+                    string assetsDir = Path.Combine(Application.StartupPath, "assets");
+                    if (Directory.Exists(assetsDir))
+                    {
+                        var files = Directory.GetFiles(assetsDir, "*.*", SearchOption.AllDirectories)
+                            .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                            .Select(f => f.Substring(Application.StartupPath.Length).Replace('\\', '/').TrimStart('/'));
+                        list.AddRange(files);
+                    }
+
+                    string customDir = AppPaths.CustomWallpapersDir;
+                    if (Directory.Exists(customDir))
+                    {
+                        var customFiles = Directory.GetFiles(customDir, "*.*", SearchOption.AllDirectories)
+                            .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                                        f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                            .Select(f => new Uri(f).AbsoluteUri);
+                        list.AddRange(customFiles);
+                    }
+
+                    string json = JsonSerializer.Serialize(list.ToArray());
+                    if (!this.IsDisposed && this.IsHandleCreated && !_appCts.IsCancellationRequested)
+                    {
+                        this.BeginInvoke(new Action(() =>
+                        {
+                            try
+                            {
+                                webView?.CoreWebView2?.ExecuteScriptAsync($"if(window.receiveWallpapers) window.receiveWallpapers({json});");
+                            }
+                            catch { }
+                        }));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Failed to get wallpapers: {ex.Message}");
+                    if (!this.IsDisposed && this.IsHandleCreated && !_appCts.IsCancellationRequested)
+                    {
+                        this.BeginInvoke(new Action(() =>
+                        {
+                            try
+                            {
+                                webView?.CoreWebView2?.ExecuteScriptAsync("if(window.receiveWallpapers) window.receiveWallpapers([]);");
+                            }
+                            catch { }
+                        }));
+                    }
+                }
+            });
+        }
+
         private void LaunchBQC()
         {
             try
@@ -2586,14 +2963,22 @@ namespace TVKKApp
                     string bqcDir = Path.GetDirectoryName(bqcPath);
 
                     var existingProcesses = System.Diagnostics.Process.GetProcessesByName("bqc");
-                    if (existingProcesses.Length > 0)
+                    try
                     {
-                        IntPtr hWnd = existingProcesses[0].MainWindowHandle;
-                        if (hWnd != IntPtr.Zero)
+                        if (existingProcesses.Length > 0)
                         {
-                            AltTabManager.ActivateWindow(hWnd);
-                            return;
+                            IntPtr hWnd = existingProcesses[0].MainWindowHandle;
+                            if (hWnd != IntPtr.Zero)
+                            {
+                                AltTabManager.ActivateWindow(hWnd);
+                                return;
+                            }
                         }
+                    }
+                    finally
+                    {
+                        foreach (var p in existingProcesses)
+                            try { p?.Dispose(); } catch { }
                     }
 
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -2601,7 +2986,7 @@ namespace TVKKApp
                         FileName = bqcPath,
                         WorkingDirectory = bqcDir,
                         UseShellExecute = true
-                    });
+                    })?.Dispose();
                 }
                 else
                 {
@@ -2835,6 +3220,48 @@ namespace TVKKApp
             return false;
         }
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (_pageReady && webView?.CoreWebView2 != null && !(_altTabManager?.IsSwitcherActive ?? false))
+            {
+                string cmd = keyData switch
+                {
+                    Keys.Up => "ArrowUp",
+                    Keys.Down => "ArrowDown",
+                    Keys.Left => "ArrowLeft",
+                    Keys.Right => "ArrowRight",
+                    _ => null
+                };
+                if (cmd != null)
+                {
+                    LogLaunch($"ProcessCmdKey intercepted {cmd} (routing to WebView2).");
+                    FocusWebViewForKeyboard();
+                    webView.CoreWebView2.ExecuteScriptAsync(
+                        $"document.dispatchEvent(new KeyboardEvent('keydown', {{ key: '{cmd}', bubbles: true, cancelable: true }}));");
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void FocusWebViewForKeyboard()
+        {
+            if (webView == null || webView.IsDisposed || webView.CoreWebView2 == null) return;
+            try
+            {
+                // Move focus away and back to WebView2 so WebView2.OnGotFocus invokes
+                // CoreWebView2Controller.MoveFocus(Programmatic) cleanly without any mouse click.
+                if (this.ActiveControl == webView)
+                {
+                    this.ActiveControl = null;
+                }
+                this.ActiveControl = webView;
+                webView.Select();
+                webView.Focus();
+            }
+            catch { }
+        }
+
         private void RegainFocus()
         {
             // Always stop cursor hiding when launcher regains focus
@@ -2846,26 +3273,32 @@ namespace TVKKApp
                 if (fg != this.Handle)
                 {
                     EnsureFullScreenBounds();
-                    AltTabManager.ActivateWindow(this.Handle);
-                }
-
-                // ── Direct Keyboard & Input Focus to WebView2 ───
-                // Focus the outer WebView2 control first, then call webView.Focus()
-                // so WebView2 forwards focus into Chromium's CoreWebView2Controller
-                // (calling Win32 SetFocus(webView.Handle) *after* Focus() would pull
-                // focus back to the WinForms wrapper and require a mouse click).
-                if (webView != null)
-                {
-                    if (webView.IsHandleCreated)
+                    if (currentRunningProcess == null || currentRunningProcess.HasExited)
                     {
-                        SetFocus(webView.Handle);
+                        // Unlock SetForegroundWindow when another boot/shell process holds foreground
+                        keybd_event(VK_MENU, 0x38, 0, UIntPtr.Zero);
+                        keybd_event(VK_MENU, 0x38, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                        this.TopMost = true;
+                        AltTabManager.ActivateWindow(this.Handle);
+                        this.Activate();
+                        SetForegroundWindow(this.Handle);
+                        this.TopMost = false;
+                        if (GetForegroundWindow() != this.Handle)
+                        {
+                            LogLaunch($"RegainFocus: foreground still 0x{GetForegroundWindow().ToInt64():X} (expected 0x{this.Handle.ToInt64():X}).");
+                        }
                     }
-                    this.ActiveControl = webView;
-                    webView.Select();
-                    webView.Focus();
+                    else
+                    {
+                        AltTabManager.ActivateWindow(this.Handle);
+                    }
                 }
 
-                webView?.CoreWebView2?.ExecuteScriptAsync("if (window.refocusApp) window.refocusApp(); else { window.focus(); document.body.focus(); if (typeof updateSelection === 'function') updateSelection(); }");
+                this.Activate();
+                FocusWebViewForKeyboard();
+
+                webView?.CoreWebView2?.ExecuteScriptAsync(
+                    "if (window.refocusApp) window.refocusApp(); else { window.focus(); document.body.focus({ preventScroll: true }); if (typeof updateSelection === 'function') updateSelection(); }");
                 SendRunningAppsToWebView(force: true);
             }
             catch (Exception ex)
@@ -3130,12 +3563,24 @@ namespace TVKKApp
                         }
                     }
 
-                    if (string.IsNullOrEmpty(installerUrl))
-                        throw new InvalidOperationException("Could not find Playnite installer in latest GitHub release.");
+                    const string expectedPlaynitePrefix = "https://github.com/JosefNemec/Playnite/releases/download/";
+                    if (string.IsNullOrEmpty(installerUrl) ||
+                        !Uri.TryCreate(installerUrl, UriKind.Absolute, out Uri playniteUri) ||
+                        playniteUri.Scheme != Uri.UriSchemeHttps ||
+                        !string.Equals(playniteUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                        !installerUrl.StartsWith(expectedPlaynitePrefix, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Could not find a trusted Playnite installer in latest GitHub release.");
+
+                    string safeInstallerName = Path.GetFileName(installerName);
+                    if (string.IsNullOrWhiteSpace(safeInstallerName) || !safeInstallerName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        safeInstallerName = "PlayniteSetup.exe";
 
                     string tempDir = Path.Combine(Path.GetTempPath(), "WindowsTV_Playnite");
                     Directory.CreateDirectory(tempDir);
-                    string destExe = Path.Combine(tempDir, installerName);
+                    string fullTempRoot = Path.GetFullPath(tempDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    string destExe = Path.GetFullPath(Path.Combine(tempDir, safeInstallerName));
+                    if (!destExe.StartsWith(fullTempRoot, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Invalid Playnite installer path.");
 
                     EmitGameModeStatus("downloading", 0, $"Downloading Playnite {tag}...");
 
@@ -3396,6 +3841,72 @@ namespace TVKKApp
             return null;
         }
 
+        private void UpdateLiveAltTabOverlay(string rawJson)
+        {
+            if (_liveThumbOverlay == null || _liveThumbOverlay.IsDisposed || webView == null || webView.IsDisposed)
+                return;
+            if (_altTabManager == null || !_altTabManager.IsSwitcherActive)
+            {
+                _liveThumbOverlay.HideOverlay();
+                return;
+            }
+
+            try
+            {
+                using (var doc = JsonDocument.Parse(rawJson))
+                {
+                    var root = doc.RootElement;
+                    double vw = root.TryGetProperty("vw", out var vwEl) ? vwEl.GetDouble() : 0;
+                    double vh = root.TryGetProperty("vh", out var vhEl) ? vhEl.GetDouble() : 0;
+                    if (vw <= 0 || vh <= 0 || !root.TryGetProperty("rects", out var rectsEl) || rectsEl.ValueKind != JsonValueKind.Array)
+                    {
+                        _liveThumbOverlay.HideOverlay();
+                        return;
+                    }
+
+                    Point origin = webView.PointToScreen(Point.Empty);
+                    int hostW = webView.ClientSize.Width;
+                    int hostH = webView.ClientSize.Height;
+                    if (hostW <= 0 || hostH <= 0)
+                    {
+                        _liveThumbOverlay.HideOverlay();
+                        return;
+                    }
+
+                    var hostScreenBounds = new Rectangle(origin.X, origin.Y, hostW, hostH);
+                    double sx = hostW / vw;
+                    double sy = hostH / vh;
+                    var mapped = new List<LiveThumbnailRect>();
+
+                    foreach (var el in rectsEl.EnumerateArray())
+                    {
+                        string hWnd = el.TryGetProperty("hWnd", out var hEl) ? (hEl.GetString() ?? "") : "";
+                        double left = el.TryGetProperty("left", out var lEl) ? lEl.GetDouble() : 0;
+                        double top = el.TryGetProperty("top", out var tEl) ? tEl.GetDouble() : 0;
+                        double width = el.TryGetProperty("width", out var wEl) ? wEl.GetDouble() : 0;
+                        double height = el.TryGetProperty("height", out var htEl) ? htEl.GetDouble() : 0;
+
+                        if (string.IsNullOrEmpty(hWnd) || width <= 4 || height <= 4) continue;
+
+                        mapped.Add(new LiveThumbnailRect
+                        {
+                            hWnd = hWnd,
+                            x = origin.X + (int)Math.Round(left * sx),
+                            y = origin.Y + (int)Math.Round(top * sy),
+                            width = (int)Math.Round(width * sx),
+                            height = (int)Math.Round(height * sy)
+                        });
+                    }
+
+                    _liveThumbOverlay.UpdateThumbnails(hostScreenBounds, mapped);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogLaunch($"[AltTab] Live DWM thumbnail update failed: {ex.Message}");
+            }
+        }
+
         private void PrepareForUpdateExit()
         {
             try { _appCts.Cancel(); } catch { }
@@ -3405,7 +3916,17 @@ namespace TVKKApp
             try { _zoomSaveTimer?.Stop(); _zoomSaveTimer?.Dispose(); } catch { }
             try { _runningAppsTimer?.Stop(); _runningAppsTimer?.Dispose(); } catch { }
             try { cursorIdleTimer?.Stop(); cursorIdleTimer?.Dispose(); } catch { }
+            try { _liveThumbOverlay?.HideOverlay(); _liveThumbOverlay?.Dispose(); _liveThumbOverlay = null; } catch { }
             try { _altTabManager?.Dispose(); } catch { }
+            try
+            {
+                if (_taskbarIconHandle != IntPtr.Zero)
+                {
+                    DestroyIcon(_taskbarIconHandle);
+                    _taskbarIconHandle = IntPtr.Zero;
+                }
+            }
+            catch { }
             try { _cpuCounter?.Dispose(); } catch { }
             try { _ramCounter?.Dispose(); } catch { }
             try
@@ -3458,16 +3979,14 @@ namespace TVKKApp
 
                 try
                 {
-                    string cmdPath = GetSystemToolExePath("cmd.exe");
+                    string regPath = GetSystemToolExePath("reg.exe");
                     string shutdownPath = GetSystemToolExePath("shutdown.exe");
                     string escapedValue = shellValue.Replace("\"", "\\\"");
-                    string args = restartAfter
-                        ? $"/c reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{escapedValue}\" /f && \"{shutdownPath}\" /r /f /t 0"
-                        : $"/c reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{escapedValue}\" /f";
+                    string args = $"add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{escapedValue}\" /f";
 
                     var psi = new System.Diagnostics.ProcessStartInfo
                     {
-                        FileName = cmdPath,
+                        FileName = regPath,
                         Arguments = args,
                         UseShellExecute = true,
                         Verb = "runas",
@@ -3475,10 +3994,13 @@ namespace TVKKApp
                     };
                     using (var proc = System.Diagnostics.Process.Start(psi))
                     {
-                        if (!restartAfter && proc != null)
+                        if (proc != null && proc.WaitForExit(15000) && proc.ExitCode == 0)
                         {
-                            proc.WaitForExit(15000);
-                            if (proc.ExitCode == 0)
+                            if (restartAfter)
+                            {
+                                HandleRestart();
+                            }
+                            else
                             {
                                 this.BeginInvoke(new Action(() =>
                                     MessageBox.Show(this, $"Default Windows Shell set to:\n{shellValue}\n\nIt will take effect on your next sign-in or restart.", "Console Mode", MessageBoxButtons.OK, MessageBoxIcon.Information)));
@@ -3593,6 +4115,8 @@ namespace TVKKApp
             });
         }
 
+        private const double ZoomStep = 0.01;
+
         private void ApplyZoomDelta(double delta)
         {
             if (webView == null) return;
@@ -3700,6 +4224,12 @@ namespace TVKKApp
                 if (File.Exists(zoomSettingsFileLight)) File.Delete(zoomSettingsFileLight);
                 string oldFile = AppPaths.ZoomSettingsLegacyFile;
                 if (File.Exists(oldFile)) File.Delete(oldFile);
+                savedZoomFactor = 1.0;
+                if (webView != null)
+                {
+                    webView.ZoomFactor = 1.0;
+                }
+                UpdateJavaScriptZoom(1.0);
             }
             catch (Exception ex)
             {
@@ -3885,6 +4415,7 @@ namespace TVKKApp
             cursorIdleTimer?.Dispose();
             _runningAppsTimer?.Stop();
             _runningAppsTimer?.Dispose();
+            try { _liveThumbOverlay?.HideOverlay(); _liveThumbOverlay?.Dispose(); _liveThumbOverlay = null; } catch { }
             try { _altTabManager?.Dispose(); } catch { }
             // Free the GDI HICON we own for the taskbar icon
             if (_taskbarIconHandle != IntPtr.Zero)
@@ -4111,8 +4642,8 @@ namespace TVKKApp
             base.OnActivated(e);
             if (_pageReady && webView != null)
             {
-                this.ActiveControl = webView;
-                webView.Focus();
+                FocusWebViewForKeyboard();
+                webView?.CoreWebView2?.ExecuteScriptAsync("if (window.refocusApp) window.refocusApp();");
             }
         }
 
@@ -4184,14 +4715,7 @@ namespace TVKKApp
 
         private static bool IsRunningAsWindowsShell()
         {
-            try
-            {
-                return System.Diagnostics.Process.GetProcessesByName("explorer").Length == 0;
-            }
-            catch
-            {
-                return false;
-            }
+            return !HasRunningProcess("explorer");
         }
 
         private System.Threading.CancellationTokenSource _startupEnforcementCts;
@@ -4487,6 +5011,25 @@ namespace TVKKApp
                                     catch
                                     {
                                         try { proc.Kill(); } catch { }
+                                    }
+
+                                    // Reclaim foreground focus if the killed startup app had stolen it during shell boot
+                                    if (_pageReady && !this.IsDisposed && this.IsHandleCreated &&
+                                        (currentRunningProcess == null || currentRunningProcess.HasExited))
+                                    {
+                                        try
+                                        {
+                                            this.BeginInvoke(new Action(() =>
+                                            {
+                                                if (_pageReady && this.Visible && _altTabManager?.IsSwitcherActive != true &&
+                                                    (currentRunningProcess == null || currentRunningProcess.HasExited) &&
+                                                    GetForegroundWindow() != this.Handle)
+                                                {
+                                                    RegainFocus();
+                                                }
+                                            }));
+                                        }
+                                        catch { }
                                     }
                                 }
                                 catch { }

@@ -88,21 +88,32 @@ namespace TVKKApp
                 catch (UnauthorizedAccessException) { }
                 catch (System.Security.SecurityException) { }
 
-                // Fallback: elevate via UAC to update HKLM Winlogon\Shell and reboot
-                string cmdExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+                // Fallback: elevate reg.exe directly via UAC (no cmd.exe shell parsing), then reboot
+                string regExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "reg.exe");
                 string shutdownPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "shutdown.exe");
-                string escapedValue = shellValue.Replace("\"", "\\\"");
-                string args = $"/c reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{escapedValue}\" /f && \"{shutdownPath}\" /r /f /t 0";
+                string regArgs = $"add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{shellValue.Replace("\"", "\\\"")}\" /f";
+                bool regOk = false;
                 using (var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                 {
-                    FileName = cmdExe,
-                    Arguments = args,
+                    FileName = regExe,
+                    Arguments = regArgs,
                     UseShellExecute = true,
                     Verb = "runas",
                     WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
                 }))
                 {
-                    proc?.WaitForExit(30000);
+                    if (proc != null && proc.WaitForExit(30000))
+                        regOk = proc.ExitCode == 0;
+                }
+                if (regOk)
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = shutdownPath,
+                        Arguments = "/r /f /t 0",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    });
                 }
             }
             catch (Exception ex)

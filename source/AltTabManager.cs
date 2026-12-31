@@ -189,8 +189,29 @@ namespace TVKKApp
         private readonly LowLevelKeyboardProc _hookProc; // Prevents GC
         private readonly IntPtr _mainFormHwnd;
 
+        private const int MaxIconCacheSize = 128;
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _iconCache =
             new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        private static void StoreIconInCache(string cacheKey, string base64Icon)
+        {
+            if (string.IsNullOrEmpty(cacheKey) || string.IsNullOrEmpty(base64Icon)) return;
+            if (_iconCache.Count >= MaxIconCacheSize && !_iconCache.ContainsKey(cacheKey))
+            {
+                // Bounded eviction to keep memory flat on low-RAM systems
+                int toRemove = Math.Max(1, MaxIconCacheSize / 4);
+                int removed = 0;
+                foreach (var k in _iconCache.Keys)
+                {
+                    if (_iconCache.TryRemove(k, out _))
+                    {
+                        removed++;
+                        if (removed >= toRemove) break;
+                    }
+                }
+            }
+            _iconCache[cacheKey] = base64Icon;
+        }
 
         private static readonly ImageCodecInfo _jpegCodec = GetEncoderInfo("image/jpeg") ?? ImageCodecInfo.GetImageEncoders()[0];
         private static readonly EncoderParameters _jpegParams = new EncoderParameters(1)
@@ -200,9 +221,15 @@ namespace TVKKApp
 
         private readonly object _stateLock = new object();
         private volatile bool _isOpening = false;
+        private volatile bool _isSwitcherActive = false;
+        private volatile bool _disposed = false;
         private int _pendingDirectionDelta = 0;
 
-        public bool IsSwitcherActive { get; private set; } = false;
+        public bool IsSwitcherActive
+        {
+            get => _isSwitcherActive;
+            private set => _isSwitcherActive = value;
+        }
         public int CurrentIndex { get; set; } = 0;
         public List<AltTabWindowItem> CachedWindows { get; private set; } = new List<AltTabWindowItem>();
 
@@ -528,7 +555,11 @@ namespace TVKKApp
                 }
                 lock (_stateLock)
                 {
-                    CachedWindows.RemoveAll(w => w.hWnd == hWndStr);
+                    CachedWindows?.RemoveAll(w => w.hWnd == hWndStr);
+                    if (CachedWindows != null && CurrentIndex >= CachedWindows.Count)
+                    {
+                        CurrentIndex = Math.Max(0, CachedWindows.Count - 1);
+                    }
                 }
             }
         }
@@ -715,47 +746,91 @@ namespace TVKKApp
                 if (!GetWindowRect(hWnd, out RECT rect)) return "";
                 int width  = rect.Right  - rect.Left;
                 int height = rect.Bottom - rect.Top;
-                if (width <= 0 || height <= 0) return "";
+                        if (width <= 0 || height <= 0 || width > 8192 || height > 8192) return "";
 
-                // Scale to 320-wide thumbnail, max 210 tall
-                int targetWidth  = 320;
-                int targetHeight = (int)((float)height / width * targetWidth);
-                if (targetHeight <= 0)  targetHeight = 180;
-                if (targetHeight > 210) targetHeight = 210;
+                        // Scale to 320-wide thumbnail, max 210 tall
+                        int targetWidth  = 320;
+                        int targetHeight = (int)((float)height / width * targetWidth);
+                        if (targetHeight <= 0)  targetHeight = 180;
+                        if (targetHeight > 210) targetHeight = 210;
 
-                using (var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb))
-                {
-                    using (var g = Graphics.FromImage(bmp))
-                    {
-                        IntPtr hdc = g.GetHdc();
-                        try
+                        using (var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb))
                         {
-                            // PW_RENDERFULLCONTENT (2) gets DX/GPU content on Win8.1+
-                            bool ok = PrintWindow(hWnd, hdc, 2);
-                            if (!ok) PrintWindow(hWnd, hdc, 0);
+                            using (var g = Graphics.FromImage(bmp))
+                            {
+                                IntPtr hdc = g.GetHdc();
+                                try
+                                {
+                                    // PW_RENDERFULLCONTENT (2) gets DX/GPU content on Win8.1+
+                                    bool ok = PrintWindow(hWnd, hdc, 2);
+                                    if (!ok) PrintWindow(hWnd, hdc, 0);
+                                }
+                                finally { g.ReleaseHdc(hdc); }
+                            }
+
+                            using (var thumb = new Bitmap(targetWidth, targetHeight, PixelFormat.Format32bppPArgb))
+                            using (var tg = Graphics.FromImage(thumb))
+                            {
+                                tg.InterpolationMode  = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
+                                tg.PixelOffsetMode    = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                                tg.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighSpeed;
+                                tg.SmoothingMode      = System.Drawing.Drawing2D.SmoothingMode.None;
+                                tg.DrawImage(bmp, 0, 0, targetWidth, targetHeight);
+
+                                // Reject solid black/white/blank captures from GPU-accelerated windows
+                                // so the rich icon preview fallback remains visible instead of a blank box.
+                                if (IsMostlyBlankFrame(thumb))
+                                    return "";
+
+                                using (var ms = new MemoryStream(16384))
+                                {
+                                    thumb.Save(ms, _jpegCodec, _jpegParams);
+                                    return "data:image/jpeg;base64," + Convert.ToBase64String(ms.ToArray());
+                                }
+                            }
                         }
-                        finally { g.ReleaseHdc(hdc); }
                     }
+                    catch { return ""; }
+                }
 
-                    using (var thumb = new Bitmap(targetWidth, targetHeight, PixelFormat.Format32bppPArgb))
-                    using (var tg = Graphics.FromImage(thumb))
+                private static bool IsMostlyBlankFrame(Bitmap bmp)
+                {
+                    if (bmp == null || bmp.Width < 16 || bmp.Height < 16) return true;
+                    try
                     {
-                        tg.InterpolationMode  = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
-                        tg.PixelOffsetMode    = System.Drawing.Drawing2D.PixelOffsetMode.Half;
-                        tg.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighSpeed;
-                        tg.SmoothingMode      = System.Drawing.Drawing2D.SmoothingMode.None;
-                        tg.DrawImage(bmp, 0, 0, targetWidth, targetHeight);
+                        int stepX = Math.Max(1, bmp.Width / 24);
+                        int stepY = Math.Max(1, bmp.Height / 18);
+                        int total = 0;
+                        int darkCount = 0;
+                        int whiteCount = 0;
+                        int firstR = -1, firstG = -1, firstB = -1;
+                        int sameAsFirst = 0;
 
-                        using (var ms = new MemoryStream(16384))
+                        for (int y = stepY / 2; y < bmp.Height; y += stepY)
                         {
-                            thumb.Save(ms, _jpegCodec, _jpegParams);
-                            return "data:image/jpeg;base64," + Convert.ToBase64String(ms.ToArray());
+                            for (int x = stepX / 2; x < bmp.Width; x += stepX)
+                            {
+                                Color c = bmp.GetPixel(x, y);
+                                total++;
+                                if (firstR < 0) { firstR = c.R; firstG = c.G; firstB = c.B; }
+                                if (Math.Abs(c.R - firstR) <= 4 && Math.Abs(c.G - firstG) <= 4 && Math.Abs(c.B - firstB) <= 4)
+                                    sameAsFirst++;
+                                if (c.R <= 8 && c.G <= 8 && c.B <= 8) darkCount++;
+                                else if (c.R >= 247 && c.G >= 247 && c.B >= 247) whiteCount++;
+                            }
                         }
+
+                        if (total == 0) return true;
+                        double blankThreshold = 0.94;
+                        return (darkCount / (double)total) >= blankThreshold
+                            || (whiteCount / (double)total) >= blankThreshold
+                            || (sameAsFirst / (double)total) >= 0.97;
+                    }
+                    catch
+                    {
+                        return false;
                     }
                 }
-            }
-            catch { return ""; }
-        }
 
         private static ImageCodecInfo GetEncoderInfo(string mimeType)
         {
@@ -777,18 +852,18 @@ namespace TVKKApp
                 // Use SendMessageTimeout to guarantee we NEVER hang if the foreign window is unresponsive
                 if (SendMessageTimeout(hWnd, WM_GETICON, (IntPtr)1, IntPtr.Zero, SMTO_ABORTIFHUNG, 25, out IntPtr hIcon) != IntPtr.Zero && hIcon != IntPtr.Zero)
                 {
-                    return CacheAndConvertIcon(cacheKey, hIcon);
+                    return CacheAndConvertIcon(cacheKey, hIcon, ownsHandle: false);
                 }
                 if (SendMessageTimeout(hWnd, WM_GETICON, (IntPtr)0, IntPtr.Zero, SMTO_ABORTIFHUNG, 25, out hIcon) != IntPtr.Zero && hIcon != IntPtr.Zero)
                 {
-                    return CacheAndConvertIcon(cacheKey, hIcon);
+                    return CacheAndConvertIcon(cacheKey, hIcon, ownsHandle: false);
                 }
 
                 hIcon = GetClassLongPtr(hWnd, GCLP_HICON);
-                if (hIcon != IntPtr.Zero) return CacheAndConvertIcon(cacheKey, hIcon);
+                if (hIcon != IntPtr.Zero) return CacheAndConvertIcon(cacheKey, hIcon, ownsHandle: false);
 
                 hIcon = GetClassLongPtr(hWnd, GCLP_HICONSM);
-                if (hIcon != IntPtr.Zero) return CacheAndConvertIcon(cacheKey, hIcon);
+                if (hIcon != IntPtr.Zero) return CacheAndConvertIcon(cacheKey, hIcon, ownsHandle: false);
 
                 if (!string.IsNullOrEmpty(processPath) && File.Exists(processPath))
                 {
@@ -801,7 +876,7 @@ namespace TVKKApp
                             {
                                 bmp.Save(ms, ImageFormat.Png);
                                 string res = "data:image/png;base64," + Convert.ToBase64String(ms.ToArray());
-                                if (!string.IsNullOrEmpty(cacheKey)) _iconCache[cacheKey] = res;
+                                StoreIconInCache(cacheKey, res);
                                 return res;
                             }
                         }
@@ -812,18 +887,20 @@ namespace TVKKApp
             return "";
         }
 
-        private static string CacheAndConvertIcon(string cacheKey, IntPtr hIcon)
+        private static string CacheAndConvertIcon(string cacheKey, IntPtr hIcon, bool ownsHandle)
         {
             if (hIcon == IntPtr.Zero) return "";
             try
             {
+                // Icon.FromHandle does NOT take ownership of hIcon; only destroy when caller owns the handle.
+                // Handles from WM_GETICON / GetClassLongPtr belong to the target window/class.
                 using (var icon = Icon.FromHandle(hIcon))
                 using (var bmp = icon.ToBitmap())
                 using (var ms = new MemoryStream())
                 {
                     bmp.Save(ms, ImageFormat.Png);
                     string res = "data:image/png;base64," + Convert.ToBase64String(ms.ToArray());
-                    if (!string.IsNullOrEmpty(cacheKey)) _iconCache[cacheKey] = res;
+                    StoreIconInCache(cacheKey, res);
                     return res;
                 }
             }
@@ -833,7 +910,10 @@ namespace TVKKApp
             }
             finally
             {
-                try { DestroyIcon(hIcon); } catch { }
+                if (ownsHandle)
+                {
+                    try { DestroyIcon(hIcon); } catch { }
+                }
             }
         }
 
@@ -884,6 +964,15 @@ namespace TVKKApp
 
         public void Dispose()
         {
+            lock (_stateLock)
+            {
+                if (_disposed) return;
+                _disposed = true;
+                IsSwitcherActive = false;
+                _isOpening = false;
+                _pendingDirectionDelta = 0;
+                CachedWindows = null;
+            }
             if (_hookId != IntPtr.Zero)
             {
                 UnhookWindowsHookEx(_hookId);

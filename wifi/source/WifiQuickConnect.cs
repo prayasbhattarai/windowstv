@@ -932,9 +932,24 @@ namespace WifiQuickConnect
                 {
                     if (p != null)
                     {
-                        stdOut = (p.StandardOutput.ReadToEnd() ?? "").Trim();
-                        stdErr = (p.StandardError.ReadToEnd() ?? "").Trim();
-                        p.WaitForExit(timeoutMs);
+                        StringBuilder outSb = new StringBuilder();
+                        StringBuilder errSb = new StringBuilder();
+                        p.OutputDataReceived += (s, ev) => { if (ev.Data != null) outSb.AppendLine(ev.Data); };
+                        p.ErrorDataReceived += (s, ev) => { if (ev.Data != null) errSb.AppendLine(ev.Data); };
+                        p.BeginOutputReadLine();
+                        p.BeginErrorReadLine();
+
+                        if (!p.WaitForExit(timeoutMs))
+                        {
+                            try { p.Kill(); } catch { }
+                            stdOut = outSb.ToString().Trim();
+                            stdErr = "Timed out waiting for mobile hotspot command.";
+                            return false;
+                        }
+                        // Ensure async output/error handlers finish flushing
+                        p.WaitForExit();
+                        stdOut = outSb.ToString().Trim();
+                        stdErr = errSb.ToString().Trim();
                         exitCode = p.ExitCode;
                         return true;
                     }
@@ -947,38 +962,105 @@ namespace WifiQuickConnect
             return false;
         }
 
-        public static bool IsHotspotOn()
+        private const string HotspotStateProbePs =
+            "$null=[Windows.Networking.Connectivity.NetworkInformation,Windows.Networking,ContentType=WindowsRuntime];" +
+            "$null=[Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager,Windows.Networking,ContentType=WindowsRuntime];" +
+            "$cands=@();$inet=[Windows.Networking.Connectivity.NetworkInformation]::GetInternetConnectionProfile();if($inet){$cands+=$inet};" +
+            "$cands+=[Windows.Networking.Connectivity.NetworkInformation]::GetConnectionProfiles();" +
+            "$hasEnabled=$false;$isOn=$false;$isTrans=$false;" +
+            "foreach($p in $cands){if(-not $p){continue};try{" +
+            "$cap=[string][Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]::GetTetheringCapabilityFromConnectionProfile($p);" +
+            "$tm=[Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]::CreateFromConnectionProfile($p);" +
+            "if($tm){$st=[string]$tm.TetheringOperationalState;if($st -eq 'On'){$isOn=$true;break};if($st -eq 'InTransition'){$isTrans=$true};if($cap -eq 'Enabled'){$hasEnabled=$true}}" +
+            "}catch{}};" +
+            "if($isOn){'On'}elseif($isTrans){'InTransition'}elseif($hasEnabled){'Off'}else{'Unsupported'}";
+
+        public static string GetHotspotState()
         {
             int code;
             string outStr, errStr;
-            if (RunPowerShellCommand(TetheringProfileResolvePs + "if($m){$m.TetheringOperationalState}", 3500, out code, out outStr, out errStr))
-                return outStr.Equals("On", StringComparison.OrdinalIgnoreCase);
-            return false;
+            if (RunPowerShellCommand(HotspotStateProbePs, 8000, out code, out outStr, out errStr) && !string.IsNullOrEmpty(outStr))
+                return outStr.Trim();
+            return "Unknown";
+        }
+
+        public static bool IsHotspotOn()
+        {
+            return GetHotspotState().Equals("On", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private const string WinRtAwaitHelperPs =
+            "Add-Type -AssemblyName System.Runtime.WindowsRuntime;" +
+            "$asTaskGeneric=([System.WindowsRuntimeSystemExtensions].GetMethods()|Where-Object{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'})[0];" +
+            "function Await-WinRt($op,[type]$resType){$t=$asTaskGeneric.MakeGenericMethod($resType).Invoke($null,@($op));$null=$t.Wait(12000);if($t.IsCompleted -and -not $t.IsFaulted){return $t.Result};return $null};";
+
+        private static bool WaitForHotspotState(bool expectedOn, int maxWaitMs)
+        {
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(maxWaitMs);
+            while (DateTime.UtcNow < deadline)
+            {
+                string state = GetHotspotState();
+                if (expectedOn && state.Equals("On", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (!expectedOn && state.Equals("Off", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                Thread.Sleep(400);
+            }
+            return IsHotspotOn() == expectedOn;
         }
 
         public static bool ToggleHotspot(out string error)
         {
             error = null;
-            int code;
-            string outStr, errStr;
-            string cmd = TetheringProfileResolvePs +
-                "if(-not $m){exit 2};if($m.TetheringOperationalState -eq 'On'){$r=$m.StopTetheringAsync().AsTask().GetAwaiter().GetResult()}else{$r=$m.StartTetheringAsync().AsTask().GetAwaiter().GetResult()};if($r.Status -ne 'Success'){Write-Error $r.AdditionalErrorMessage;exit 1}";
-            if (!RunPowerShellCommand(cmd, 6000, out code, out outStr, out errStr))
+            string initialState = GetHotspotState();
+            if (initialState.Equals("InTransition", StringComparison.OrdinalIgnoreCase))
             {
-                error = errStr;
-                return false;
+                DateTime settleEnd = DateTime.UtcNow.AddMilliseconds(3000);
+                while (DateTime.UtcNow < settleEnd)
+                {
+                    Thread.Sleep(400);
+                    initialState = GetHotspotState();
+                    if (!initialState.Equals("InTransition", StringComparison.OrdinalIgnoreCase))
+                        break;
+                }
             }
-            if (code == 2)
+
+            bool targetOn = !initialState.Equals("On", StringComparison.OrdinalIgnoreCase);
+            string actionPs = targetOn
+                ? "if($m.TetheringOperationalState -eq 'On'){exit 0};$r=Await-WinRt ($m.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])"
+                : "if($m.TetheringOperationalState -eq 'Off'){exit 0};$r=Await-WinRt ($m.StopTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])";
+
+            for (int attempt = 0; attempt < (targetOn ? 2 : 1); attempt++)
             {
-                error = "Connect to a network first to share a mobile hotspot.";
-                return false;
+                int code;
+                string outStr, errStr;
+                string cmd = TetheringProfileResolvePs + WinRtAwaitHelperPs +
+                    "if(-not $m){exit 2};" +
+                    actionPs + ";" +
+                    "if(-not $r){exit 1};" +
+                    "if($r.Status -ne 'Success' -and $r.Status -ne 'OperationInProgress'){exit 1}";
+                if (!RunPowerShellCommand(cmd, 15000, out code, out outStr, out errStr))
+                {
+                    error = errStr;
+                    return false;
+                }
+                if (code == 2)
+                {
+                    error = "Connect to a network first to share a mobile hotspot.";
+                    return false;
+                }
+                if (code != 0)
+                {
+                    error = string.IsNullOrWhiteSpace(errStr) ? "Could not toggle mobile hotspot." : errStr;
+                    return false;
+                }
+
+                if (WaitForHotspotState(targetOn, 5000))
+                    return true;
             }
-            if (code != 0)
-            {
-                error = string.IsNullOrWhiteSpace(errStr) ? "Could not toggle mobile hotspot." : errStr;
-                return false;
-            }
-            return true;
+
+            error = targetOn ? "Mobile hotspot did not turn on." : "Mobile hotspot did not turn off.";
+            return false;
         }
 
         public static void OpenWindowsSettings(string uri)
@@ -1133,14 +1215,15 @@ namespace WifiQuickConnect
             statusMsg = "";
             int code;
             string outStr, errStr;
-            string cmd = TetheringProfileResolvePs +
+            string cmd = TetheringProfileResolvePs + WinRtAwaitHelperPs +
                 "if(-not $m){Write-Output 'NO_PROFILE';exit 2};" +
                 "if($mcap -ne 'Enabled'){Write-Output ('UNSUPPORTED:' + $mcap);exit 3};" +
                 "if($m.TetheringOperationalState -eq 'On'){Write-Output 'ALREADY_ON';exit 0};" +
-                "$r=$m.StartTetheringAsync().AsTask().GetAwaiter().GetResult();" +
-                "if($r.Status -eq 'Success'){Write-Output 'STARTED';exit 0};" +
+                "$r=Await-WinRt ($m.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult]);" +
+                "if(-not $r){Write-Output 'TIMEOUT';exit 1};" +
+                "if($r.Status -eq 'Success' -or $r.Status -eq 'OperationInProgress'){Write-Output ('STARTED:' + $r.Status);exit 0};" +
                 "Write-Output ('FAIL:' + $r.Status + ':' + $r.AdditionalErrorMessage);exit 1";
-            if (RunPowerShellCommand(cmd, 10000, out code, out outStr, out errStr))
+            if (RunPowerShellCommand(cmd, 15000, out code, out outStr, out errStr))
             {
                 statusMsg = string.IsNullOrEmpty(outStr) ? errStr : outStr;
                 return code;
@@ -1165,24 +1248,34 @@ namespace WifiQuickConnect
         public static void EnsureHotspotOnAtBoot()
         {
             LogBootHotspot("Boot hotspot watcher started.");
-            DateTime deadline = DateTime.UtcNow.AddSeconds(120);
+            DateTime startUtc = DateTime.UtcNow;
+            DateTime deadline = startUtc.AddSeconds(120);
             while (DateTime.UtcNow < deadline)
             {
-                if (HasActiveGatewayInterface())
+                if (HasActiveGatewayInterface() || (DateTime.UtcNow - startUtc).TotalSeconds >= 10)
                 {
                     string status;
                     int code = TryEnableHotspotOnce(out status);
                     if (code == 0)
                     {
-                        LogBootHotspot("Hotspot active: " + status);
-                        return;
+                        // Verify hotspot actually settles and stays On (not stuck Off or dropping after driver init)
+                        Thread.Sleep(1500);
+                        if (WaitForHotspotState(true, 4500))
+                        {
+                            LogBootHotspot("Hotspot verified active: " + status);
+                            return;
+                        }
+                        LogBootHotspot("Verification saw hotspot still Off after '" + status + "'; retrying...");
                     }
-                    if (code == 3)
+                    else if (code == 3)
                     {
                         LogBootHotspot("Host lacks Mobile Hotspot capability (" + status + "). Skipping.");
                         return;
                     }
-                    LogBootHotspot("Retry pending: " + status);
+                    else
+                    {
+                        LogBootHotspot("Retry pending: " + status);
+                    }
                 }
                 Thread.Sleep(3000);
             }
@@ -2021,7 +2114,7 @@ namespace WifiQuickConnect
 
             _footerStatusLabel = new Label();
             _footerStatusLabel.Text = "";
-            _footerStatusLabel.ForeColor = Color.FromArgb(255, 165, 120);
+            _footerStatusLabel.ForeColor = TextMuted;
             _footerStatusLabel.Font = new Font("Segoe UI", 8.2f);
             _footerStatusLabel.Location = new Point(14, 51);
             _footerStatusLabel.Size = new Size(_footerPanel.Width - 28, 16);
@@ -3092,6 +3185,7 @@ namespace WifiQuickConnect
 
         private void TileHotspot_Click(object sender, EventArgs e)
         {
+            _footerStatusLabel.ForeColor = TextMuted;
             _footerStatusLabel.Text = _hotspotOn ? "Turning off mobile hotspot..." : "Turning on mobile hotspot...";
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -3105,7 +3199,8 @@ namespace WifiQuickConnect
                         this.BeginInvoke((Action)delegate
                         {
                             _hotspotOn = nowOn;
-                            _footerStatusLabel.Text = ok ? "" : (err ?? "Unable to toggle mobile hotspot.");
+                            _footerStatusLabel.ForeColor = TextMuted;
+                            _footerStatusLabel.Text = "";
                             _tileHotspot.Invalidate();
                         });
                     }

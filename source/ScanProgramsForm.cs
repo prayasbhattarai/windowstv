@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Threading;
 using System.Windows.Forms;
 using System.Threading.Tasks;
 using Microsoft.Win32;
@@ -140,6 +141,9 @@ namespace TVKKApp
         // Maps lower-cased file path → ImageList key string.
         private readonly Dictionary<string, string> _iconKeyMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private int _iconKeyIdx = 0;
+        private CancellationTokenSource _loadCts;
+        private System.Windows.Forms.Timer _searchDebounceTimer;
+        private bool _isClosing = false;
 
         // --- Public Result ---
         public List<SelectedProgramResult> SelectedPrograms { get; private set; } = new List<SelectedProgramResult>();
@@ -271,6 +275,13 @@ namespace TVKKApp
             };
             // .NET 6 supports PlaceholderText but use SendMessage as fallback
             try { searchBox.PlaceholderText = "Filter by Name..."; } catch { }
+            _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 150 };
+            _searchDebounceTimer.Tick += (s, ev) =>
+            {
+                _searchDebounceTimer.Stop();
+                if (!_isClosing && !this.IsDisposed)
+                    ApplySearchFilter();
+            };
             searchBox.TextChanged += SearchBox_TextChanged;
             searchPanel.Controls.Add(searchBox);
             this.Controls.Add(searchPanel);
@@ -433,6 +444,12 @@ namespace TVKKApp
         // =====================================================================
         private async void LoadPrograms(bool useCache)
         {
+            if (_isClosing || this.IsDisposed) return;
+
+            try { _loadCts?.Cancel(); _loadCts?.Dispose(); } catch { }
+            _loadCts = new CancellationTokenSource();
+            var ct = _loadCts.Token;
+
             this.Cursor = Cursors.WaitCursor;
             allPrograms.Clear();
             iconImageList.Images.Clear();
@@ -445,76 +462,102 @@ namespace TVKKApp
             if (refreshButton != null) refreshButton.Enabled = false;
 
             string cPath = cacheFilePath;
-            (List<ProgramEntry> loadedList, bool fromCache) = await Task.Run(() =>
+            try
             {
-                var list = new List<ProgramEntry>();
-                bool fromC = false;
-
-                // --- Try Cache (only when it belongs to this machine and user) ---
-                if (useCache && File.Exists(cPath))
+                (List<ProgramEntry> loadedList, bool fromCache) = await Task.Run(() =>
                 {
-                    try
-                    {
-                        string json = File.ReadAllText(cPath);
-                        var cache = JsonSerializer.Deserialize<ProgramsCache>(json);
-                        bool sameContext = cache != null
-                            && string.Equals(cache.MachineName, Environment.MachineName, StringComparison.OrdinalIgnoreCase)
-                            && string.Equals(cache.UserName, Environment.UserName, StringComparison.OrdinalIgnoreCase);
+                    var list = new List<ProgramEntry>();
+                    bool fromC = false;
 
-                        if (sameContext && cache.Programs != null && cache.Programs.Count > 0)
+                    // --- Try Cache (only when it belongs to this machine and user) ---
+                    if (useCache && File.Exists(cPath))
+                    {
+                        try
                         {
-                            var valid = cache.Programs
-                                .Where(p => !string.IsNullOrWhiteSpace(p.ExePath) &&
-                                    (p.ExePath.StartsWith("shell:AppsFolder\\", StringComparison.OrdinalIgnoreCase) || File.Exists(p.ExePath)))
-                                .ToList();
-                            if (valid.Count > 0)
+                            string json = File.ReadAllText(cPath);
+                            var cache = JsonSerializer.Deserialize<ProgramsCache>(json);
+                            bool sameContext = cache != null
+                                && string.Equals(cache.MachineName, Environment.MachineName, StringComparison.OrdinalIgnoreCase)
+                                && string.Equals(cache.UserName, Environment.UserName, StringComparison.OrdinalIgnoreCase);
+
+                            if (sameContext && cache.Programs != null && cache.Programs.Count > 0)
                             {
-                                list = valid;
-                                fromC = true;
+                                var valid = cache.Programs
+                                    .Where(p => !string.IsNullOrWhiteSpace(p.ExePath) &&
+                                        (p.ExePath.StartsWith("shell:AppsFolder\\", StringComparison.OrdinalIgnoreCase) || File.Exists(p.ExePath)))
+                                    .ToList();
+                                if (valid.Count > 0)
+                                {
+                                    list = valid;
+                                    fromC = true;
+                                }
                             }
                         }
+                        catch { /* ignore corrupt cache */ }
                     }
-                    catch { /* ignore corrupt cache */ }
-                }
 
-                // --- Fresh Scan ---
-                if (!fromC)
-                {
-                    list = ScanAllPrograms();
-                    try
+                    ct.ThrowIfCancellationRequested();
+
+                    // --- Fresh Scan ---
+                    if (!fromC)
                     {
-                        var cache = new ProgramsCache
+                        list = ScanAllPrograms();
+                        ct.ThrowIfCancellationRequested();
+                        try
                         {
-                            ScanDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                            MachineName = Environment.MachineName,
-                            UserName = Environment.UserName,
-                            Count = list.Count,
-                            Programs = list
-                        };
-                        string json = JsonSerializer.Serialize(cache, new JsonSerializerOptions { WriteIndented = true });
-                        File.WriteAllText(cPath, json);
+                            var cache = new ProgramsCache
+                            {
+                                ScanDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                                MachineName = Environment.MachineName,
+                                UserName = Environment.UserName,
+                                Count = list.Count,
+                                Programs = list
+                            };
+                            string json = JsonSerializer.Serialize(cache, new JsonSerializerOptions { WriteIndented = true });
+                            File.WriteAllText(cPath, json);
+                        }
+                        catch { }
                     }
-                    catch { }
-                }
-                else
+                    else
+                    {
+                        list = list.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                    }
+
+                    return (list, fromC);
+                }, ct);
+
+                if (ct.IsCancellationRequested || _isClosing || this.IsDisposed || !this.IsHandleCreated)
+                    return;
+
+                allPrograms = loadedList;
+                loadedFromCache = fromCache;
+
+                PopulateListView(allPrograms);
+
+                string src = loadedFromCache ? " from cache" : "";
+                statusLabel.Text = $"Loaded {allPrograms.Count} programs{src}";
+                cacheCheckBox.Checked = loadedFromCache;
+            }
+            catch (OperationCanceledException)
+            {
+                // Dialog closed or refreshed mid-scan
+            }
+            catch (Exception ex)
+            {
+                if (!_isClosing && !this.IsDisposed && this.IsHandleCreated)
                 {
-                    list = list.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                    statusLabel.Text = $"Scan failed: {ex.Message}";
+                    MainForm.LogLaunch($"[ScanProgramsForm] LoadPrograms failed: {ex.Message}");
                 }
-
-                return (list, fromC);
-            });
-
-            allPrograms = loadedList;
-            loadedFromCache = fromCache;
-
-            PopulateListView(allPrograms);
-
-            string src = loadedFromCache ? " from cache" : "";
-            statusLabel.Text = $"Loaded {allPrograms.Count} programs{src}";
-            cacheCheckBox.Checked = loadedFromCache;
-
-            if (refreshButton != null) refreshButton.Enabled = true;
-            this.Cursor = Cursors.Default;
+            }
+            finally
+            {
+                if (!_isClosing && !this.IsDisposed && this.IsHandleCreated)
+                {
+                    if (refreshButton != null) refreshButton.Enabled = true;
+                    this.Cursor = Cursors.Default;
+                }
+            }
         }
 
         private List<ProgramEntry> ScanAllPrograms()
@@ -875,24 +918,6 @@ namespace TVKKApp
         }
 
         // =====================================================================
-        //  CACHE
-        // =====================================================================
-        private void SaveCache()
-        {
-            try
-            {
-                var cache = new ProgramsCache
-                {
-                    CachedAt = DateTime.Now,
-                    Programs = allPrograms
-                };
-                string json = JsonSerializer.Serialize(cache, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(cacheFilePath, json);
-            }
-            catch { }
-        }
-
-        // =====================================================================
         //  LISTVIEW POPULATION
         // =====================================================================
         private void PopulateListView(List<ProgramEntry> programs)
@@ -967,6 +992,19 @@ namespace TVKKApp
         // =====================================================================
         private void SearchBox_TextChanged(object sender, EventArgs e)
         {
+            if (_searchDebounceTimer != null)
+            {
+                _searchDebounceTimer.Stop();
+                _searchDebounceTimer.Start();
+            }
+            else
+            {
+                ApplySearchFilter();
+            }
+        }
+
+        private void ApplySearchFilter()
+        {
             string q = searchBox.Text.Trim().ToLowerInvariant();
             if (string.IsNullOrEmpty(q))
             {
@@ -979,6 +1017,16 @@ namespace TVKKApp
                     .ToList();
                 PopulateListView(filtered);
             }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _isClosing = true;
+            try { _loadCts?.Cancel(); _loadCts?.Dispose(); _loadCts = null; } catch { }
+            try { _searchDebounceTimer?.Stop(); _searchDebounceTimer?.Dispose(); _searchDebounceTimer = null; } catch { }
+            try { _iconKeyMap.Clear(); } catch { }
+            try { iconImageList?.Images.Clear(); iconImageList?.Dispose(); iconImageList = null; } catch { }
+            base.OnFormClosed(e);
         }
 
         // =====================================================================

@@ -851,8 +851,8 @@
     /* Better App Selection */
     #apps-list,
     #recent-apps-list {
-      padding-top: 32px !important;
-      padding-bottom: 32px !important;
+      padding-top: 28px !important;
+      padding-bottom: 28px !important;
     }
 
     .app-item {
@@ -951,7 +951,7 @@
         display: grid !important;
         grid-template-columns: repeat(4, 1fr) !important;
         gap: 24px !important;
-        padding: 50px !important;
+        padding: 28px 48px !important;
         /* Matched light mode padding */
         overflow-x: hidden !important;
         /* Isolate the entire grid as its own compositing layer */
@@ -986,8 +986,17 @@
     .section-divider {
       height: 1px;
       background: linear-gradient(to right, rgba(0, 255, 255, 0) 0%, rgba(0, 255, 255, 0.15) 15%, rgba(0, 255, 255, 0.15) 85%, rgba(0, 255, 255, 0) 100%);
-      margin: 20px 0 40px 0;
+      margin: 12px 0 18px 0;
       border: none;
+    }
+
+    #recent-section,
+    #apps-section {
+      scroll-margin-top: 96px;
+    }
+
+    #apps-section {
+      margin-bottom: 20px !important;
     }
 
     #recent-apps-list {
@@ -2997,8 +3006,18 @@
     #hero-section {
       overflow: hidden;
       opacity: 1;
+      height: max(248px, calc(100vh - 377px)) !important;
+      margin-bottom: 0 !important;
       transform-origin: top;
       contain: layout paint;
+    }
+
+    #hero-section > div.flex {
+      padding-bottom: clamp(20px, 3.8vh, 48px) !important;
+    }
+
+    #hero-greeting {
+      transform: translateY(-48px);
     }
 
     .hero-collapsed {
@@ -3110,8 +3129,8 @@
     /* --- App List Positioning --- */
     .light-mode #apps-list,
     .light-mode #recent-apps-list {
-      padding-top: 50px !important;
-      padding-bottom: 32px !important;
+      padding-top: 28px !important;
+      padding-bottom: 28px !important;
     }
 
     /* --- Ultra-Lightweight App Cards (Light Mode) --- */
@@ -3140,8 +3159,8 @@
 
     /* --- Compact Hero Section --- */
     .light-mode #hero-section {
-      height: 430px !important;
-      margin-bottom: 24px !important;
+      height: max(248px, calc(100vh - 377px)) !important;
+      margin-bottom: 0 !important;
     }
 
     /* ===== iStat Resource Monitor ===== */
@@ -3260,7 +3279,7 @@
     .light-mode #hero-section h1 {
       color: #f5f5f0 !important;
       text-shadow: 0 3px 15px rgba(0, 0, 0, 0.8);
-      font-size: 3.5rem !important;
+      font-size: 2.8rem !important;
     }
 
     /* --- Improved Modal Perf --- */
@@ -3322,7 +3341,7 @@
   </style>
 </head>
 
-<body class="hide-cursor">
+<body class="hide-cursor" tabindex="-1">
 
   <script>
       (function () {
@@ -3335,185 +3354,231 @@
         }
 
         // 2. Wallpaper Shuffler (Universal Dynamic Loader)
-        let backendResponded = false;
+        let backendListReceived = false;
+        let pendingWallpaperUrl = null;
+        let domReadyListenerAttached = false;
+        let activeLoadToken = 0;
 
-        window.receiveWallpapers = (backendPaths) => {
-          if (backendResponded) return;
-          backendResponded = true;
+        const defaultWalls = [
+          'assets/6246241b2477c6819c3e707d27a7da95.jpg',
+          'assets/8177da2246b2ecf9d8dbf7b1025805c0.jpg',
+          'assets/87126ae7e6c4af9aa95312bb1af4f03a.jpg',
+          'assets/8891446.jpg',
+          'assets/cartoon-style-summer-scene-with-window-view.jpg',
+          'assets/cozy-home-interior-anime-style.jpg',
+          'assets/mesmerizing-anime-eyes-in-stunning-detail-backiee-8K.jpg',
+          'assets/mountain-landscape-with-fantasy-style-scene.jpg',
+          'assets/skybound-anime-utopia-backiee-HD.jpg'
+        ];
 
-          // Unified fallback list of wallpapers (combining dark and light mode defaults)
-          let defaultWalls = [
-            'assets/dark mode/8891446.jpg',
-            'assets/dark mode/anime-moon-landscape.jpg',
-            'assets/dark mode/spooky-sunset-scene-with-haunted-house-bare-tree.jpg',
-            'assets/dark mode/thunderstorm-illustration-digital-art-style.jpg',
-            'assets/light mode/cartoon-style-summer-scene-with-window-view.jpg',
-            'assets/light mode/cozy-home-interior-anime-style.jpg',
-            'assets/light mode/hanami-background-illustration.jpg',
-            'assets/light mode/mountain-landscape-with-fantasy-style-scene.jpg',
-            'assets/light mode/nature-landscape-hawaii-with-digital-art-style.jpg'
-          ];
+        function formatCssBgUrl(url) {
+          const safe = String(url || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, '');
+          return `url("${safe}")`;
+        }
 
-          let walls = backendPaths && backendPaths.length > 0 ? backendPaths : defaultWalls;
-          if (walls.length === 0) walls = defaultWalls;
-
-          // Remove segregation and use a single pool
-          walls.sort();
-          window.availableWallpapers = walls.slice();
-
-          function applyWallpaperToBg(url) {
-              const bgEl = document.getElementById('dynamic-bg');
-              if (bgEl) {
-                bgEl.style.backgroundImage = `url('${url}')`;
-                bgEl.style.backgroundSize = 'cover';
-                bgEl.style.backgroundPosition = 'center center';
-                bgEl.style.backgroundRepeat = 'no-repeat';
-              }
-          }
-          window.applyWallpaperToBg = applyWallpaperToBg;
-          window.reloadProfileWallpaper = function() {
-            const fav = localStorage.getItem('favoriteWallpaper');
-            if (fav) {
-              let img = new Image();
-              img.onload = () => {
-                window.currentWallpaper = fav;
-                applyWallpaperToBg(fav);
-                if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
-              };
-              img.onerror = () => {
-                localStorage.removeItem('favoriteWallpaper');
-                tryApplyWallpaper();
-                if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
-              };
-              img.src = fav;
-            } else {
-              tryApplyWallpaper();
-              if (typeof window.updateFavoriteButtonUI === 'function') window.updateFavoriteButtonUI();
-            }
-          };
-
-          window.applyNextWallpaper = function() {
-            const list = (Array.isArray(window.availableWallpapers) && window.availableWallpapers.length > 0)
-              ? window.availableWallpapers
-              : defaultWalls;
-            if (!list || list.length === 0) return false;
-
-            const curIdx = list.indexOf(window.currentWallpaper);
-            let offset = 1;
-            let attempts = 0;
-
-            function tryNext() {
-              if (attempts >= list.length) return;
-              const idx = ((curIdx >= 0 ? curIdx : -1) + offset) % list.length;
-              offset++;
-              attempts++;
-              const candidate = list[idx];
-              let img = new Image();
-              let failed = false;
-              img.onload = () => {
-                if (failed) return;
-                window.currentWallpaper = candidate;
-                applyWallpaperToBg(candidate);
-                if (typeof window.updateFavoriteButtonUI === 'function') {
-                  window.updateFavoriteButtonUI();
+        function applyWallpaperToBg(url) {
+          if (!url) return false;
+          const bgEl = document.getElementById('dynamic-bg');
+          if (!bgEl) {
+            pendingWallpaperUrl = url;
+            if (!domReadyListenerAttached) {
+              domReadyListenerAttached = true;
+              document.addEventListener('DOMContentLoaded', () => {
+                if (pendingWallpaperUrl) {
+                  const target = pendingWallpaperUrl;
+                  pendingWallpaperUrl = null;
+                  applyWallpaperToBg(target);
                 }
-                img = null;
-              };
-              img.onerror = () => {
-                if (failed) return;
-                failed = true;
-                img = null;
-                tryNext();
-              };
-              img.src = candidate;
+              }, { once: true });
+            }
+            return false;
+          }
+          pendingWallpaperUrl = null;
+          bgEl.style.backgroundImage = formatCssBgUrl(url);
+          bgEl.style.backgroundSize = 'cover';
+          bgEl.style.backgroundPosition = 'center center';
+          bgEl.style.backgroundRepeat = 'no-repeat';
+          return true;
+        }
+        window.applyWallpaperToBg = applyWallpaperToBg;
+
+        let currentPool = defaultWalls.slice().sort();
+        window.availableWallpapers = currentPool.slice();
+
+        function makeShuffledIndices(len) {
+          const pool = Array.from({ length: len }, (_, i) => i);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          return pool;
+        }
+
+        function pickAndApplyFromPool(walls, token) {
+          if (!Array.isArray(walls) || walls.length === 0) return;
+          const indexPool = makeShuffledIndices(walls.length);
+          let retries = 0;
+
+          function tryNext() {
+            if (token !== activeLoadToken) return;
+            if (indexPool.length === 0 || retries >= Math.min(12, walls.length)) return;
+            retries++;
+
+            const idx = indexPool.pop();
+            const candidate = walls[idx];
+            if (!candidate) {
+              tryNext();
+              return;
             }
 
-            tryNext();
-            return true;
-          };
-
-          let retries = 0;
-          const indexPool = Array.from({ length: walls.length }, (_, i) => i);
-          
-          // Shuffle the index pool so we try random indexes
-          for (let i = indexPool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [indexPool[i], indexPool[j]] = [indexPool[j], indexPool[i]];
-          }
-
-          function tryApplyWallpaper() {
-            if (indexPool.length === 0 || retries >= 10) return;
-            retries++;
-            
-            const idx = indexPool.pop();
-            const selectedWallpaper = walls[idx];
-
-            // Preload the chosen image to verify it exists
-            let img = new Image();
-            let failed = false;
-
-            const onLoaded = () => {
-              if (failed) return;
-              
-              window.currentWallpaper = selectedWallpaper;
-              applyWallpaperToBg(selectedWallpaper);
-
+            const img = new Image();
+            let done = false;
+            img.onload = () => {
+              if (done || token !== activeLoadToken) return;
+              done = true;
+              window.currentWallpaper = candidate;
+              applyWallpaperToBg(candidate);
               if (typeof window.updateFavoriteButtonUI === 'function') {
                 window.updateFavoriteButtonUI();
               }
-
-              img = null;
             };
-
-            const onError = () => {
-              if (failed) return;
-              failed = true;
-              img = null;
-              tryApplyWallpaper(); // Retry with another index from the pool
+            img.onerror = () => {
+              if (done || token !== activeLoadToken) return;
+              done = true;
+              tryNext();
             };
-
-            img.onload = onLoaded;
-            img.onerror = onError;
-            img.src = selectedWallpaper;
+            img.src = candidate;
           }
 
-          // Check if user has locked a favorite wallpaper
+          tryNext();
+        }
+
+        function loadPreferredWallpaper(walls, clearInvalidFavorite) {
+          const token = ++activeLoadToken;
           const favoriteWallpaper = localStorage.getItem('favoriteWallpaper');
           if (favoriteWallpaper) {
-            let favImg = new Image();
-            let favFailed = false;
+            const favImg = new Image();
+            let done = false;
             favImg.onload = () => {
-              if (favFailed) return;
+              if (done || token !== activeLoadToken) return;
+              done = true;
               window.currentWallpaper = favoriteWallpaper;
               applyWallpaperToBg(favoriteWallpaper);
-
               if (typeof window.updateFavoriteButtonUI === 'function') {
                 window.updateFavoriteButtonUI();
               }
-              favImg = null;
             };
             favImg.onerror = () => {
-              if (favFailed) return;
-              favFailed = true;
-              favImg = null;
-              // Favorite image missing or moved, clear and fallback to normal rotation
-              localStorage.removeItem('favoriteWallpaper');
-              tryApplyWallpaper();
+              if (done || token !== activeLoadToken) return;
+              done = true;
+              if (clearInvalidFavorite && backendListReceived) {
+                localStorage.removeItem('favoriteWallpaper');
+              }
+              pickAndApplyFromPool(walls, token);
+              if (typeof window.updateFavoriteButtonUI === 'function') {
+                window.updateFavoriteButtonUI();
+              }
             };
             favImg.src = favoriteWallpaper;
           } else {
-            tryApplyWallpaper();
+            pickAndApplyFromPool(walls, token);
+            if (typeof window.updateFavoriteButtonUI === 'function') {
+              window.updateFavoriteButtonUI();
+            }
           }
+        }
+
+        window.reloadProfileWallpaper = function () {
+          const list = (Array.isArray(window.availableWallpapers) && window.availableWallpapers.length > 0)
+            ? window.availableWallpapers
+            : defaultWalls;
+          loadPreferredWallpaper(list, true);
         };
+
+        window.applyNextWallpaper = function () {
+          const list = (Array.isArray(window.availableWallpapers) && window.availableWallpapers.length > 0)
+            ? window.availableWallpapers
+            : defaultWalls;
+          if (!list || list.length === 0) return false;
+
+          const token = ++activeLoadToken;
+          const curIdx = list.indexOf(window.currentWallpaper);
+          let offset = 1;
+          let attempts = 0;
+
+          function tryNext() {
+            if (token !== activeLoadToken) return;
+            if (attempts >= list.length) return;
+            const idx = ((curIdx >= 0 ? curIdx : -1) + offset) % list.length;
+            offset++;
+            attempts++;
+            const candidate = list[idx];
+            const img = new Image();
+            let done = false;
+            img.onload = () => {
+              if (done || token !== activeLoadToken) return;
+              done = true;
+              window.currentWallpaper = candidate;
+              applyWallpaperToBg(candidate);
+              if (typeof window.updateFavoriteButtonUI === 'function') {
+                window.updateFavoriteButtonUI();
+              }
+            };
+            img.onerror = () => {
+              if (done || token !== activeLoadToken) return;
+              done = true;
+              tryNext();
+            };
+            img.src = candidate;
+          }
+
+          tryNext();
+          return true;
+        };
+
+        window.receiveWallpapers = (backendPaths, isFallback) => {
+          if (isFallback && backendListReceived) return;
+          if (!isFallback) {
+            backendListReceived = true;
+          }
+
+          const hasBackendList = Array.isArray(backendPaths) && backendPaths.length > 0;
+          let walls = hasBackendList ? backendPaths.slice() : defaultWalls.slice();
+          if (walls.length === 0) walls = defaultWalls.slice();
+          walls.sort();
+
+          currentPool = walls;
+          window.availableWallpapers = walls.slice();
+
+          // If a valid wallpaper is already displayed on screen and matches the favorite (or we already
+          // applied a valid image from the real list), avoid unnecessary flicker on duplicate backend push.
+          const fav = localStorage.getItem('favoriteWallpaper');
+          if (window.currentWallpaper && (!fav || window.currentWallpaper === fav) && window.availableWallpapers.includes(window.currentWallpaper)) {
+            applyWallpaperToBg(window.currentWallpaper);
+            if (typeof window.updateFavoriteButtonUI === 'function') {
+              window.updateFavoriteButtonUI();
+            }
+            return;
+          }
+
+          loadPreferredWallpaper(walls, !isFallback);
+        };
+
+        // Immediately start loading a saved favorite wallpaper if present (zero wait for backend scan)
+        if (localStorage.getItem('favoriteWallpaper')) {
+          loadPreferredWallpaper(defaultWalls, false);
+        }
 
         if (window.chrome && window.chrome.webview) {
           window.chrome.webview.postMessage("get_wallpapers");
-          // Fallback timer just in case the backend wasn't fully recompiled
+          // Fallback timer if backend scan is slow on cold boot (real backend response can still upgrade the pool)
           setTimeout(() => {
-            if (!backendResponded) window.receiveWallpapers([]);
-          }, 600);
+            if (!backendListReceived && !window.currentWallpaper) {
+              window.receiveWallpapers([], true);
+            }
+          }, 1500);
         } else {
-          window.receiveWallpapers([]);
+          window.receiveWallpapers([], true);
         }
       })();
   </script>
@@ -3685,14 +3750,14 @@
                 </div>
               </div>
             </nav>
-            <div id="hero-section" class="relative h-[500px] mb-8">
+            <div id="hero-section" class="relative h-[430px] mb-6">
               <div class="absolute inset-0">
                 <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-black/20 to-transparent"></div>
               </div>
               <div class="relative h-full flex flex-row items-end justify-between px-12 pb-12">
 
                 <!-- Left: Greeting -->
-                <div>
+                <div id="hero-greeting">
                   <p id="hero-subtitle" class="text-gray-400 text-sm mb-2">Home</p>
                   <div class="flex items-center gap-4">
                     <img id="hero-avatar"
@@ -3780,7 +3845,7 @@
               </div>
             </div>
 
-            <div class="mb-12 px-12">
+            <div id="apps-section" class="mb-12 px-12">
               <h2 class="text-xl mb-4 text-white font-bold uppercase tracking-widest section-header-accent">All
                 Applications</h2>
               <div id="apps-list" class="scrollbar-hide py-8 px-8">
@@ -3825,7 +3890,6 @@
                 </div>
               </div>
             </div>
-            <div class="h-12"></div>
           </div>
         </div>
       </div>
@@ -3852,7 +3916,28 @@
     };
     window.soundManager = soundManager;
 
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeImgSrc(src) {
+      const s = String(src ?? '').trim();
+      if (!s) return '';
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|bmp|x-icon|vnd\.microsoft\.icon);base64,/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^(javascript|vbscript|data):/i.test(s)) return '';
+      return s;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
       const appsListContainer = document.getElementById('apps-list');
       
       const appItemsCache = {
@@ -4159,7 +4244,7 @@
             iconContainer.innerHTML = `<div class="w-12 h-12 bg-gray-700/50 rounded-xl flex items-center justify-center border border-gray-600 shadow-inner"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 3-3 3 3"/><path d="M12 12v6"/></svg></div>`;
           }
         } else {
-          iconContainer.innerHTML = `<div class="w-12 h-12 flex items-center justify-center bg-blue-600/20 rounded-lg border border-blue-500/30"><img src="assets/local_resources/web-default.png" loading="lazy" decoding="async" style="width:32px;height:32px;object-fit:contain;" alt="${app.name}"></div>`;
+          iconContainer.innerHTML = `<div class="w-12 h-12 flex items-center justify-center bg-blue-600/20 rounded-lg border border-blue-500/30"><img src="assets/local_resources/web-default.png" loading="lazy" decoding="async" style="width:32px;height:32px;object-fit:contain;" alt="${escapeHtml(app.name)}"></div>`;
         }
         
         return a;
@@ -4307,6 +4392,9 @@
         }
         enforcePinnedOrder();
         renderCustomApps();
+        if (typeof updateSelection === 'function') {
+          updateSelection(true);
+        }
 
         const gmSlot = document.querySelector('.game-mode-card-slot');
         if (gmSlot && window._defaultAppAvailability && window._defaultAppAvailability.resolved) {
@@ -4536,7 +4624,42 @@
       let altTabWindows = [];
       let altTabIndex = 0;
       let cachedAltTabCards = [];
+      let altTabRectRaf = 0;
       window.isAltTabOpen = false;
+
+      function scheduleAltTabRectSync() {
+        if (!window.isAltTabOpen || !window.chrome || !window.chrome.webview) return;
+        if (altTabRectRaf) cancelAnimationFrame(altTabRectRaf);
+        altTabRectRaf = requestAnimationFrame(() => {
+          altTabRectRaf = 0;
+          if (!window.isAltTabOpen) return;
+          const container = document.getElementById('alttab-cards-container');
+          const cRect = container ? container.getBoundingClientRect() : null;
+          const rects = [];
+          for (let i = 0; i < altTabWindows.length; i++) {
+            const win = altTabWindows[i];
+            const body = document.getElementById(`alttab-body-${i}`);
+            if (!win || !body) continue;
+            const r = body.getBoundingClientRect();
+            const minLeft = cRect ? Math.max(r.left, cRect.left) : r.left;
+            const maxRight = cRect ? Math.min(r.right, cRect.right) : r.right;
+            const visW = maxRight - minLeft;
+            if (visW <= 8 || r.height <= 8) continue;
+            rects.push({
+              hWnd: String(win.hWnd || ''),
+              left: minLeft,
+              top: r.top,
+              width: visW,
+              height: r.height
+            });
+          }
+          window.chrome.webview.postMessage('alttab_rects:' + JSON.stringify({
+            vw: window.innerWidth || 1,
+            vh: window.innerHeight || 1,
+            rects
+          }));
+        });
+      }
 
       window.showAltTab = function(windowsJson, initialIndex) {
         try {
@@ -4574,24 +4697,28 @@
           }
 
           container.innerHTML = altTabWindows.map((win, idx) => {
-            const iconSrc = win.icon || 'assets/default_app.png';
+            const safeTitle = escapeHtml(win.title || '');
+            const safeProc = escapeHtml(win.processName || '');
+            const safeHwnd = /^\d+$/.test(String(win.hWnd || '')) ? String(win.hWnd) : escapeHtml(win.hWnd || '');
+            const iconSrc = escapeHtml(safeImgSrc(win.icon) || 'assets/default_app.png');
+            const thumbSrc = safeImgSrc(win.thumbnail);
             const accent = strAccentColor(win.processName || win.title || String(idx));
-            const thumbHtml = (win.thumbnail && win.thumbnail.length > 50)
-              ? `<img class="alttab-card-thumb" id="alttab-thumb-${idx}" src="${win.thumbnail}" alt="${win.title}" />`
+            const thumbHtml = (thumbSrc && thumbSrc.length > 50)
+              ? `<img class="alttab-card-thumb" id="alttab-thumb-${idx}" src="${escapeHtml(thumbSrc)}" alt="${safeTitle}" />`
               : `<div class="alttab-card-preview" id="alttab-fallback-${idx}" style="background:linear-gradient(145deg,${accent}33 0%,#0d1017 70%);">
                    <div class="alttab-preview-icon-wrap" style="background:${accent}22;border:1.5px solid ${accent}55;">
                      <img class="alttab-preview-icon" src="${iconSrc}" onerror="this.style.display='none';" />
                    </div>
-                   <span class="alttab-preview-title">${win.title}</span>
-                   <span class="alttab-preview-proc">${win.processName}</span>
+                   <span class="alttab-preview-title">${safeTitle}</span>
+                   <span class="alttab-preview-proc">${safeProc}</span>
                  </div>`;
 
             return `
-              <div class="alttab-card" id="alttab-card-${idx}" data-index="${idx}" data-hwnd="${win.hWnd}" onclick="window.selectAltTabWindow(${idx});">
+              <div class="alttab-card" id="alttab-card-${idx}" data-index="${idx}" data-hwnd="${safeHwnd}" onclick="window.selectAltTabWindow(${idx});">
                 <div class="alttab-card-header">
                   <img class="alttab-card-icon" src="${iconSrc}" onerror="this.src='youtube.ico';" />
-                  <span class="alttab-card-title">${win.title}</span>
-                  <button class="alttab-card-close" onclick="event.stopPropagation(); window.closeAltTabWindow('${win.hWnd}', ${idx});" title="Close window">
+                  <span class="alttab-card-title">${safeTitle}</span>
+                  <button class="alttab-card-close" onclick="event.stopPropagation(); window.closeAltTabWindow('${safeHwnd}', ${idx});" title="Close window">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <line x1="18" y1="6" x2="6" y2="18"></line>
                       <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -4615,6 +4742,12 @@
         modal.classList.remove('hidden');
         modal.classList.add('active');
         window.isAltTabOpen = true;
+        if (container && !container._liveScrollHooked) {
+          container._liveScrollHooked = true;
+          container.addEventListener('scroll', scheduleAltTabRectSync, { passive: true });
+        }
+        scheduleAltTabRectSync();
+        setTimeout(scheduleAltTabRectSync, 60);
       };
 
 
@@ -4624,13 +4757,19 @@
           const updated = (typeof windowsJson === 'string') ? JSON.parse(windowsJson) : windowsJson;
           if (Array.isArray(updated)) {
             updated.forEach((win, idx) => {
-              if (win.thumbnail && win.thumbnail.length > 50) {
+              const safeThumb = safeImgSrc(win.thumbnail);
+              if (safeThumb && safeThumb.length > 50) {
                 const body = document.getElementById(`alttab-body-${idx}`);
                 const existingThumb = document.getElementById(`alttab-thumb-${idx}`);
                 if (existingThumb) {
-                  existingThumb.src = win.thumbnail;
+                  existingThumb.src = safeThumb;
                 } else if (body) {
-                  body.innerHTML = `<img class="alttab-card-thumb" id="alttab-thumb-${idx}" src="${win.thumbnail}" alt="${win.title}" />`;
+                  const img = document.createElement('img');
+                  img.className = 'alttab-card-thumb';
+                  img.id = `alttab-thumb-${idx}`;
+                  img.src = safeThumb;
+                  img.alt = win.title || '';
+                  body.replaceChildren(img);
                 }
               }
             });
@@ -4643,15 +4782,20 @@
         if (!window.isAltTabOpen) return;
         try {
           const { idx, thumb } = (typeof update === 'string') ? JSON.parse(update) : update;
-          if (typeof idx !== 'number' || !thumb || thumb.length < 50) return;
+          const safeThumb = safeImgSrc(thumb);
+          if (typeof idx !== 'number' || !safeThumb || safeThumb.length < 50) return;
           const body = document.getElementById(`alttab-body-${idx}`);
           if (!body) return;
           const existing = document.getElementById(`alttab-thumb-${idx}`);
           if (existing) {
-            existing.src = thumb;
+            existing.src = safeThumb;
           } else {
-            // Replace fallback preview with real screenshot
-            body.innerHTML = `<img class="alttab-card-thumb" id="alttab-thumb-${idx}" src="${thumb}" alt="preview" />`;
+            const img = document.createElement('img');
+            img.className = 'alttab-card-thumb';
+            img.id = `alttab-thumb-${idx}`;
+            img.src = safeThumb;
+            img.alt = 'preview';
+            body.replaceChildren(img);
           }
         } catch (e) {}
       };
@@ -4676,6 +4820,7 @@
             card.classList.remove('selected');
           }
         }
+        scheduleAltTabRectSync();
       }
 
       window.confirmAltTab = function() {
@@ -4716,12 +4861,19 @@
         modal.classList.remove('active');
         modal.classList.add('hidden');
         window.isAltTabOpen = false;
+        if (altTabRectRaf) {
+          cancelAnimationFrame(altTabRectRaf);
+          altTabRectRaf = 0;
+        }
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage('alttab_hide');
+        }
         altTabWindows = [];
         cachedAltTabCards = [];
         if (!fromConfirm) {
           // Cancelled — refocus launcher navigation
           window.focus();
-          document.body.focus();
+          document.body.focus({ preventScroll: true });
           if (typeof updateSelection === 'function') {
             updateSelection();
           }
@@ -4733,7 +4885,7 @@
 
       window.refocusApp = function() {
         window.focus();
-        document.body.focus();
+        document.body.focus({ preventScroll: true });
         const overlay = document.getElementById('launch-overlay');
         if (overlay) overlay.classList.remove('active');
         if (typeof updateSelection === 'function') {
@@ -5844,6 +5996,9 @@
         });
         enforcePinnedOrder();
         renderCustomApps();
+        if (typeof updateSelection === 'function') {
+          updateSelection(true);
+        }
         currentRow = 1;
         colIndex = 0;
         updateSelection();
@@ -6002,14 +6157,16 @@
           if (hero) {
             if (rowChanged) {
               if (currentRow === 1) {
-                // Just scroll, DO NOT collapse the hero structurally (prevents massive layout thrashing)
+                // Keep hero visible when the selected tile already fits in the viewport
                 const appsSection = domCache.appsSection;
-                if (appsSection) {
+                const rect = selectedItem.getBoundingClientRect();
+                const alreadyVisible = rect.top >= 88 && rect.bottom <= window.innerHeight - 16;
+                if (appsSection && !alreadyVisible) {
                   appsSection.scrollIntoView({ behavior: 'auto', block: 'start' });
                 }
               } else {
-                // Just scroll back
-                window.scrollTo({ top: 120, behavior: 'auto' });
+                // Just scroll back to the top so hero and recent row sit cleanly in view
+                window.scrollTo({ top: 0, behavior: 'auto' });
               }
             }
 
@@ -6488,7 +6645,7 @@
             }
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
-            const order = [inp, btnForgot && !btnForgot.classList.contains('hidden') ? btnForgot : null, secondaryBtn, btnUnlock].filter(Boolean);
+            const order = [inp, btnForgot && !btnForgot.classList.contains('hidden') && !btnForgot.disabled ? btnForgot : null, secondaryBtn, btnUnlock].filter(Boolean);
             const cur = order.indexOf(document.activeElement);
             const next = e.key === 'ArrowDown'
               ? (cur + 1) % order.length
@@ -6515,7 +6672,7 @@
             curField && !curField.classList.contains('hidden') ? document.getElementById('prof-pwd-current-input') : null,
             document.getElementById('prof-pwd-new-input'),
             document.getElementById('prof-pwd-confirm-input'),
-            btnRemove && !btnRemove.classList.contains('hidden') ? btnRemove : null,
+            btnRemove && !btnRemove.classList.contains('hidden') && !btnRemove.disabled ? btnRemove : null,
             btnCancel,
             btnSave
           ].filter(Boolean);
@@ -6532,7 +6689,7 @@
           } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
             (document.activeElement === btnRemove || document.activeElement === btnCancel || document.activeElement === btnSave)) {
             e.preventDefault();
-            const btns = [btnRemove && !btnRemove.classList.contains('hidden') ? btnRemove : null, btnCancel, btnSave].filter(Boolean);
+            const btns = [btnRemove && !btnRemove.classList.contains('hidden') && !btnRemove.disabled ? btnRemove : null, btnCancel, btnSave].filter(Boolean);
             const cur = btns.indexOf(document.activeElement);
             const delta = e.key === 'ArrowRight' ? 1 : -1;
             btns[(cur + delta + btns.length) % btns.length]?.focus();
@@ -6908,7 +7065,47 @@
       // --- Ambiance Generators ---
       // Removed ambient firefly/dote effects to resolve intense memory spiking during theme transitions.
 
+      window.getMostRecentAppName = function() {
+        try {
+          const raw = localStorage.getItem('recentApps');
+          if (!raw) return '';
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0] && typeof parsed[0].name === 'string') {
+            return parsed[0].name.trim();
+          }
+        } catch (e) {}
+        return '';
+      };
+
+      window._pickHeroGreetingMode = function(hasRecent) {
+        const modes = ['time', 'time', 'hi', 'thriving', 'shining', 'watching'];
+        if (hasRecent) modes.push('continue');
+        return modes[Math.floor(Math.random() * modes.length)];
+      };
+
       window.getTimeBasedGreeting = function(name) {
+        const recentApp = window.getMostRecentAppName();
+        if (!window._heroGreetingMode) {
+          window._heroGreetingMode = window._pickHeroGreetingMode(!!recentApp);
+        }
+        const mode = window._heroGreetingMode;
+
+        if (mode === 'continue' && recentApp) {
+          return `Continue ${recentApp}`;
+        }
+        if (mode === 'watching') {
+          return 'Continue watching 🎬';
+        }
+        if (mode === 'hi') {
+          return name ? `Hi, ${name}` : 'Hi,';
+        }
+        if (mode === 'thriving') {
+          return name ? `Keep thriving, ${name}` : 'Keep thriving!';
+        }
+        if (mode === 'shining') {
+          return name ? `Keep shining, ${name}` : 'Keep shining!';
+        }
+
         const h = new Date().getHours();
         let greeting = 'Good night';
         if (h >= 5 && h < 12) greeting = 'Good morning';
@@ -7023,7 +7220,7 @@
           '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>' +
           '</div>' +
           '<h1 style="font-weight:300; letter-spacing:2px; text-transform:uppercase;">Resetting System...</h1></div>';
-        setTimeout(() => { location.reload(); }, 2000);
+        setTimeout(() => { window.scrollTo(0, 0); location.reload(); }, 2000);
       }
 
       // Re-assign click, hover & backdrop handlers with state sync
@@ -7854,11 +8051,13 @@
 
       // Called by C# every 2 seconds with real PerformanceCounter values
       window.receiveSystemStats = function (stats) {
-        if (!cpuFill) return;
-        if (stats.cpu !== undefined) setGauge(cpuFill, cpuPct, stats.cpu);
-        if (stats.memory !== undefined) setGauge(memFill, memPct, stats.memory);
-        if (stats.gpu !== undefined) setGauge(gpuFill, gpuPct, stats.gpu);
-        if (waitLbl) waitLbl.style.display = 'none';
+        if (!stats || typeof stats !== 'object') return;
+        if (cpuFill && stats.cpu !== undefined) setGauge(cpuFill, cpuPct, stats.cpu);
+        if (memFill && stats.memory !== undefined) setGauge(memFill, memPct, stats.memory);
+        if (gpuFill && stats.gpu !== undefined) setGauge(gpuFill, gpuPct, stats.gpu);
+        if (waitLbl && (stats.cpu !== undefined || stats.memory !== undefined || stats.gpu !== undefined)) {
+          waitLbl.style.display = 'none';
+        }
 
         if (stats.battery !== undefined && stats.battery >= 0) {
           updateBatteryUI(stats.battery, stats.charging);
@@ -8614,7 +8813,13 @@
         if (upic) {
           // Show photo in navbar chip
           if (navAvatarRing) {
-            navAvatarRing.innerHTML = `<img src="${upic}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;">`;
+            const safePic = safeImgSrc(upic);
+            if (safePic) {
+              const img = document.createElement('img');
+              img.src = safePic;
+              img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;';
+              navAvatarRing.replaceChildren(img);
+            }
           }
           // Modal preview
           const prev = document.getElementById('profile-pic-preview');
@@ -8628,7 +8833,11 @@
             if (existingBadge && navAvatarRing.contains(existingBadge)) {
               existingBadge.textContent = initials;
             } else {
-              navAvatarRing.innerHTML = `<div class="xbox-initials-badge" id="nav-initials-badge">${initials}</div>`;
+              const badge = document.createElement('div');
+              badge.className = 'xbox-initials-badge';
+              badge.id = 'nav-initials-badge';
+              badge.textContent = initials;
+              navAvatarRing.replaceChildren(badge);
             }
           }
           // Modal shows initials
@@ -8834,9 +9043,18 @@
           if (linked) {
             btnForgotEl.textContent = `Forgot Password? Reset with ${maskEmail(linked)}`;
             btnForgotEl.style.opacity = '1';
+            btnForgotEl.style.cursor = 'pointer';
+            if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage('firebase_get_reset_quota:' + JSON.stringify({
+                profileId: profile.id || '',
+                email: linked,
+                uid: (profile.linkedUid || '').trim()
+              }));
+            }
           } else {
             btnForgotEl.textContent = 'Forgot Password? (No recovery Gmail linked)';
             btnForgotEl.style.opacity = '0.62';
+            btnForgotEl.style.cursor = 'pointer';
           }
         }
         if (switchPasswordInput) {
@@ -8862,6 +9080,7 @@
         pendingPwdCallback = null;
         pendingResetTargetProfile = null;
         pendingResetCallback = null;
+        pendingResetAction = 'reset_pwd';
         if (closeSwitchPwdBtn) closeSwitchPwdBtn.classList.remove('hidden');
         if (btnSwitchPwdCancel) btnSwitchPwdCancel.classList.remove('hidden');
         if (btnSwitchPwdSwitchAccount) btnSwitchPwdSwitchAccount.classList.add('hidden');
@@ -9075,13 +9294,20 @@
         if (window.soundManager) window.soundManager.play('select');
         const hasPwd = !!active.passwordHash;
         if (profPwdModalTitle) profPwdModalTitle.textContent = hasPwd ? 'Change Password' : 'Set Password';
-        if (profPwdModalSubtitle) profPwdModalSubtitle.textContent = hasPwd ? 'Update or remove password lock for this profile' : 'Require this password once when switching into this profile';
+        if (profPwdModalSubtitle) profPwdModalSubtitle.textContent = hasPwd ? 'Update password or verify with Google to remove lock' : 'Require this password once when switching into this profile';
         if (profPwdCurrentField) profPwdCurrentField.classList.toggle('hidden', !hasPwd);
-        if (btnProfPwdRemove) btnProfPwdRemove.classList.toggle('hidden', !hasPwd);
+        if (btnProfPwdRemove) {
+          btnProfPwdRemove.classList.toggle('hidden', !hasPwd);
+          btnProfPwdRemove.disabled = false;
+          btnProfPwdRemove.title = 'Verify with your linked Google account to remove lock';
+        }
         if (profPwdCurrentInput) profPwdCurrentInput.value = '';
         if (profPwdNewInput) profPwdNewInput.value = '';
         if (profPwdConfirmInput) profPwdConfirmInput.value = '';
-        if (profPwdError) profPwdError.textContent = '';
+        if (profPwdError) {
+          profPwdError.style.color = '#fca5a5';
+          profPwdError.textContent = '';
+        }
         profPwdModal.classList.remove('hidden');
         setTimeout(() => (hasPwd ? profPwdCurrentInput : profPwdNewInput)?.focus(), 20);
       };
@@ -9089,6 +9315,19 @@
       window.closeManagePasswordModal = function () {
         if (!profPwdModal) return;
         if (window.soundManager) window.soundManager.play('back');
+        if (pendingResetAction === 'remove_lock' && pendingResetTargetProfile && window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage('firebase_cancel_auth');
+        }
+        if (pendingResetAction === 'remove_lock') {
+          pendingResetTargetProfile = null;
+          pendingResetCallback = null;
+          pendingResetAction = 'reset_pwd';
+        }
+        if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
+        if (profPwdError) {
+          profPwdError.style.color = '#fca5a5';
+          profPwdError.textContent = '';
+        }
         profPwdModal.classList.add('hidden');
         if (profileModal && !profileModal.classList.contains('hidden') && managePasswordBtn) {
           managePasswordBtn.focus();
@@ -9102,6 +9341,7 @@
         if (idx === -1) return;
         const active = list[idx];
         const hasPwd = !!active.passwordHash;
+        if (profPwdError) profPwdError.style.color = '#fca5a5';
 
         if (hasPwd) {
           const cur = profPwdCurrentInput?.value || '';
@@ -9126,6 +9366,16 @@
           return;
         }
 
+        if (pendingResetAction === 'remove_lock' && pendingResetTargetProfile && window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage('firebase_cancel_auth');
+        }
+        if (pendingResetAction === 'remove_lock') {
+          pendingResetTargetProfile = null;
+          pendingResetCallback = null;
+          pendingResetAction = 'reset_pwd';
+        }
+        if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
+
         const salt = generateSalt();
         list[idx].passwordSalt = salt;
         list[idx].passwordHash = await hashPassword(nextPwd, salt);
@@ -9136,28 +9386,38 @@
         showProfileToast(hasPwd ? 'Password updated' : 'Profile password set');
       }
 
-      async function removeActiveProfilePassword() {
-        const list = readProfilesList();
-        const id = getActiveProfileId();
-        const idx = list.findIndex(p => p.id === id);
-        if (idx === -1) return;
-        const active = list[idx];
-        if (active.passwordHash) {
-          const cur = profPwdCurrentInput?.value || '';
-          const check = await hashPassword(cur, active.passwordSalt || '');
-          if (check !== active.passwordHash) {
-            if (profPwdError) profPwdError.textContent = 'Enter current password to remove lock.';
-            profPwdCurrentInput?.focus();
-            return;
+      function removeActiveProfilePassword() {
+        const active = getActiveProfile();
+        if (!active || !active.passwordHash) return;
+        const expectedEmail = (active.linkedEmail || '').trim();
+        const expectedUid = (active.linkedUid || '').trim();
+        if (!expectedEmail) {
+          if (profPwdError) {
+            profPwdError.style.color = '#fca5a5';
+            profPwdError.textContent = 'No Gmail is linked to this profile. Sign in with Google in Profile settings first to remove the lock.';
           }
+          return;
         }
-        list[idx].passwordSalt = '';
-        list[idx].passwordHash = '';
-        writeProfilesList(list);
-        updatePasswordButtonLabel();
-        profPwdModal.classList.add('hidden');
-        if (window.soundManager) window.soundManager.play('select');
-        showProfileToast('Password lock removed');
+        if (!window.chrome || !window.chrome.webview) {
+          if (profPwdError) {
+            profPwdError.style.color = '#fca5a5';
+            profPwdError.textContent = 'Google authentication is unavailable in this window.';
+          }
+          return;
+        }
+        pendingResetTargetProfile = active;
+        pendingResetCallback = null;
+        pendingResetAction = 'remove_lock';
+        if (btnProfPwdRemove) btnProfPwdRemove.disabled = true;
+        if (profPwdError) {
+          profPwdError.style.color = '#7dd3fc';
+          profPwdError.textContent = `Opening Google verification for ${maskEmail(expectedEmail)}...`;
+        }
+        window.chrome.webview.postMessage('firebase_google_reset_verify:' + JSON.stringify({
+          profileId: active.id || '',
+          email: expectedEmail,
+          uid: expectedUid
+        }));
       }
 
       window.showPersistedLockScreen = function () {
@@ -9209,6 +9469,7 @@
           pendingPwdCallback = null;
           pendingResetTargetProfile = null;
           pendingResetCallback = null;
+          pendingResetAction = 'reset_pwd';
           isPwdHardLocked = false;
           window.openSwitchUserModal();
         });
@@ -9247,6 +9508,7 @@
 
       let pendingResetTargetProfile = null;
       let pendingResetCallback = null;
+      let pendingResetAction = 'reset_pwd';
       let pendingAuthPurpose = 'signin';
       window._firebaseAccountEmail = localStorage.getItem('wtv_firebase_email') || '';
 
@@ -9272,10 +9534,17 @@
           if (wtvAccountSubtitle) wtvAccountSubtitle.textContent = email + ' · Recovery active';
           if (wtvGoogleAuthBtnText) wtvGoogleAuthBtnText.textContent = 'Sign Out';
           if (wtvAccountAvatar) {
-            if (photoUrl) {
-              wtvAccountAvatar.innerHTML = `<img src="${photoUrl.replace(/"/g, '&quot;')}" alt="">`;
+            const safePhoto = /^https?:\/\//i.test(String(photoUrl || '').trim()) ? String(photoUrl).trim() : '';
+            if (safePhoto) {
+              const img = document.createElement('img');
+              img.src = safePhoto;
+              img.alt = '';
+              wtvAccountAvatar.replaceChildren(img);
             } else {
-              wtvAccountAvatar.innerHTML = `<span style="font-size:13px;font-weight:700;color:#7dd3fc;">${(email[0] || 'G').toUpperCase()}</span>`;
+              const span = document.createElement('span');
+              span.style.cssText = 'font-size:13px;font-weight:700;color:#7dd3fc;';
+              span.textContent = (email[0] || 'G').toUpperCase();
+              wtvAccountAvatar.replaceChildren(span);
             }
           }
           // Only link recovery Gmail to the active profile on explicit user sign-in (never on background boot refresh)
@@ -9337,18 +9606,61 @@
         resetPwdModal.classList.add('hidden');
         pendingResetTargetProfile = null;
         pendingResetCallback = null;
+        pendingResetAction = 'reset_pwd';
       };
+
+      function updateForgotButtonQuotaUI(profile, remaining, limit, retryAfterText) {
+        if (!btnSwitchPwdForgot || !profile) return;
+        const linked = (profile.linkedEmail || '').trim();
+        if (!linked) return;
+        const maxAttempts = Number(limit) || 5;
+        const left = Math.max(0, Number(remaining));
+        if (left <= 0) {
+          const wait = retryAfterText || '24h';
+          btnSwitchPwdForgot.disabled = true;
+          btnSwitchPwdForgot.style.opacity = '0.5';
+          btnSwitchPwdForgot.style.cursor = 'not-allowed';
+          btnSwitchPwdForgot.textContent = `Forgot Password? Limit reached (${maxAttempts}/${maxAttempts}) · Try again in ${wait}`;
+        } else {
+          btnSwitchPwdForgot.disabled = false;
+          btnSwitchPwdForgot.style.opacity = '1';
+          btnSwitchPwdForgot.style.cursor = 'pointer';
+          btnSwitchPwdForgot.textContent = left < maxAttempts
+            ? `Forgot Password? Reset with ${maskEmail(linked)} (${left}/${maxAttempts} left today)`
+            : `Forgot Password? Reset with ${maskEmail(linked)}`;
+        }
+      }
 
       window.onFirebaseAuthStatus = function (data) {
         if (!data || typeof data !== 'object') return;
         if (data.state === 'needs_config') {
           if (btnSwitchPwdForgot) btnSwitchPwdForgot.disabled = false;
+          if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
           window.openFirebaseConfigModal(data.purpose || 'signin');
           return;
         }
 
-        // Handle in-flight password reset verification without altering the active global session UI
+        if (data.purpose === 'reset_quota') {
+          if (pendingPwdProfile) {
+            updateForgotButtonQuotaUI(pendingPwdProfile, data.remaining, data.limit, data.retryAfterText);
+          }
+          return;
+        }
+
+        // Handle in-flight password reset / remove-lock verification without altering the active global session UI
         if (data.purpose === 'verifying_reset') {
+          if (pendingResetAction === 'remove_lock') {
+            if (btnProfPwdRemove) btnProfPwdRemove.disabled = true;
+            if (profPwdError) {
+              profPwdError.style.color = '#7dd3fc';
+              profPwdError.textContent = data.message || 'Complete Google verification in your browser...';
+            }
+            return;
+          }
+          if (pendingPwdProfile && typeof data.remaining === 'number') {
+            updateForgotButtonQuotaUI(pendingPwdProfile, data.remaining, data.limit, data.retryAfterText);
+            btnSwitchPwdForgot.disabled = true;
+          }
           if (switchPasswordError) {
             switchPasswordError.style.color = '#7dd3fc';
             switchPasswordError.textContent = data.message || 'Complete Google verification in your browser...';
@@ -9357,7 +9669,56 @@
         }
 
         if (data.purpose === 'reset_verify_ok') {
-          if (btnSwitchPwdForgot) btnSwitchPwdForgot.disabled = false;
+          if (pendingResetAction === 'remove_lock') {
+            if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
+            const target = pendingResetTargetProfile;
+            if (!target) {
+              pendingResetAction = 'reset_pwd';
+              return;
+            }
+            const expected = (target.linkedEmail || '').trim().toLowerCase();
+            const actual = (data.verifiedEmail || '').trim().toLowerCase();
+            const expectedUid = (target.linkedUid || '').trim();
+            const actualUid = (data.verifiedUid || '').trim();
+            pendingResetTargetProfile = null;
+            pendingResetCallback = null;
+            pendingResetAction = 'reset_pwd';
+            if (!expected || actual !== expected || (expectedUid && actualUid !== expectedUid)) {
+              if (profPwdError) {
+                profPwdError.style.color = '#fca5a5';
+                profPwdError.textContent = 'Google account mismatch. Please verify with this profile\'s linked Gmail.';
+              }
+              return;
+            }
+            const list = readProfilesList();
+            const idx = list.findIndex(p => p.id === target.id);
+            if (idx !== -1) {
+              list[idx].passwordSalt = '';
+              list[idx].passwordHash = '';
+              writeProfilesList(list);
+            }
+            if (getActiveProfileId() === target.id) {
+              localStorage.removeItem(PROFILE_LOCKED_KEY);
+            }
+            updatePasswordButtonLabel();
+            if (profPwdError) {
+              profPwdError.style.color = '#fca5a5';
+              profPwdError.textContent = '';
+            }
+            profPwdModal?.classList.add('hidden');
+            if (window.soundManager) window.soundManager.play('select');
+            showProfileToast('Profile lock removed');
+            return;
+          }
+          if (pendingPwdProfile && window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('firebase_get_reset_quota:' + JSON.stringify({
+              profileId: pendingPwdProfile.id || '',
+              email: (pendingPwdProfile.linkedEmail || '').trim(),
+              uid: (pendingPwdProfile.linkedUid || '').trim()
+            }));
+          } else if (btnSwitchPwdForgot) {
+            btnSwitchPwdForgot.disabled = false;
+          }
           if (!pendingResetTargetProfile) return;
           const expected = (pendingResetTargetProfile.linkedEmail || '').trim().toLowerCase();
           const actual = (data.verifiedEmail || '').trim().toLowerCase();
@@ -9377,7 +9738,34 @@
         }
 
         if (data.purpose === 'error') {
-          if (btnSwitchPwdForgot) btnSwitchPwdForgot.disabled = false;
+          if (data.originPurpose === 'reset_verify' && pendingResetAction === 'remove_lock') {
+            if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
+            pendingResetTargetProfile = null;
+            pendingResetCallback = null;
+            pendingResetAction = 'reset_pwd';
+            if (data.message) {
+              if (profPwdModal && !profPwdModal.classList.contains('hidden') && profPwdError) {
+                profPwdError.style.color = '#fca5a5';
+                profPwdError.textContent = data.message;
+              } else {
+                showProfileToast(data.message);
+              }
+            }
+            return;
+          }
+          if (data.originPurpose === 'reset_verify' && pendingPwdProfile) {
+            if (data.rateLimited || typeof data.remaining === 'number') {
+              updateForgotButtonQuotaUI(pendingPwdProfile, data.remaining ?? 0, data.limit ?? 5, data.retryAfterText || '');
+            } else if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage('firebase_get_reset_quota:' + JSON.stringify({
+                profileId: pendingPwdProfile.id || '',
+                email: (pendingPwdProfile.linkedEmail || '').trim(),
+                uid: (pendingPwdProfile.linkedUid || '').trim()
+              }));
+            }
+          } else if (btnSwitchPwdForgot) {
+            btnSwitchPwdForgot.disabled = false;
+          }
           if (data.originPurpose !== 'reset_verify') {
             renderFirebaseAccountUI(data);
           }
@@ -9394,7 +9782,27 @@
         }
 
         if (data.purpose === 'cancelled') {
-          if (btnSwitchPwdForgot) btnSwitchPwdForgot.disabled = false;
+          if (pendingResetAction === 'remove_lock') {
+            if (btnProfPwdRemove) btnProfPwdRemove.disabled = false;
+            pendingResetTargetProfile = null;
+            pendingResetCallback = null;
+            pendingResetAction = 'reset_pwd';
+            if (profPwdModal && !profPwdModal.classList.contains('hidden') && profPwdError) {
+              profPwdError.style.color = '#fca5a5';
+              profPwdError.textContent = 'Google verification cancelled.';
+            }
+            renderFirebaseAccountUI(data);
+            return;
+          }
+          if (pendingPwdProfile && window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('firebase_get_reset_quota:' + JSON.stringify({
+              profileId: pendingPwdProfile.id || '',
+              email: (pendingPwdProfile.linkedEmail || '').trim(),
+              uid: (pendingPwdProfile.linkedUid || '').trim()
+            }));
+          } else if (btnSwitchPwdForgot) {
+            btnSwitchPwdForgot.disabled = false;
+          }
           renderFirebaseAccountUI(data);
           return;
         }
@@ -9435,12 +9843,17 @@
           if (!window.chrome || !window.chrome.webview) return;
           pendingResetTargetProfile = pendingPwdProfile;
           pendingResetCallback = pendingPwdCallback;
+          pendingResetAction = 'reset_pwd';
           btnSwitchPwdForgot.disabled = true;
           if (switchPasswordError) {
             switchPasswordError.style.color = '#7dd3fc';
             switchPasswordError.textContent = `Opening Google verification for ${maskEmail(expectedEmail)}...`;
           }
-          window.chrome.webview.postMessage('firebase_google_reset_verify:' + JSON.stringify({ email: expectedEmail, uid: expectedUid }));
+          window.chrome.webview.postMessage('firebase_google_reset_verify:' + JSON.stringify({
+            profileId: pendingPwdProfile.id || '',
+            email: expectedEmail,
+            uid: expectedUid
+          }));
         });
       }
 
@@ -9481,6 +9894,7 @@
           pendingPwdCallback = null;
           pendingResetTargetProfile = null;
           pendingResetCallback = null;
+          pendingResetAction = 'reset_pwd';
           if (window.soundManager) window.soundManager.play('select');
           if (typeof cb === 'function') cb();
           showProfileToast('Profile password reset');
@@ -9506,6 +9920,7 @@
           pendingPwdCallback = null;
           pendingResetTargetProfile = null;
           pendingResetCallback = null;
+          pendingResetAction = 'reset_pwd';
           if (window.soundManager) window.soundManager.play('select');
           if (typeof cb === 'function') cb();
           showProfileToast('Profile lock removed');
@@ -9527,8 +9942,12 @@
           window.chrome.webview.postMessage('firebase_save_config:' + JSON.stringify({ apiKey, clientId, clientSecret }));
           fbCfgModal.classList.add('hidden');
           if (pendingAuthPurpose === 'reset_verify' && pendingResetTargetProfile) {
-            const hint = (pendingResetTargetProfile.linkedEmail || '').trim();
-            window.chrome.webview.postMessage('firebase_google_reset_verify:' + hint);
+            if (pendingResetAction === 'remove_lock' && btnProfPwdRemove) btnProfPwdRemove.disabled = true;
+            window.chrome.webview.postMessage('firebase_google_reset_verify:' + JSON.stringify({
+              profileId: pendingResetTargetProfile.id || '',
+              email: (pendingResetTargetProfile.linkedEmail || '').trim(),
+              uid: (pendingResetTargetProfile.linkedUid || '').trim()
+            }));
           } else {
             window.chrome.webview.postMessage('firebase_google_signin');
           }

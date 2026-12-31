@@ -6,6 +6,8 @@
 /installer/payload.zip
 /installer/WindowsTV_Setup_stub.exe
 /installer/PrayasTV_Setup_stub.exe
+/WindowsTV_Setup.exe
+/PrayasTV_Setup.exe
 
 # Runtime caches & logs
 /tvkk.WebView2Data/
@@ -13,7 +15,16 @@
 *.log
 /source/obj/
 /ShellSwapper/obj/
+/tests/*/bin/
+/tests/*/obj/
 
 # Local Firebase Auth credentials / session
 /firebase_config.json
 /firebase_account.json
+/forgot_password_attempts.json
+
+# Local runtime state & backups
+/programs_cache.json
+/recent.json
+/wifi/hotspot_boot.log
+*.bak

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.Principal;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -132,11 +133,7 @@ namespace WindowsTVSetup
 
             Shown += (s, e) =>
             {
-                if (!_uacOpenedOnce)
-                {
-                    _uacOpenedOnce = true;
-                    OpenUacSettings(false);
-                }
+                _uacOpenedOnce = true;
             };
             FormClosed += (s, e) =>
             {
@@ -153,44 +150,35 @@ namespace WindowsTVSetup
         {
             _pageUac = new Panel { Dock = DockStyle.Fill };
             _pageUac.Controls.Add(CreateHeader(
-                "User Account Control Settings",
-                "Step 1 of Setup — Configure Windows UAC before installing WindowsTV."));
+                "Welcome to WindowsTV Setup",
+                "Step 1 of Setup — Security & installation overview."));
 
             var lblInstruction = new Label
             {
-                Text = "Please set User Account Control Settings to \"Never notify\" (Not recommended.) as shown in the reference image below, then click OK and Continue.",
-                Location = new Point(24, 86),
-                Size = new Size(536, 40),
+                Text = "WindowsTV runs safely with standard Windows User Account Control (UAC) protection enabled. You do not need to lower or disable UAC. Standard elevation prompts will only appear if you choose to replace the Windows Shell or install missing runtimes.",
+                Location = new Point(24, 96),
+                Size = new Size(536, 72),
                 ForeColor = Color.FromArgb(230, 234, 242),
+                Font = new Font("Segoe UI", 9.5f)
+            };
+
+            var lblDetails = new Label
+            {
+                Text = "• Keep UAC at its default Windows level (\"Notify me only when apps try to make changes\").\r\n"
+                     + "• Installing to %LocalAppData%\\WindowsTV keeps app data isolated to your user account.\r\n"
+                     + "• You can switch between WindowsTV and Explorer anytime using ShellSwapper.exe.",
+                Location = new Point(24, 184),
+                Size = new Size(536, 96),
+                ForeColor = Color.FromArgb(190, 200, 218),
                 Font = new Font("Segoe UI", 9.5f)
             };
 
             _picUacReference = new PictureBox
             {
-                Location = new Point(24, 132),
-                Size = new Size(536, 370),
-                SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
+                Location = new Point(24, 290),
+                Size = new Size(536, 10),
+                Visible = false
             };
-
-            try
-            {
-                using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("uac_reference.png"))
-                {
-                    if (stream != null)
-                    {
-                        using (var ms = new MemoryStream())
-                        {
-                            stream.CopyTo(ms);
-                            ms.Position = 0;
-                            _uacReferenceImage = Image.FromStream(ms);
-                            _picUacReference.Image = _uacReferenceImage;
-                        }
-                    }
-                }
-            }
-            catch { }
 
             _btnOpenUac = new Button
             {
@@ -231,7 +219,7 @@ namespace WindowsTVSetup
 
             _pageUac.Controls.AddRange(new Control[]
             {
-                lblInstruction, _picUacReference, _btnOpenUac, _btnUacNext, _btnUacCancel
+                lblInstruction, lblDetails, _picUacReference, _btnOpenUac, _btnUacNext, _btnUacCancel
             });
             Controls.Add(_pageUac);
         }
@@ -795,7 +783,22 @@ namespace WindowsTVSetup
         {
             try
             {
-                var psi = new ProcessStartInfo("icacls", string.Format("\"{0}\" /grant *S-1-5-32-545:(OI)(CI)M /T /C /Q", targetDir))
+                // Avoid broadening ACLs to all local Users (*S-1-5-32-545), which enables
+                // DLL hijacking / binary replacement on multi-user machines.
+                string fullTarget = Path.GetFullPath(targetDir).TrimEnd(Path.DirectorySeparatorChar);
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+                    .TrimEnd(Path.DirectorySeparatorChar);
+                if (fullTarget.StartsWith(localAppData + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                {
+                    return; // Already scoped to the installing user's profile
+                }
+
+                string userSid = WindowsIdentity.GetCurrent().User != null
+                    ? WindowsIdentity.GetCurrent().User.Value
+                    : null;
+                if (string.IsNullOrEmpty(userSid)) return;
+
+                var psi = new ProcessStartInfo("icacls", string.Format("\"{0}\" /grant *{1}:(OI)(CI)M /C /Q", fullTarget, userSid))
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true

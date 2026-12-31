@@ -437,10 +437,22 @@ namespace TVKKApp
                         message = $"Downloading v{rel.Version}..."
                     });
 
-                    string url = $"{GithubRepoUrl}/releases/download/v{rel.Version}/{Uri.EscapeDataString(rel.FileName)}";
+                    string safeFileName = Path.GetFileName(rel.FileName);
+                    if (string.IsNullOrWhiteSpace(safeFileName) || !SemanticVersion.TryParse(rel.Version, out var parsedVer))
+                        throw new InvalidOperationException("Invalid update release metadata.");
+
+                    string url = $"{GithubRepoUrl}/releases/download/v{parsedVer}/{Uri.EscapeDataString(safeFileName)}";
+                    if (!Uri.TryCreate(url, UriKind.Absolute, out var dlUri) ||
+                        dlUri.Scheme != Uri.UriSchemeHttps ||
+                        !string.Equals(dlUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Untrusted update download URL.");
+
                     string testDir = Path.Combine(Path.GetTempPath(), "WindowsTV_DevUpdateTest");
                     Directory.CreateDirectory(testDir);
-                    string destFile = Path.Combine(testDir, rel.FileName);
+                    string fullTestRoot = Path.GetFullPath(testDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    string destFile = Path.GetFullPath(Path.Combine(testDir, safeFileName));
+                    if (!destFile.StartsWith(fullTestRoot, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Invalid update file path.");
 
                     using (var http = new HttpClient())
                     {
