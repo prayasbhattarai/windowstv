@@ -19,6 +19,7 @@ namespace TVKKApp
     internal sealed class UpdateService
     {
         public const string GithubRepoUrl = "https://github.com/prayasbhattarai/windowstv";
+        public const string LatestDownloadBaseUrl = GithubRepoUrl + "/releases/latest/download";
         public const string SplashCloseEventName = @"Local\WindowsTV_UpdateSplashClose";
 
         private readonly Action<object> _notifyUi;
@@ -41,7 +42,9 @@ namespace TVKKApp
 
             try
             {
-                var source = new GithubSource(GithubRepoUrl, null, false);
+                // Use GitHub's direct releases/latest/download CDN via SimpleWebSource so update
+                // checks never hit api.github.com's 60 req/hr unauthenticated 403 rate limit.
+                var source = new SimpleWebSource(LatestDownloadBaseUrl);
                 _manager = new UpdateManager(source);
             }
             catch (Exception ex)
@@ -441,7 +444,7 @@ namespace TVKKApp
                     if (string.IsNullOrWhiteSpace(safeFileName) || !SemanticVersion.TryParse(rel.Version, out var parsedVer))
                         throw new InvalidOperationException("Invalid update release metadata.");
 
-                    string url = $"{GithubRepoUrl}/releases/download/v{parsedVer}/{Uri.EscapeDataString(safeFileName)}";
+                    string url = $"{LatestDownloadBaseUrl}/{Uri.EscapeDataString(safeFileName)}";
                     if (!Uri.TryCreate(url, UriKind.Absolute, out var dlUri) ||
                         dlUri.Scheme != Uri.UriSchemeHttps ||
                         !string.Equals(dlUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
