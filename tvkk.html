@@ -516,26 +516,29 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 28px;
+      height: 28px;
       background: transparent;
-      border: none !important;
-      box-shadow: none !important;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      box-shadow: none;
       padding: 0 !important;
       color: #9ca3af;
       cursor: pointer;
       line-height: 1;
-      transition: color 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.15s ease;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.15s ease, filter 0.15s ease;
       outline: none;
-      transform: scale(1) rotate(0deg) translateZ(0);
+      transform: scale(1) translateZ(0);
       will-change: transform;
     }
 
     #settings-btn:hover, #settings-btn.nav-btn-active {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      color: rgb(14, 230, 96) !important;
-      transform: scale(1.22) rotate(15deg) translateZ(0) !important;
-      filter: drop-shadow(0 0 8px rgba(14, 230, 96, 0.7));
+      background: rgba(239, 68, 68, 0.22) !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.95) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.28), 0 0 16px rgba(239, 68, 68, 0.65) !important;
+      color: rgb(239, 68, 68) !important;
+      transform: scale(1.15) translateZ(0) !important;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.75));
       outline: none;
     }
 
@@ -544,12 +547,12 @@
     }
 
     .light-mode #settings-btn:hover, .light-mode #settings-btn.nav-btn-active {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      color: #ffffff !important;
-      transform: scale(1.22) rotate(15deg) translateZ(0) !important;
-      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+      background: rgba(239, 68, 68, 0.20) !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.95) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.28), 0 0 16px rgba(239, 68, 68, 0.65) !important;
+      color: rgb(239, 68, 68) !important;
+      transform: scale(1.15) translateZ(0) !important;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.75));
       outline: none;
     }
 
@@ -1342,7 +1345,7 @@
       backdrop-filter: blur(26px) saturate(165%);
       -webkit-backdrop-filter: blur(26px) saturate(165%);
       overflow: hidden;
-      opacity: 0.88;
+      opacity: 0.62;
       transform: translateY(0) scale(1);
       transition: none;
       cursor: pointer;
@@ -1374,19 +1377,20 @@
     #power-timer-modal .power-option.liquid-glass-card.selected {
       background: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(210, 224, 255, 0.10) 46%,
-        rgba(255, 255, 255, 0.20) 100%
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(210, 228, 255, 0.16) 46%,
+        rgba(255, 255, 255, 0.24) 100%
       ) !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.90),
-        inset 0 -1.5px 2px rgba(200, 220, 255, 0.50),
-        inset 1px 0 2px rgba(255, 255, 255, 0.35),
-        0 0 36px rgba(210, 228, 255, 0.36),
-        0 22px 48px rgba(0, 0, 0, 0.65);
+        inset 0 2px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 3px rgba(200, 220, 255, 0.55),
+        inset 1px 0 2px rgba(255, 255, 255, 0.45),
+        0 0 0 3px rgba(255, 255, 255, 0.24),
+        0 0 42px rgba(200, 225, 255, 0.52),
+        0 24px 52px rgba(0, 0, 0, 0.72);
       opacity: 1;
-      transform: translateY(-6px) scale(1.05);
+      transform: translateY(-8px) scale(1.08);
     }
 
     #settings-modal .power-option.liquid-glass-card.selected::before,
@@ -3338,6 +3342,202 @@
     body.hide-cursor * {
       cursor: none !important;
     }
+
+    /* System Tray Button & Modal */
+    #tray-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    #tray-btn:hover,
+    #tray-btn.nav-btn-active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+    }
+    #tray-count-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #22c55e;
+      color: #08120a;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 15px;
+      text-align: center;
+      border: 1px solid #0a0a0a;
+    }
+    #tray-modal {
+      background: rgba(4, 7, 14, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .tray-flyout-box {
+      position: fixed;
+      top: 66px;
+      right: 48px;
+      width: 268px;
+      padding: 14px;
+      background: linear-gradient(
+        155deg,
+        rgba(34, 42, 60, 0.78) 0%,
+        rgba(16, 20, 30, 0.86) 55%,
+        rgba(24, 30, 44, 0.82) 100%
+      );
+      backdrop-filter: blur(34px) saturate(185%);
+      -webkit-backdrop-filter: blur(34px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 24px 60px rgba(0, 0, 0, 0.68),
+        0 0 36px rgba(120, 165, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .tray-flyout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tray-flyout-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .tray-flyout-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .tray-flyout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tray-flyout-item {
+      height: 62px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.03) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tray-flyout-item:hover {
+      background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.07) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+    .tray-flyout-item.selected {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(190, 215, 255, 0.14) 50%,
+        rgba(255, 255, 255, 0.20) 100%
+      );
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        0 0 20px rgba(190, 220, 255, 0.34),
+        0 8px 18px rgba(0, 0, 0, 0.4);
+      transform: scale(1.04);
+    }
+    .tray-flyout-item img.tray-flyout-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    }
+    .tray-flyout-fallback {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tray-flyout-meta {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tray-flyout-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tray-flyout-proc {
+      font-size: 10px;
+      color: rgba(200, 215, 240, 0.65);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tray-flyout-hints {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.56);
+      padding: 2px 2px 0;
+    }
+    .tray-empty-hint {
+      padding: 16px 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+      line-height: 1.4;
+    }
   </style>
 </head>
 
@@ -3735,6 +3935,14 @@
                         </svg>
                       </div>
                     </div>
+                    <!-- System Tray Button -->
+                    <button id="tray-btn" title="System Tray" aria-label="System Tray">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 15-6-6-6 6"/>
+                      </svg>
+                      <span id="tray-count-badge" class="hidden">0</span>
+                    </button>
                     <!-- Settings Button -->
                     <button id="settings-btn" title="Settings" aria-label="Settings">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -3994,7 +4202,7 @@
         const modalIds = [
           'power-menu-modal', 'power-timer-modal', 'settings-modal',
           'additional-settings-modal', 'modes-modal', 'utility-modal',
-          'game-mode-instruction-modal', 'profile-modal', 'profile-remove-confirm-modal',
+          'game-mode-instruction-modal', 'profile-modal', 'profile-remove-confirm-modal', 'tray-modal',
           'switch-user-modal', 'create-profile-modal', 'switch-user-password-modal', 'profile-password-modal',
           'updates-modal',
           'add-app-modal', 'delete-confirm-modal', 'full-reset-confirm-modal', 'remote-modal'
@@ -4165,6 +4373,7 @@
         if (updateBadge && !updateBadge.classList.contains('hidden')) {
           list.push(updateBadge);
         }
+        list.push(document.getElementById('tray-btn'));
         list.push(document.getElementById('settings-btn'));
         return list.filter(Boolean);
       };
@@ -5131,7 +5340,7 @@
           soundManager.play('select');
           closeSettings();
           if (window.chrome && window.chrome.webview) {
-            window.chrome.webview.postMessage("launch:wifi\\wqc.exe");
+            window.chrome.webview.postMessage("launch_wifi");
           }
         } else if (action === 'additional-settings') {
           openAdditionalSettings();
@@ -6269,6 +6478,51 @@
           return;
         }
 
+        const trayModalEl = document.getElementById('tray-modal');
+        if (trayModalEl && !trayModalEl.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            window.closeTrayModal();
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'ArrowRight') {
+            window.moveTraySelection(1);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'ArrowLeft') {
+            window.moveTraySelection(-1);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'ArrowDown') {
+            window.moveTraySelection(3);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            window.moveTraySelection(-3);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'Enter') {
+            window.activateSelectedTrayApp(false);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+            window.activateSelectedTrayApp(true);
+            e.preventDefault();
+            return;
+          }
+          if (e.key === 'Delete' || e.key === 'Backspace') {
+            window.exitSelectedTrayApp();
+            e.preventDefault();
+            return;
+          }
+          return;
+        }
+
         if (fullResetConfirmModal && !fullResetConfirmModal.classList.contains('hidden')) {
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Right' || e.key === 'Left') {
             window.fullResetConfirmIndex = (window.fullResetConfirmIndex === 0) ? 1 : 0;
@@ -7391,6 +7645,29 @@
         <button id="save-app-btn"
           class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition-colors">Add
           App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Tray Glassmorphism Flyout -->
+  <div id="tray-modal" class="hidden fixed inset-0 z-[120]">
+    <div id="tray-flyout-box" class="tray-flyout-box" role="menu" aria-label="System Tray">
+      <div class="tray-flyout-header">
+        <span class="tray-flyout-title">System Tray</span>
+        <span id="tray-flyout-count" class="tray-flyout-pill">0</span>
+      </div>
+      <div id="tray-apps-grid" class="tray-flyout-grid"></div>
+      <div id="tray-empty-state" class="hidden tray-empty-hint">
+        No background apps detected right now.
+      </div>
+      <div id="tray-flyout-meta" class="hidden tray-flyout-meta">
+        <div id="tray-flyout-label" class="tray-flyout-label"></div>
+        <div id="tray-flyout-proc" class="tray-flyout-proc"></div>
+      </div>
+      <div class="tray-flyout-hints">
+        <span>Enter: Open</span>
+        <span>Del / ⌫: Exit</span>
+        <span>Esc: Close</span>
       </div>
     </div>
   </div>
@@ -10119,6 +10396,195 @@
         });
       }
       if (closeSwitchUserBtn) closeSwitchUserBtn.addEventListener('click', window.closeSwitchUserModal);
+
+      // ── System Tray Overflow Flyout Controller ──
+      (function setupSystemTrayUI() {
+        const trayBtn = document.getElementById('tray-btn');
+        const trayBadge = document.getElementById('tray-count-badge');
+        const trayModal = document.getElementById('tray-modal');
+        const trayFlyoutBox = document.getElementById('tray-flyout-box');
+        const trayGrid = document.getElementById('tray-apps-grid');
+        const trayEmpty = document.getElementById('tray-empty-state');
+        const trayMeta = document.getElementById('tray-flyout-meta');
+        const trayLabel = document.getElementById('tray-flyout-label');
+        const trayProc = document.getElementById('tray-flyout-proc');
+        const trayCountPill = document.getElementById('tray-flyout-count');
+        let trayApps = [];
+        let traySelIdx = 0;
+
+        function positionTrayFlyout() {
+          if (!trayBtn || !trayFlyoutBox) return;
+          const rect = trayBtn.getBoundingClientRect();
+          const top = Math.round(rect.bottom + 10);
+          const right = Math.max(16, Math.round(window.innerWidth - rect.right - 16));
+          trayFlyoutBox.style.top = `${top}px`;
+          trayFlyoutBox.style.right = `${right}px`;
+        }
+
+        function updateFlyoutLabel() {
+          if (!trayMeta || !trayLabel || !trayProc) return;
+          if (trayApps.length === 0) {
+            trayMeta.classList.add('hidden');
+            trayLabel.textContent = '';
+            trayProc.textContent = '';
+            return;
+          }
+          const app = trayApps[traySelIdx];
+          if (!app) {
+            trayMeta.classList.add('hidden');
+            return;
+          }
+          trayLabel.textContent = app.title || app.processName || 'Background App';
+          const procName = app.processName ? `${app.processName}.exe` : '';
+          trayProc.textContent = app.pid ? `${procName}${procName ? ' • ' : ''}PID ${app.pid}` : procName;
+          trayMeta.classList.remove('hidden');
+        }
+
+        function renderTrayApps() {
+          if (trayBadge) {
+            if (trayApps.length > 0) {
+              trayBadge.textContent = String(trayApps.length);
+              trayBadge.classList.remove('hidden');
+            } else {
+              trayBadge.classList.add('hidden');
+            }
+          }
+          if (trayCountPill) {
+            trayCountPill.textContent = String(trayApps.length);
+          }
+          if (!trayGrid || !trayEmpty) return;
+          trayGrid.innerHTML = '';
+
+          if (trayApps.length === 0) {
+            trayEmpty.textContent = 'No background tray apps detected right now.';
+            trayEmpty.classList.remove('hidden');
+            trayGrid.classList.add('hidden');
+          } else {
+            trayEmpty.classList.add('hidden');
+            trayGrid.classList.remove('hidden');
+          }
+
+          if (traySelIdx >= trayApps.length) traySelIdx = Math.max(0, trayApps.length - 1);
+
+          trayApps.forEach((app, idx) => {
+            const tile = document.createElement('div');
+            tile.className = 'tray-flyout-item' + (idx === traySelIdx ? ' selected' : '');
+            tile.setAttribute('data-idx', String(idx));
+            tile.title = `${app.title || app.processName || 'Background App'} (${app.processName || 'app'})\nEnter/Click: Open • Del/Backspace: Exit • Right-click: Menu`;
+
+            const iconSrc = safeImgSrc(app.icon);
+            if (iconSrc) {
+              tile.innerHTML = `<img class="tray-flyout-img" src="${iconSrc}" alt="">`;
+            } else {
+              const initials = escapeHtml((app.processName || 'A').slice(0, 2).toUpperCase());
+              tile.innerHTML = `<div class="tray-flyout-fallback">${initials}</div>`;
+            }
+
+            tile.addEventListener('click', () => {
+              traySelIdx = idx;
+              triggerTrayAction(app, false);
+            });
+            tile.addEventListener('contextmenu', (ev) => {
+              ev.preventDefault();
+              traySelIdx = idx;
+              triggerTrayAction(app, true);
+            });
+            tile.addEventListener('mouseenter', () => {
+              traySelIdx = idx;
+              syncTraySelection();
+            });
+
+            trayGrid.appendChild(tile);
+          });
+
+          updateFlyoutLabel();
+        }
+
+        function syncTraySelection() {
+          if (!trayGrid) return;
+          const items = trayGrid.querySelectorAll('.tray-flyout-item');
+          items.forEach((c, i) => c.classList.toggle('selected', i === traySelIdx));
+          updateFlyoutLabel();
+        }
+
+        function triggerTrayAction(app, rightClick) {
+          if (!app || !window.chrome || !window.chrome.webview) return;
+          soundManager.play('select');
+          const prefix = rightClick ? 'menu_tray_app:' : 'activate_tray_app:';
+          window.chrome.webview.postMessage(`${prefix}${app.hWnd}|${app.uId}`);
+          window.closeTrayModal();
+        }
+
+        window.updateTrayApps = function (payload) {
+          if (!payload || typeof payload !== 'object') return;
+          trayApps = Array.isArray(payload.apps) ? payload.apps : [];
+          renderTrayApps();
+        };
+
+        window.openTrayModal = function () {
+          if (!trayModal) return;
+          if (!trayModal.classList.contains('hidden')) {
+            window.closeTrayModal();
+            return;
+          }
+          soundManager.play('select');
+          traySelIdx = 0;
+          positionTrayFlyout();
+          trayModal.classList.remove('hidden');
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('get_tray_apps');
+          }
+          renderTrayApps();
+        };
+
+        window.closeTrayModal = function () {
+          if (!trayModal || trayModal.classList.contains('hidden')) return;
+          soundManager.play('back');
+          trayModal.classList.add('hidden');
+        };
+
+        window.moveTraySelection = function (delta) {
+          const total = trayApps.length;
+          if (total <= 0) return;
+          traySelIdx = (traySelIdx + delta + total) % total;
+          soundManager.play('navigate');
+          syncTraySelection();
+        };
+
+        window.activateSelectedTrayApp = function (rightClick) {
+          if (trayApps.length === 0) {
+            window.closeTrayModal();
+            return;
+          }
+          triggerTrayAction(trayApps[traySelIdx], !!rightClick);
+        };
+
+        window.exitSelectedTrayApp = function () {
+          if (trayApps.length === 0) return;
+          const app = trayApps[traySelIdx];
+          if (!app) return;
+          soundManager.play('back');
+          if (window.chrome && window.chrome.webview) {
+            const tile = trayGrid && trayGrid.querySelector(`.tray-flyout-item[data-idx="${traySelIdx}"]`);
+            if (tile) tile.style.opacity = '0.45';
+            window.chrome.webview.postMessage(`exit_tray_app:${app.hWnd}|${app.uId}|${app.pid || 0}`);
+            return;
+          }
+          trayApps.splice(traySelIdx, 1);
+          if (traySelIdx >= trayApps.length) traySelIdx = Math.max(0, trayApps.length - 1);
+          renderTrayApps();
+        };
+
+        if (trayBtn) trayBtn.addEventListener('click', window.openTrayModal);
+        if (trayModal) {
+          trayModal.addEventListener('click', (e) => {
+            if (e.target === trayModal) window.closeTrayModal();
+          });
+        }
+        window.addEventListener('resize', () => {
+          if (trayModal && !trayModal.classList.contains('hidden')) positionTrayFlyout();
+        });
+      })();
       if (switchUserModal) {
         switchUserModal.addEventListener('click', (e) => {
           if (e.target === switchUserModal) window.closeSwitchUserModal();

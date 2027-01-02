@@ -168,6 +168,9 @@ namespace TVKKApp
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            this.BringToFront();
+            this.Activate();
+            FocusProgramListFirstItem();
             LoadPrograms(useCache: true);
         }
 
@@ -245,13 +248,24 @@ namespace TVKKApp
             {
                 Location = new Point(pad, y),
                 Size = new Size(cw, 34),
-                BackColor = BgInput
+                BackColor = BgInput,
+                Cursor = Cursors.IBeam
             };
             searchPanel.Paint += (s, e) =>
             {
-                using (var pen = new Pen(BorderDark))
-                    e.Graphics.DrawRectangle(pen, 0, 0, searchPanel.Width - 1, searchPanel.Height - 1);
+                bool focused = searchBox != null && searchBox.Focused;
+                if (focused)
+                {
+                    using (var pen = new Pen(AccentBlue, 2f))
+                        e.Graphics.DrawRectangle(pen, 1, 1, searchPanel.Width - 3, searchPanel.Height - 3);
+                }
+                else
+                {
+                    using (var pen = new Pen(BorderDark))
+                        e.Graphics.DrawRectangle(pen, 0, 0, searchPanel.Width - 1, searchPanel.Height - 1);
+                }
             };
+            searchPanel.Click += (s, e) => FocusSearchBox();
 
             var searchIcon = new Label
             {
@@ -260,8 +274,10 @@ namespace TVKKApp
                 Size = new Size(26, 26),
                 ForeColor = TextGray,
                 Font = new Font("Segoe UI", 10f),
-                TextAlign = ContentAlignment.MiddleCenter
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.IBeam
             };
+            searchIcon.Click += (s, e) => FocusSearchBox();
             searchPanel.Controls.Add(searchIcon);
 
             searchBox = new TextBox
@@ -271,8 +287,11 @@ namespace TVKKApp
                 BackColor = BgInput,
                 ForeColor = TextWhite,
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 10f)
+                Font = new Font("Segoe UI", 10f),
+                TabStop = true
             };
+            searchBox.Enter += (s, e) => searchPanel.Invalidate();
+            searchBox.Leave += (s, e) => searchPanel.Invalidate();
             // .NET 6 supports PlaceholderText but use SendMessage as fallback
             try { searchBox.PlaceholderText = "Filter by Name..."; } catch { }
             _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 150 };
@@ -430,6 +449,78 @@ namespace TVKKApp
         // =====================================================================
         //  KEYBOARD
         // =====================================================================
+        private void FocusSearchBox()
+        {
+            if (searchBox == null || searchBox.IsDisposed) return;
+            searchBox.Focus();
+            searchBox.SelectionStart = searchBox.TextLength;
+            searchPanel?.Invalidate();
+        }
+
+        private void FocusProgramListFirstItem()
+        {
+            if (programListView == null || programListView.IsDisposed) return;
+            programListView.Focus();
+            if (programListView.Items.Count > 0)
+            {
+                if (programListView.SelectedItems.Count == 0 && programListView.FocusedItem == null)
+                {
+                    programListView.Items[0].Selected = true;
+                    programListView.Items[0].Focused = true;
+                    programListView.EnsureVisible(0);
+                }
+                else if (programListView.FocusedItem == null)
+                {
+                    programListView.Items[0].Focused = true;
+                    programListView.EnsureVisible(0);
+                }
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (searchBox != null && searchBox.Focused)
+            {
+                if (keyData == Keys.Down || keyData == Keys.Enter)
+                {
+                    if (_searchDebounceTimer != null && _searchDebounceTimer.Enabled)
+                    {
+                        _searchDebounceTimer.Stop();
+                        ApplySearchFilter();
+                    }
+                    FocusProgramListFirstItem();
+                    return true;
+                }
+                if (keyData == Keys.Escape)
+                {
+                    if (!string.IsNullOrEmpty(searchBox.Text))
+                    {
+                        searchBox.Clear();
+                        return true;
+                    }
+                    FocusProgramListFirstItem();
+                    return true;
+                }
+            }
+            else if (programListView != null && programListView.Focused && keyData == Keys.Up)
+            {
+                if (programListView.Items.Count == 0 ||
+                    (programListView.FocusedItem != null && programListView.FocusedItem.Index == 0))
+                {
+                    FocusSearchBox();
+                    return true;
+                }
+            }
+
+            if (keyData == (Keys.Control | Keys.F) || (keyData == Keys.OemQuestion && searchBox != null && !searchBox.Focused))
+            {
+                FocusSearchBox();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void Form_KeyDown(object sender, KeyEventArgs e)
         {
             if ((e.KeyCode == Keys.D0 || e.KeyCode == Keys.NumPad0) && !searchBox.Focused)
@@ -533,6 +624,10 @@ namespace TVKKApp
                 loadedFromCache = fromCache;
 
                 PopulateListView(allPrograms);
+                if (searchBox == null || !searchBox.Focused)
+                {
+                    FocusProgramListFirstItem();
+                }
 
                 string src = loadedFromCache ? " from cache" : "";
                 statusLabel.Text = $"Loaded {allPrograms.Count} programs{src}";
@@ -1009,6 +1104,10 @@ namespace TVKKApp
             if (string.IsNullOrEmpty(q))
             {
                 PopulateListView(allPrograms);
+                if (searchBox == null || !searchBox.Focused)
+                {
+                    FocusProgramListFirstItem();
+                }
             }
             else
             {

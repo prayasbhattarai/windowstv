@@ -25,6 +25,7 @@ namespace TVKKApp
         private RemoteControlServer remoteServer;
         private AltTabManager _altTabManager;
         private LiveThumbnailOverlay _liveThumbOverlay;
+        private ShellTrayHost _shellTrayHost;
         private UpdateService _updateService;
         private FirebaseAuthService _firebaseAuth;
         private System.Windows.Forms.Timer _runningAppsTimer;
@@ -37,6 +38,7 @@ namespace TVKKApp
         private int _webViewRecoveryAttempts = 0;
         private int _webViewNavRetryAttempts = 0;
         private int _webViewRecoveryInProgress = 0;
+        private volatile bool _isModalDialogOpen = false;
         private const int MaxWebViewRecoveryAttempts = 3;
 
         private static bool HasRunningProcess(string processName)
@@ -480,6 +482,20 @@ namespace TVKKApp
             recentAppsFile = AppPaths.RecentAppsFile;
             LoadRecentApps();
 
+            try
+            {
+                _shellTrayHost = new ShellTrayHost();
+                _shellTrayHost.OnTrayChanged += PushTrayAppsToWebView;
+                if (IsRunningAsWindowsShell() && _shellTrayHost.Start())
+                {
+                    LogLaunch($"ShellTrayHost started (HWND=0x{_shellTrayHost.Handle.ToInt64():X}) — background tray minimize enabled.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogLaunch($"ShellTrayHost init failed (non-critical): {ex.Message}");
+            }
+
             // Prepare cursor idle timer (but don't start — only runs for youtube-folder apps)
             lastCursorPosition = Cursor.Position;
             lastCursorMoveTime = DateTime.Now;
@@ -914,6 +930,8 @@ namespace TVKKApp
                         _firebaseAuth?.PushStatus();
                         PushWallpapersToWebView();
                         PushBatteryStatusNow();
+                        _shellTrayHost?.BroadcastTaskbarCreated();
+                        PushTrayAppsToWebView();
                         _ = Task.Delay(8000).ContinueWith(_ =>
                         {
                             try { _updateService?.CheckForUpdatesAsync(silentIfUpToDate: true); } catch { }
@@ -1365,6 +1383,31 @@ namespace TVKKApp
             else if (message == "alttab")
             {
                 _altTabManager?.TriggerOpenSwitcher(1);
+            }
+            else if (message == "get_tray_apps")
+            {
+                PushTrayAppsToWebView();
+            }
+            else if (message.StartsWith("exit_tray_app:", StringComparison.Ordinal))
+            {
+                string payload = message.Substring("exit_tray_app:".Length);
+                string[] parts = payload.Split('|');
+                if (parts.Length >= 2 && long.TryParse(parts[0], out long hwndVal) && uint.TryParse(parts[1], out uint uidVal))
+                {
+                    uint pidVal = (parts.Length >= 3 && uint.TryParse(parts[2], out uint p)) ? p : 0;
+                    _shellTrayHost?.ExitTrayApp(hwndVal, uidVal, pidVal);
+                }
+            }
+            else if (message.StartsWith("activate_tray_app:", StringComparison.Ordinal) ||
+                     message.StartsWith("menu_tray_app:", StringComparison.Ordinal))
+            {
+                bool rightClick = message.StartsWith("menu_tray_app:", StringComparison.Ordinal);
+                string payload = message.Substring(rightClick ? "menu_tray_app:".Length : "activate_tray_app:".Length);
+                string[] parts = payload.Split('|');
+                if (parts.Length == 2 && long.TryParse(parts[0], out long hwndVal) && uint.TryParse(parts[1], out uint uidVal))
+                {
+                    _shellTrayHost?.ActivateTrayApp(hwndVal, uidVal, rightClick);
+                }
             }
             else if (message == "get_remote_url")
             {
@@ -2875,6 +2918,7 @@ namespace TVKKApp
                 _firebaseAuth?.PushStatus();
                 PushWallpapersToWebView();
                 PushBatteryStatusNow();
+                PushTrayAppsToWebView();
                 RegainFocus();
             };
 
@@ -2882,6 +2926,35 @@ namespace TVKKApp
             if (File.Exists(htmlPath))
                 webView.Source = new Uri(htmlPath);
             LogLaunch("WebView2 recovered and reloaded tvkk.html.");
+        }
+
+        private void PushTrayAppsToWebView()
+        {
+            if (!_pageReady || webView?.CoreWebView2 == null) return;
+            Task.Run(() =>
+            {
+                try
+                {
+                    var apps = _shellTrayHost != null
+                        ? _shellTrayHost.GetTrayAppsSnapshot(includePreLaunchApps: true)
+                        : new System.Collections.Generic.List<TrayAppInfo>();
+                    string json = JsonSerializer.Serialize(new
+                    {
+                        shellMode = IsRunningAsWindowsShell(),
+                        apps = apps
+                    });
+                    if (this.IsDisposed || !this.IsHandleCreated) return;
+                    this.BeginInvoke(new Action(() =>
+                    {
+                        try
+                        {
+                            webView?.CoreWebView2?.ExecuteScriptAsync($"if (window.updateTrayApps) window.updateTrayApps({json});");
+                        }
+                        catch { }
+                    }));
+                }
+                catch { }
+            });
         }
 
         private void PushWallpapersToWebView()
@@ -3023,32 +3096,33 @@ namespace TVKKApp
                 if (File.Exists(wqcPath))
                 {
                     LogLaunch($"Launching Wi-Fi Quick Connect: {wqcPath}");
-                    this.TopMost = false;
-                    SetWindowPos(this.Handle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                    string wqcDir = Path.GetDirectoryName(wqcPath);
 
-                    var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    var existingProcesses = System.Diagnostics.Process.GetProcessesByName("wqc");
+                    try
+                    {
+                        if (existingProcesses.Length > 0)
+                        {
+                            IntPtr hWnd = existingProcesses[0].MainWindowHandle;
+                            if (hWnd != IntPtr.Zero)
+                            {
+                                AltTabManager.ActivateWindow(hWnd);
+                                return;
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        foreach (var p in existingProcesses)
+                            try { p?.Dispose(); } catch { }
+                    }
+
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
                         FileName = wqcPath,
-                        WorkingDirectory = Path.GetDirectoryName(wqcPath),
-                        UseShellExecute = false
-                    });
-                    if (proc != null)
-                    {
-                        try
-                        {
-                            proc.EnableRaisingEvents = true;
-                            proc.Exited += (s, ev) =>
-                            {
-                                var p = s as System.Diagnostics.Process;
-                                if (!_appCts.IsCancellationRequested && !this.IsDisposed)
-                                {
-                                    this.BeginInvoke(new Action(() => RegainFocus()));
-                                }
-                                try { p?.Dispose(); } catch { }
-                            };
-                        }
-                        catch { }
-                    }
+                        WorkingDirectory = wqcDir,
+                        UseShellExecute = true
+                    })?.Dispose();
                     return;
                 }
 
@@ -3246,6 +3320,7 @@ namespace TVKKApp
 
         private void FocusWebViewForKeyboard()
         {
+            if (_isModalDialogOpen) return;
             if (webView == null || webView.IsDisposed || webView.CoreWebView2 == null) return;
             try
             {
@@ -3264,6 +3339,7 @@ namespace TVKKApp
 
         private void RegainFocus()
         {
+            if (_isModalDialogOpen) return;
             // Always stop cursor hiding when launcher regains focus
             StopYouTubeCursorHiding();
 
@@ -3659,8 +3735,10 @@ namespace TVKKApp
 
         private void HandleScanPrograms()
         {
+            _isModalDialogOpen = true;
             try
             {
+                this.ActiveControl = null;
                 using (var dialog = new ScanProgramsForm())
                 {
                     if (dialog.ShowDialog(this) == DialogResult.OK && dialog.SelectedPrograms.Count > 0)
@@ -3683,6 +3761,11 @@ namespace TVKKApp
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to scan programs: {ex.Message}", "Scan Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _isModalDialogOpen = false;
+                RegainFocus();
             }
         }
 
@@ -3917,6 +4000,7 @@ namespace TVKKApp
             try { _runningAppsTimer?.Stop(); _runningAppsTimer?.Dispose(); } catch { }
             try { cursorIdleTimer?.Stop(); cursorIdleTimer?.Dispose(); } catch { }
             try { _liveThumbOverlay?.HideOverlay(); _liveThumbOverlay?.Dispose(); _liveThumbOverlay = null; } catch { }
+            try { _shellTrayHost?.Dispose(); _shellTrayHost = null; } catch { }
             try { _altTabManager?.Dispose(); } catch { }
             try
             {
@@ -4416,6 +4500,7 @@ namespace TVKKApp
             _runningAppsTimer?.Stop();
             _runningAppsTimer?.Dispose();
             try { _liveThumbOverlay?.HideOverlay(); _liveThumbOverlay?.Dispose(); _liveThumbOverlay = null; } catch { }
+            try { _shellTrayHost?.Dispose(); _shellTrayHost = null; } catch { }
             try { _altTabManager?.Dispose(); } catch { }
             // Free the GDI HICON we own for the taskbar icon
             if (_taskbarIconHandle != IntPtr.Zero)
@@ -4640,6 +4725,7 @@ namespace TVKKApp
         protected override void OnActivated(EventArgs e)
         {
             base.OnActivated(e);
+            if (_isModalDialogOpen) return;
             if (_pageReady && webView != null)
             {
                 FocusWebViewForKeyboard();

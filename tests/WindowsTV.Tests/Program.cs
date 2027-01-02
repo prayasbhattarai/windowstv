@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using TVKKApp;
 
@@ -9,6 +10,17 @@ namespace WindowsTV.Tests
 {
     internal static class Program
     {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct COPYDATASTRUCT
+        {
+            public IntPtr dwData;
+            public int cbData;
+            public IntPtr lpData;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
         private static int _passed = 0;
         private static int _failed = 0;
 
@@ -141,6 +153,72 @@ namespace WindowsTV.Tests
             var getVer = appPathsType.GetMethod("GetCurrentVersionString", BindingFlags.Public | BindingFlags.Static);
             string ver = (string)getVer.Invoke(null, null);
             Check("AppPaths.GetCurrentVersionString returns non-empty version", !string.IsNullOrWhiteSpace(ver) && ver.Contains("."), $"got '{ver}'");
+
+            // 10. ShellTrayHost handles WM_COPYDATA dwData=1 (Shell_NotifyIcon) -> 1 and other dwData -> 0
+            var trayHostType = asm.GetType("TVKKApp.ShellTrayHost", throwOnError: true);
+            string testClass = "WindowsTV_TestTray_" + Guid.NewGuid().ToString("N");
+            string testChild = "WindowsTV_TestNotify_" + Guid.NewGuid().ToString("N");
+            var trayHost = (IDisposable)Activator.CreateInstance(trayHostType, new object[] { testClass, testChild, false });
+            bool started = (bool)trayHostType.GetMethod("Start").Invoke(trayHost, null);
+            IntPtr trayHwnd = (IntPtr)trayHostType.GetProperty("Handle").GetValue(trayHost);
+            Check("ShellTrayHost starts test tray window", started && trayHwnd != IntPtr.Zero);
+            if (started && trayHwnd != IntPtr.Zero)
+            {
+                var cds1 = new COPYDATASTRUCT { dwData = (IntPtr)1, cbData = 0, lpData = IntPtr.Zero };
+                IntPtr p1 = Marshal.AllocHGlobal(Marshal.SizeOf<COPYDATASTRUCT>());
+                try
+                {
+                    Marshal.StructureToPtr(cds1, p1, false);
+                    IntPtr res1 = SendMessage(trayHwnd, 0x004A, IntPtr.Zero, p1);
+                    Check("ShellTrayHost returns 1 for WM_COPYDATA dwData=1", res1 == (IntPtr)1);
+
+                    var cds2 = new COPYDATASTRUCT { dwData = (IntPtr)2, cbData = 0, lpData = IntPtr.Zero };
+                    Marshal.StructureToPtr(cds2, p1, false);
+                    IntPtr res2 = SendMessage(trayHwnd, 0x004A, IntPtr.Zero, p1);
+                    Check("ShellTrayHost returns 0 for non-tray WM_COPYDATA", res2 == IntPtr.Zero);
+
+                    // Send a simulated SH_TRAY_DATA + NOTIFYICONDATAW (32-bit serialized layout) NIM_ADD
+                    byte[] trayPayload = new byte[8 + 952];
+                    BitConverter.GetBytes(0x34753423u).CopyTo(trayPayload, 0); // dwSignature
+                    BitConverter.GetBytes(0u).CopyTo(trayPayload, 4);           // NIM_ADD
+                    BitConverter.GetBytes(952).CopyTo(trayPayload, 8);          // cbSize
+                    BitConverter.GetBytes((uint)trayHwnd.ToInt64()).CopyTo(trayPayload, 12); // hWnd
+                    BitConverter.GetBytes(42u).CopyTo(trayPayload, 16);         // uID
+                    BitConverter.GetBytes(0x07u).CopyTo(trayPayload, 20);       // NIF_MESSAGE | NIF_ICON | NIF_TIP
+                    BitConverter.GetBytes(0x8001u).CopyTo(trayPayload, 24);     // uCallbackMessage
+                    Encoding.Unicode.GetBytes("TestTrayApp").CopyTo(trayPayload, 32);
+                    IntPtr pTray = Marshal.AllocHGlobal(trayPayload.Length);
+                    try
+                    {
+                        Marshal.Copy(trayPayload, 0, pTray, trayPayload.Length);
+                        var cdsAdd = new COPYDATASTRUCT { dwData = (IntPtr)1, cbData = trayPayload.Length, lpData = pTray };
+                        Marshal.StructureToPtr(cdsAdd, p1, false);
+                        IntPtr resAdd = SendMessage(trayHwnd, 0x004A, IntPtr.Zero, p1);
+                        Check("ShellTrayHost accepts NIM_ADD payload", resAdd == (IntPtr)1);
+
+                        var snap = trayHostType.GetMethod("GetTrayAppsSnapshot").Invoke(trayHost, new object[] { false }) as System.Collections.IList;
+                        Check("ShellTrayHost tracks registered tray app", snap != null && snap.Count == 1);
+                        if (snap != null && snap.Count == 1)
+                        {
+                            var item = snap[0];
+                            string t = (string)item.GetType().GetProperty("title").GetValue(item);
+                            uint uid = (uint)item.GetType().GetProperty("uId").GetValue(item);
+                            Check("ShellTrayHost parses tray app title and uId", t == "TestTrayApp" && uid == 42u, $"got '{t}', uId={uid}");
+                        }
+                    }
+                    finally
+                    {
+                        Marshal.FreeHGlobal(pTray);
+                    }
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(p1);
+                }
+            }
+            trayHost.Dispose();
+            trayHost.Dispose(); // idempotent
+            Check("ShellTrayHost Dispose is idempotent", true);
 
             Console.WriteLine();
             Console.WriteLine($"Summary: {_passed} passed, {_failed} failed");

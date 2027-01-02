@@ -100,6 +100,8 @@ check('tvkk.html uses preventScroll when refocusing body',
   tvkk.includes('document.body.focus({ preventScroll: true })'));
 check('tvkk.html re-applies selection after ensurePinnedApps renders',
   /window\.ensurePinnedApps[\s\S]{0,1800}?renderCustomApps\(\);\s*if \(typeof updateSelection === 'function'\)/.test(tvkk));
+check('tvkk.html includes System Tray button and modal',
+  tvkk.includes('id="tray-btn"') && tvkk.includes('id="tray-modal"') && tvkk.includes('window.updateTrayApps'));
 check('assets/qrious.min.js exists for Remote QR modal',
   fs.existsSync(path.join(root, 'assets', 'qrious.min.js')));
 
